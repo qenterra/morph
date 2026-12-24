@@ -16,9 +16,9 @@ function mount(host) {
       (input?'<strong class="mi-id">'+key+'</strong><span class="mi-file-name"></span>':'<strong>'+arrow[id]+'</strong>')+
       '</div><div class="mi-detail" id="mi-detail-'+id+'"></div><'+(input?'button type="button"':'div')+
       ' class="mi-tube" '+(input?'data-action="browse-'+id+'" aria-label="Choose or replace source '+key+'" aria-describedby="mi-detail-'+id+'"':'role="img" aria-label="'+name[id]+' waveform"')+
-      '><canvas aria-hidden="true"></canvas><span class="mi-glass" aria-hidden="true"></span><span class="mi-prompt" aria-hidden="true"></span><canvas class="mi-cursor" hidden aria-hidden="true"></canvas></'+(input?'button':'div')+
+      '><canvas aria-hidden="true"></canvas><canvas class="mi-cursor" hidden aria-hidden="true"></canvas><span class="mi-pilot" aria-hidden="true"></span><span class="mi-glass" aria-hidden="true"></span><span class="mi-prompt" aria-hidden="true"></span></'+(input?'button':'div')+
       '><div class="mi-tray">'+cap('play-'+id,input?'play-source':'play-result','Play '+name[id])+
-      (input?cap('load-'+id,'load','Load '+name[id])+cap('clear-'+id,'clear','Clear '+name[id]):cap('save-'+id,'save-wav','Save '+name[id]+' as WAV'))+
+      (input?cap('load-'+id,'load','Load '+name[id])+cap('clear-'+id,'clear','Clear '+name[id]):'<span class="mi-drag-hint" hidden>Drag waveform</span>'+cap('save-'+id,'save-wav','Save '+name[id]+' as WAV'))+
       '</div>'+(input?'<input type="file" data-file="'+id+'" accept="audio/*,.wav,.wave,.aif,.aiff,.flac,.mp3,.ogg,.m4a" hidden>':'')+'</section>';
   }
   function dial(id,label,min,max,value,tip) {
@@ -34,22 +34,33 @@ function mount(host) {
   const unit=one('.morph-unit'), live=one('[role="status"]');
   const slots=Object.fromEntries(channels.map(id=>{
     const el=one('[data-strip="'+id+'"]'),q=s=>el.querySelector(s);
-    return [id,{el,file:q('input'),title:q('.mi-file-name'),detail:q('.mi-detail'),tube:q('.mi-tube'),prompt:q('.mi-prompt'),canvas:q('canvas'),cursor:q('.mi-cursor'), clip:null,loading:null,failure:null,peaks:null,peaksFor:null}];
+    return [id,{el,file:q('input'),title:q('.mi-file-name'),detail:q('.mi-detail'),tube:q('.mi-tube'),prompt:q('.mi-prompt'),canvas:q('canvas'),cursor:q('.mi-cursor'),dragHint:q('.mi-drag-hint'),clip:null,loading:null,failure:null,peaks:null,peaksFor:null}];
   }));
   const values={amount:50,gain:0}, cfg={amount:[0,100,50],gain:[-72,6,0]};
-  let timing='stretch', timer=0, job=null, phase='empty', audio=null, gainNode=null, playing=null, generation=0, playIntent=0, raf=0;
+  let timing='stretch', timer=0, job=null, phase='empty', statusMessage='', audio=null, gainNode=null, playing=null, generation=0, playIntent=0, raf=0;
   const safeMsg=e=>e instanceof Error?e.message:'Could not read the file.';
-  const duration=c=>c.duration.toFixed(c.duration<10?2:1)+' s';
+  const duration=c=>c.duration<60?c.duration.toFixed(c.duration<10?2:1)+' s':Math.floor(c.duration/60)+':'+String(Math.floor(c.duration)%60).padStart(2,'0');
+  const rateText=r=>(r/1000).toFixed(r%1000?1:0)+' kHz';
+  const channelText=n=>n===1?'Mono':'Stereo';
+  function sourceDetail(c){
+    const m=c.sourceInfo||{},fields=[duration(c)];
+    if(m.sourceRate)fields.push(rateText(m.sourceRate));
+    if(m.sourceChannels)fields.push(channelText(m.sourceChannels));
+    if(m.format)fields.push(m.format);
+    if(!m.sourceRate&&m.decodedRate)fields.push('Decoded '+rateText(m.decodedRate));
+    if(!m.sourceChannels&&m.decodedChannels)fields.push(channelText(m.decodedChannels));
+    return fields.join('  ·  ');
+  }
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const fx={ab:'A shaped by B',ba:'B shaped by A'};
   function state(next,msg) {
-    phase=unit.dataset.state=next;
-    if(live.textContent!==msg) live.textContent=msg;
+    phase=unit.dataset.state=next;statusMessage=msg;
     refresh();
   }
   function refresh() {
     for(const id of channels) {
       const s=slots[id],c=s.clip,inp=source(id),isPlaying=playing?.id===id;
-      s.el.classList.toggle('mi-loaded',!!c);
+      s.el.classList.toggle('mi-loaded',!!c);s.el.classList.toggle('mi-loading',!!s.loading);
       const play=action('play-'+id),sk=(isPlaying?'stop':'play')+(inp?'-source':'-result');
       play.dataset.skin=sk;play.disabled=!c;play.setAttribute('aria-label',(isPlaying?'Stop ':'Play ')+name[id]);play.title=play.getAttribute('aria-label');
       if(inp) {
@@ -59,42 +70,71 @@ function mount(host) {
         s.el.classList.toggle('mi-input-error',!!s.failure);
         load.setAttribute('aria-describedby',s.detail.id);
         s.tube.setAttribute('aria-invalid',String(!!s.failure));
-        s.title.textContent=s.loading?.name||c?.name||s.failure?.name||'';s.title.title=s.title.textContent;
-        s.detail.textContent=s.loading?'Reading file…':c?duration(c)+' · 48 kHz':s.failure?s.failure.message:'';
+        s.title.textContent=s.loading?.name||c?.name||s.failure?.name||'No sample';s.title.title=s.title.textContent;
+        s.detail.textContent=s.loading?'':c?sourceDetail(c):s.failure?s.failure.message:'';
         s.detail.title=s.detail.textContent;
-        s.prompt.textContent=s.loading?'Reading…':c?'':s.failure?s.failure.hint:'Drop sample '+id.toUpperCase();
+        s.prompt.textContent=s.loading?'Reading file...':c?'':s.failure?s.failure.hint:'Drop a file or click to choose one';
       } else {
         action('save-'+id).disabled=!c;s.tube.draggable=!!c;s.tube.title=c?'Drag the WAV to a compatible destination, or use Save WAV.':'';
-        const busy=phase==='queued'||phase==='rendering';
-        s.detail.textContent=c?duration(c)+' · '+(values.amount===0?'Original '+id[0].toUpperCase():fx[id]):'';
-        s.prompt.textContent=c?'':busy?'Rendering…':phase==='error'?'No result':'Waiting for A + B';
+        s.detail.textContent=c?duration(c)+'  ·  '+fx[id]:phase==='error'?'No current result':fx[id];
+        s.prompt.textContent=c?'':phase==='rendering'?'Rendering...':phase==='queued'?'Queued':phase==='error'?'No current result':'No result yet';
+        s.dragHint.hidden=!c;
       }
       draw(id);
     }
     for(const t of ['loop','stretch'])action(t).setAttribute('aria-pressed',String(t===timing));
+    const message=playing&&phase!=='error'?'Playing '+(source(playing.id)?name[playing.id]:arrow[playing.id]):statusMessage;
+    if(live.textContent!==message)live.textContent=message;
   }
-  // Draw only measured envelopes from the decoded recordings. Empty tubes stay empty.
+  // The release editor's waveFor() stores 320 true stereo min/max bins.
+  // crt::signal() resamples these bins, without peak normalization, through
+  // the same lens projection as the baked native CRT graticule.
+  const bins=320;
+  function envelope(clip){
+    const [left,right]=clip.channels,frames=clip.frames,lo=new Float32Array(bins),hi=new Float32Array(bins);
+    for(let i=0;i<bins;i++){
+      const first=Math.floor(i*frames/bins),last=Math.min(frames,Math.max(first+1,Math.floor((i+1)*frames/bins)));
+      let minimum=0,maximum=0;
+      for(let j=first;j<last;j++){minimum=Math.min(minimum,left[j],right[j]);maximum=Math.max(maximum,left[j],right[j]);}
+      lo[i]=minimum;hi[i]=maximum;
+    }
+    return {lo,hi};
+  }
+  function project(w,h,x,y){
+    return [w*(.5+.447*x*(1-.021*y*y)),h*(.5+.354*y*(1-.086*x*x))];
+  }
   function draw(id) {
     const s=slots[id],c=s.canvas,r=c.getBoundingClientRect();
     const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
     if(!w||!h)return;
-    const cols=Math.max(1,Math.min(w,1200));
-    if(c.width===w&&c.height===h&&s.peaksFor===s.clip)return;
-    c.width=w;c.height=h;s.peaksFor=s.clip;
-    const ctx=c.getContext('2d');if(!s.clip||!ctx)return;
-    const [left,right]=s.clip.channels,frames=s.clip.frames;
-    const stride=frames/cols,lo=new Float32Array(cols),hi=new Float32Array(cols);
-    let peak=.0001;
+    const sourceChanged=s.peaksFor!==s.clip;
+    if(!sourceChanged&&c.width===w&&c.height===h)return;
+    if(sourceChanged){s.peaks=s.clip?envelope(s.clip):null;s.peaksFor=s.clip;}
+    c.width=w;c.height=h;
+    const g=c.getContext('2d');if(!s.peaks||!g)return;
+    const cols=Math.max(2,Math.min(740,Math.floor(r.width))),upper=[],lower=[];
+    const {lo,hi}=s.peaks;
     for(let i=0;i<cols;i++){
-      let bottom=1,top=-1;const first=Math.min(frames-1,Math.floor(i*stride)),last=Math.min(frames,Math.max(first+1,Math.floor((i+1)*stride)));
-      for(let j=first;j<last;j++){bottom=Math.min(bottom,left[j],right[j]);top=Math.max(top,left[j],right[j]);}
-      lo[i]=Math.min(0,bottom);hi[i]=Math.max(0,top);peak=Math.max(peak,-lo[i],hi[i]);
+      let low=0,high=0;
+      if(cols>bins){
+        const p=i*(bins-1)/(cols-1),a=Math.floor(p),b=Math.min(a+1,bins-1),f=p-a;
+        low=lo[a]+f*(lo[b]-lo[a]);high=hi[a]+f*(hi[b]-hi[a]);
+      }else{
+        const a=Math.floor(i*bins/cols),b=Math.min(bins,Math.max(a+1,Math.floor((i+1)*bins/cols)));
+        for(let j=a;j<b;j++){low=Math.min(low,lo[j]);high=Math.max(high,hi[j]);}
+      }
+      const u=2*i/(cols-1)-1;
+      lower.push(project(w,h,u,-.94*Math.max(-1,Math.min(0,low))));
+      upper.push(project(w,h,u,-.94*Math.max(0,Math.min(1,high))));
     }
-    const scale=.41*h/Math.max(.18,peak),mid=h*.502;
-    ctx.beginPath();
-    for(let i=0;i<cols;i++){const t=i/(cols-1||1),x=t*w,curve=1-.065*(2*t-1)**2;ctx[i?'lineTo':'moveTo'](x,mid-hi[i]*scale*curve);}
-    for(let i=cols-1;i>=0;i--){const t=i/(cols-1||1);ctx.lineTo(t*w,mid-lo[i]*scale*(1-.065*(2*t-1)**2));}
-    ctx.closePath();ctx.shadowBlur=3*dpr;ctx.shadowColor='#88c88a';ctx.fillStyle=source(id)?'#a8d19b':'#b7dca3';ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=.85*dpr;ctx.strokeStyle='#c1deb0';ctx.stroke();
+    const input=source(id),trace=points=>{g.beginPath();points.forEach((p,i)=>g[i?'lineTo':'moveTo'](...p));};
+    g.lineJoin='round';g.lineCap='round';
+    g.strokeStyle=input?'rgba(159,223,170,.14)':'rgba(159,223,170,.175)';g.lineWidth=3.2*dpr;
+    for(const points of [upper,lower]){trace(points);g.stroke();}
+    trace(upper);for(let i=lower.length-1;i>=0;i--)g.lineTo(...lower[i]);g.closePath();
+    g.fillStyle=input?'rgba(159,223,170,.29)':'rgba(159,223,170,.34)';g.fill();
+    g.strokeStyle=input?'rgba(192,241,198,.96)':'rgba(206,255,208,.96)';g.lineWidth=.94*dpr;
+    for(const points of [upper,lower]){trace(points);g.stroke();}
   }
   const resize=new ResizeObserver(()=>channels.forEach(draw));
   for (const id of channels)resize.observe(slots[id].tube);
@@ -114,10 +154,21 @@ function mount(host) {
       await audio.resume();if(intent!==playIntent||slots[id].clip!==c)return;
       const src=audio.createBufferSource();src.buffer=makeBuffer(audio,c);src.connect(gainNode);volume();
       const p=playing={id,src,start:audio.currentTime};src.onended=()=>{if(playing===p)stop();};src.start();refresh();
-      const cursor=slots[id].cursor;cursor.hidden=false;
-      const width=Math.max(1,Math.round(cursor.getBoundingClientRect().width*(devicePixelRatio||1))),height=Math.max(1,Math.round(cursor.getBoundingClientRect().height*(devicePixelRatio||1)));
-      cursor.width=width;cursor.height=height;const pen=cursor.getContext('2d');
-      const tick=()=>{if(playing!==p)return;pen.clearRect(0,0,width,height);pen.fillStyle='#d3edc5';pen.fillRect(Math.min(width-1,width*(audio.currentTime-p.start)/c.duration),0,Math.max(1,devicePixelRatio||1),height);raf=requestAnimationFrame(tick);};tick();
+      const cursor=slots[id].cursor;cursor.hidden=motion.matches;
+      const tick=()=>{
+        if(playing!==p||motion.matches){cursor.hidden=true;return;}
+        const r=cursor.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+        const width=Math.max(1,Math.round(r.width*dpr)),height=Math.max(1,Math.round(r.height*dpr));
+        if(cursor.width!==width||cursor.height!==height){cursor.width=width;cursor.height=height;}
+        const pen=cursor.getContext('2d');pen.clearRect(0,0,width,height);
+        const u=Math.max(-1,Math.min(1,2*(audio.currentTime-p.start)/c.duration-1));
+        pen.beginPath();
+        for(let i=0;i<=16;i++){const xy=project(width,height,u,-.9+1.8*i/16);pen[i?'lineTo':'moveTo'](...xy);}
+        pen.strokeStyle='rgba(215,246,213,.13)';pen.lineWidth=3.1*dpr;pen.stroke();
+        pen.strokeStyle='#d7f6d5';pen.lineWidth=dpr;pen.stroke();
+        raf=requestAnimationFrame(tick);
+      };
+      if(!motion.matches)tick();
     }catch(e){if(intent===playIntent)live.textContent=safeMsg(e);}
   }
   const exportURL={};
@@ -131,19 +182,19 @@ function mount(host) {
   }
   function schedule(){
     invalidate();
-    if(slots.a.loading||slots.b.loading){state('reading','Reading local audio…');return;}
+    if(slots.a.loading||slots.b.loading){state('reading',slots.a.loading&&slots.b.loading?'Reading both samples...':slots.a.loading?'Reading source A...':'Reading source B...');return;}
     const errors=['a','b'].filter(id=>slots[id].failure);
     if(errors.length){state('error',errors.length===1?'Source '+errors[0].toUpperCase()+': '+slots[errors[0]].failure.message:'Both sources could not be loaded. Check each screen and choose new files.');return;}
-    if(!slots.a.clip||!slots.b.clip){state('empty',!slots.a.clip&&!slots.b.clip?'Load A and B to begin.':'Load source '+(!slots.a.clip?'A':'B')+' to hear both directions.');return;}
-    state('queued','Preparing both directions…');
+    if(!slots.a.clip||!slots.b.clip){state('empty','Load a sample into A and another into B.');return;}
+    state('queued','Waiting to render updated settings...');
     const serial=generation;
     timer=setTimeout(async()=>{
       if(serial!==generation)return;
-      const controller=job=new AbortController();state('rendering','Rendering both directions…');
+      const controller=job=new AbortController();state('rendering','Rendering both directions...');
       try{
         const out=await renderPair(slots.a.clip,slots.b.clip,{amount:values.amount/100,timing,signal:controller.signal});
         if(serial!==generation)return;slots.ab.clip=out.ab;slots.ba.clip=out.ba;
-        state('ready','Both results are ready. Play or save either WAV.');
+        state('ready','Ready');
       }catch(e){if(serial===generation&&e?.name!=='AbortError')state('error',safeMsg(e));}
       finally{if(controller===job)job=null;}
     },150);
@@ -203,7 +254,7 @@ function mount(host) {
     }
     if(!e.persisted)resize.disconnect();
     const ctx=audio;audio=null;gainNode=null;if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});
-    state('empty','Load A and B to begin.');
+    state('empty','Load a sample into A and another into B.');
   });
-  state('empty','Load A and B to begin.');
+  state('empty','Load a sample into A and another into B.');
 }

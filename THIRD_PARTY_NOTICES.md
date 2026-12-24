@@ -25,7 +25,9 @@ System frameworks and compilers are provided by Apple, not bundled with the inst
 
 ## Website typography
 
-The product website serves [Onest](https://github.com/googlefonts/onest) locally under the SIL Open Font License 1.1. Its complete [notice](website/assets/onest-ofl.txt) is included with the font file. It is not a component of the compiled plug-in. The website uses only the project-owned QenTerra logo and Morph Blender renders; no private design document or audio library files are included in Git or the Pages artifact. The browser DSP is an MIT-licensed implementation of the original Morph signal path and calls platform-provided browser audio codecs.
+The product website serves [Onest](https://github.com/googlefonts/onest) locally under the SIL Open Font License 1.1. Its complete [notice](website/assets/onest-ofl.txt) is included with the font file. It is not a component of the compiled plug-in. The website uses the project-owned QenTerra logo and Morph Blender renders; no private design document or audio library files are included in Git or the Pages artifact. The browser DSP is an MIT-licensed implementation of the original Morph signal path and calls platform-provided browser audio codecs.
+
+The GitHub navigation link uses the GitHub mark from [Bootstrap Icons 1.13.1](https://github.com/twbs/icons/blob/6945b7006285d444cc17ff2e22c7691719229526/icons/github.svg), with the original path geometry embedded locally. See the [Bootstrap Icons MIT notice](website/assets/bootstrap-icons-mit.txt). GitHub and the GitHub logo belong to GitHub; the mark identifies the repository link and does not imply affiliation or endorsement. The MIT notice for the icon source does not change GitHub’s trademark rights.
 
 ## Website listening comparisons
 

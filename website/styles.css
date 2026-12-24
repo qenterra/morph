@@ -62,7 +62,7 @@ body.product-page {
 .product-source {
   display:inline-flex;
   align-items:center;
-  gap:3px;
+  gap:6px;
   font-size:14px;
   font-weight:500;
   min-height:44px;
@@ -78,7 +78,8 @@ body.product-page {
   width:16px;
   height:16px;
 }
-.product-source svg,.product-manual svg { width:13px;height:13px;transition:transform 150ms var(--product-ease); }
+.product-nav .product-github-mark {width:17px;height:17px;fill:currentColor;stroke:none;}
+.product-manual svg {width:13px;height:13px;transition:transform 150ms var(--product-ease);}
 .product-nav .product-download,.product-release .product-download {
   box-sizing:border-box;
   display:inline-flex;
@@ -102,7 +103,7 @@ body.product-page {
 @media(hover:hover) {
   .product-nav .product-download:hover,.product-release .product-download:hover{background:#53594e}
   .product-source:hover,.product-manual:hover{color:#536b54}
-  .product-source:hover svg,.product-manual:hover svg { transform:translate(1px,-1px); }
+  .product-manual:hover svg {transform:translate(1px,-1px);}
   .product-footer a:hover {color:#273e2c;text-decoration:underline;text-underline-offset:3px}
 }
 .product-skip {
@@ -202,16 +203,16 @@ body.product-page {
   letter-spacing:-.02em;
 }
 .product-routing {
+  display:grid;
+  gap:4px;
   margin:0 0 16px;
-  border-top:1px solid var(--product-line);
 }
 .product-routing>div {
   display:grid;
   grid-template-columns:64px 1fr;
   gap:10px;
   align-items:baseline;
-  padding:10px 0;
-  border-bottom:1px solid var(--product-line);
+  padding:4px 0;
 }
 .product-routing dt {
   font-size:17px;
@@ -258,7 +259,7 @@ body.product-page {
   padding-block:28px 30px;
   position:relative;
 }
-.product-details:before,.product-footer:before {
+.product-details:before {
   content:"";
   position:absolute;
   top:0;
@@ -285,12 +286,8 @@ body.product-page {
   display:grid;
   grid-template-columns:1fr 1fr;
   column-gap:25px;
-  row-gap:11px;
+  row-gap:16px;
   margin:20px 0 0;
-}
-.product-tech>div {
-  padding-top:9px;
-  border-top:1px solid var(--product-line);
 }
 .product-tech dt {
   font-size:11px;
@@ -407,8 +404,8 @@ body.product-page {
   .product-nav nav {gap:12px;}
   .product-nav .product-download {font-size:13px;min-height:42px;padding-inline:12px;gap:5px;}
   .product-nav .product-download svg {width:16px;height:16px;}
-  .product-source {font-size:12px;gap:3px;}
-  .product-source svg{width:11px;height:11px;}
+  .product-source {font-size:12px;gap:5px;}
+  .product-nav .product-github-mark{width:16px;height:16px;}
   .product-hero{padding-top:13px;row-gap:15px}
   .product-title {display:block;}
   .product-title h1{font-size:54px;margin-top:3px;}
@@ -416,29 +413,31 @@ body.product-page {
   .product-console-caption {font-size:10px;margin-bottom:8px;}
   .product-console-note {display:block;text-align:center;line-height:1.6;margin-top:10px;}
   .product-console-note span{display:block;}
-  .product-guide {display:block;border-top:1px solid var(--product-line);padding-top:16px;margin-top:3px;}
+  .product-guide {display:block;padding-top:10px;margin-top:3px;}
   .product-guide h2{font-size:15px;margin-bottom:10px}
   .product-routing {margin-bottom:13px;}
-  .product-routing>div {grid-template-columns:72px 1fr;padding-block:9px;}
+  .product-routing>div {grid-template-columns:72px 1fr;padding-block:4px;}
   .product-controls{gap:7px;}
   .product-guide .product-manual{min-height:38px}
   .product-details {grid-template-columns:1fr;gap:24px;padding-block:22px 24px;margin-top:18px;}
-  .product-details:before,.product-footer:before{left:18px;right:18px;}
+  .product-details:before{left:18px;right:18px;}
   .product-details h2 {margin-bottom:8px;font-size:28px;}
   .product-details-text>p{font-size:15px;}
-  .product-release{border-top:1px solid var(--product-line);padding-top:20px;}
   .product-tech{column-gap:14px;margin-top:16px;}
   .product-tech dd{font-size:12px;}
   .product-footer{gap:4px 16px;padding-bottom:15px}
 }
 @media(max-width:350px) {
-  .product-brand img{width:80px;}
-  .product-nav nav{gap:9px;}
-  .product-nav .product-download{padding-inline:8px;font-size:12px;}
+  .product-nav{gap:8px;}
+  .product-brand img{width:72px;}
+  .product-nav nav{gap:8px;}
+  .product-nav .product-github-mark{width:14px;height:14px;}
+  .product-source{gap:4px;}
+  .product-nav .product-download{padding-inline:6px;font-size:12px;}
   .product-nav .product-download svg{width:14px;height:14px;}
   .product-console-caption{font-size:11px;}
 }
 @media(prefers-reduced-motion:reduce) {
-  .product-download,.product-source svg,.product-manual svg,.product-install summary svg{transition:none!important;}
-  .product-download:active,.product-source:hover svg,.product-manual:hover svg {transform:none;}
+  .product-download,.product-manual svg,.product-install summary svg{transition:none!important;}
+  .product-download:active,.product-manual:hover svg {transform:none;}
 }
