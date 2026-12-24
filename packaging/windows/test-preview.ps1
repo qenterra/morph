@@ -1,0 +1,49 @@
+param([Parameter(Mandatory)][string]$Plugin,
+      [Parameter(Mandatory)][string]$Validator,
+      [Parameter(Mandatory)][string]$OutDir)
+$ErrorActionPreference = 'Stop'
+$root = (Get-Item "$PSScriptRoot/../..").FullName
+$stage = Join-Path $OutDir 'stage'
+$unpack = Join-Path $OutDir 'unpacked'
+$logs = Join-Path $OutDir 'logs'
+foreach ($path in @($stage, $unpack, $logs)) { New-Item -ItemType Directory -Path $path -ErrorAction Stop | Out-Null }
+Copy-Item $Plugin "$stage/Morph.vst3" -Recurse
+Copy-Item "$root/LICENSE", "$root/THIRD_PARTY_NOTICES.md" -Destination $stage
+Copy-Item "$root/docs/licenses" "$stage/licenses" -Recurse
+$commit = git rev-parse HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Cannot determine source revision' }
+@"
+Morph 1.0.0: Windows x64 test build
+Extract the complete Morph.vst3 folder into C:\Program Files\Common Files\VST3.
+Unofficial preview; Windows DAW testing is pending. No installer or signing certificate.
+Project source for this exact binary: https://github.com/qenterra/morph/tree/$commit
+Matching JUCE 8.0.8 and WavPack 5.8.1 sources: https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-source.tar.gz
+See LICENSE, THIRD_PARTY_NOTICES.md and licenses/ for distribution terms.
+"@ | Set-Content -Encoding utf8 "$stage/readme.txt"
+$archive = Join-Path $OutDir 'morph-1.0.0-windows-x64-preview.zip'
+# tar preserves the whole bundle, including the hidden desktop.ini when JUCE creates it.
+tar -a -cf $archive -C $stage .
+if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
+tar -xf $archive -C $unpack
+if ($LASTEXITCODE -ne 0) { throw 'Round-trip extraction failed' }
+$bundle = Join-Path $unpack 'Morph.vst3'
+$bin = Join-Path $bundle 'Contents/x86_64-win/Morph.vst3'
+$info = Join-Path $bundle 'Contents/Resources/moduleinfo.json'
+if (!(Test-Path $info -PathType Leaf)) { throw 'Missing VST3 class manifest' }
+$bytes = [IO.File]::ReadAllBytes($bin)
+$offset = [BitConverter]::ToInt32($bytes, 0x3c)
+if ([BitConverter]::ToUInt32($bytes,$offset) -ne 0x4550 -or [BitConverter]::ToUInt16($bytes,$offset+4) -ne 0x8664) { throw 'Not an AMD64 PE binary' }
+$orig = @(Get-ChildItem -LiteralPath $stage -File -Recurse -Force)
+$copy = @(Get-ChildItem -LiteralPath $unpack -File -Recurse -Force)
+if ($orig.Count -ne $copy.Count) { throw 'Archive file count mismatch' }
+foreach ($f in $orig) {
+    $relative = [IO.Path]::GetRelativePath($stage,$f.FullName)
+    if ((Get-FileHash -LiteralPath $f.FullName).Hash -ne (Get-FileHash -LiteralPath (Join-Path $unpack $relative)).Hash) { throw "Archive mismatch: $relative" }
+}
+$p = Start-Process -FilePath $Validator -ArgumentList @('--strictness-level','10','--output-dir',"`"$logs`"",'--validate',"`"$bundle`"") -PassThru -Wait -NoNewWindow
+if ($p.ExitCode -ne 0) { Get-ChildItem $logs -File | Get-Content -Tail 30; throw "pluginval failed: $($p.ExitCode)" }
+$checks = @(Get-ChildItem $logs -File)
+if (!$checks.Count) { throw 'No validator log; refusing to publish an unchecked binary' }
+$checks | Get-Content -Tail 12
+$sha = (Get-FileHash $archive).Hash.ToLowerInvariant()
+"$sha  $(Split-Path $archive -Leaf)" | Tee-Object "$OutDir/sha256sums.txt"
