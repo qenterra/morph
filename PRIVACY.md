@@ -10,9 +10,9 @@ For a privacy question, contact [Nikita Melnychenko (QenTerra)](mailto:contact@q
 
 ## Product website and browser preview
 
-The [Morph website](https://qenterra.github.io/morph/) is hosted by GitHub Pages. GitHub handles ordinary website requests, including network information needed to serve the site; see [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+The [Morph website](https://qenterra.com/morph/) is served through Cloudflare from GitHub Pages. Cloudflare receives the network information needed to deliver and protect the site. Its router does not forward visitor cookies, authorization headers or query strings to GitHub. See [Cloudflare’s privacy policy](https://www.cloudflare.com/privacypolicy/) and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
-The interactive instrument reads only the local files you select or drop. Decoding, processing and playback happen in your browser, without an account, upload, analytics, tracking scripts or server processing. Selected audio, filenames and output buffers are held in memory while you use the tab, not persistent application storage. Downloading a result saves a WAV through the browser's own download mechanism; the site does not delete downloaded files. Navigating away or closing the tab releases the app's in-memory session. The linked Mac installer is distributed separately through GitHub Releases.
+The interactive instrument reads only the local files you select or drop. Decoding, processing and playback happen in your browser, without sending files to a server or collecting analytics about them. Selected audio, filenames and output buffers are held in memory while you use the tab, not persistent application storage. Downloading a result saves a WAV through the browser's own download mechanism; the site does not delete downloaded files. Navigating away or closing the tab releases the app's in-memory session. The linked Mac installer is distributed separately through GitHub Releases.
 
 ### Listening comparisons
 
