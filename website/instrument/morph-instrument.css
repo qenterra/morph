@@ -176,6 +176,46 @@
   #morph-instrument .mi-knob-group{flex-direction:column;gap:0}
   #morph-instrument .mi-readout{text-align:center}
 }
+/* A touch tablet can be wider than the compact cabinet but still needs
+   full-size controls. Keep the two columns, native glass aspect ratio and
+   the 44px key targets without changing pointer-driven desktop geometry. */
+@media (pointer:coarse){
+  @container instrument (width > 620px){
+    #morph-instrument .morph-unit{--u:1px;aspect-ratio:auto;background:none;border-radius:9px}
+    #morph-instrument .morph-unit::before{content:"";position:absolute;inset:0;pointer-events:none;border:solid transparent;border-width:48px 10px 38px;border-image:url('./assets/chassis-720.webp') 98 44 70 fill / 48px 10px 38px stretch}
+    #morph-instrument .mi-front{position:relative;display:grid;grid-template-rows:48px auto 78px auto minmax(38px,auto);gap:8px}
+    #morph-instrument .mi-top,#morph-instrument .mi-row,#morph-instrument .mi-rail,#morph-instrument .mi-status{position:relative;inset:auto;width:auto;height:auto}
+    #morph-instrument .mi-top{padding:0 2.8%}
+    #morph-instrument .mi-badge{width:125px;max-height:42px}
+    #morph-instrument .mi-row{margin:0 2.6%;gap:3%}
+    #morph-instrument .mi-strip{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name details" "glass glass" "keys keys";align-items:center}
+    #morph-instrument .mi-heading,#morph-instrument .mi-detail,#morph-instrument .mi-tube,#morph-instrument .mi-tray{position:relative;inset:auto;min-width:0}
+    #morph-instrument .mi-heading{grid-area:name;min-height:28px;height:auto;gap:7px;padding-left:4px}
+    #morph-instrument .mi-results .mi-heading{font-size:20px}
+    #morph-instrument .mi-detail{grid-area:details;margin-inline:6px 4px;line-height:1.3}
+    #morph-instrument .mi-input-error{grid-template-areas:"name name" "details details" "glass glass" "keys keys"}
+    #morph-instrument .mi-input-error .mi-detail{white-space:normal;margin:0 4px 4px}
+    #morph-instrument .mi-tube{grid-area:glass;width:100%;height:auto;aspect-ratio:4/1}
+    #morph-instrument .mi-prompt{white-space:normal}
+    #morph-instrument .mi-tray{grid-area:keys;height:44px;gap:5px}
+    #morph-instrument .mi-tray .mi-cap-face{height:31px}
+    #morph-instrument .mi-tray [data-action^=play],#morph-instrument .mi-results .mi-tray [data-action^=play]{width:58px}
+    #morph-instrument .mi-tray [data-action^=load]{width:82px}
+    #morph-instrument .mi-tray [data-action^=clear]{width:50px}
+    #morph-instrument .mi-tray [data-action^=save]{width:103px}
+    #morph-instrument .mi-rail{margin:0 2.6%;padding:6px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}
+    #morph-instrument .mi-guide,#morph-instrument .mi-knob-group{position:relative;inset:auto;width:auto}
+    #morph-instrument .mi-guide{align-items:flex-start;justify-content:center}
+    #morph-instrument .mi-guide>div{height:44px;gap:4px}
+    #morph-instrument .mi-guide [data-action=stretch]{width:73px;height:44px}
+    #morph-instrument .mi-guide [data-action=loop]{width:59px;height:44px}
+    #morph-instrument .mi-guide .mi-cap-face{height:30px}
+    #morph-instrument .mi-knob-group{justify-content:center;align-self:stretch}
+    #morph-instrument .mi-rail:before{left:33.333%}
+    #morph-instrument .mi-rail:after{right:33.333%}
+    #morph-instrument .mi-status{margin:0 12px;font-size:12px}
+  }
+}
 /* Zero inline styles, including live dial updates under strict CSP. */
 #morph-instrument .mi-dial[data-pose="0"]{background-position:0% 0%}
 #morph-instrument .mi-dial[data-pose="1"]{background-position:12.5% 0%}
