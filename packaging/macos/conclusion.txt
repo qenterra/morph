@@ -1,0 +1,6 @@
+Morph is ready for your VST3 host.
+
+Open your DAW and rescan its plug-ins if Morph is not listed. In FL Studio, open Options > Manage plugins and use Find installed plugins. Add Morph, load a file into A and another into B, and export each direction as a WAV.
+
+Plug-in: /Library/Audio/Plug-Ins/VST3/Morph.vst3
+Licenses: /Library/Documentation/QenTerra/Morph/

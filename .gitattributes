@@ -1,0 +1,30 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.zip binary
+*.dmg binary
+*.pkg binary
+
+*.pbxproj merge=union
+
+.github/** linguist-documentation
+docs/** linguist-documentation
+
+# Preserve unmodified upstream license bytes, including their original whitespace.
+docs/licenses/minimp3-cc0.txt whitespace=-blank-at-eof
+docs/licenses/vst3-sdk.txt whitespace=-blank-at-eol
+src/io/minimp3/license.txt whitespace=-blank-at-eof
+
+# Project-owned codec reference signals must keep exact bytes across checkouts.
+*.wav binary
+*.aiff binary
+*.flac binary
+*.ogg binary
+*.mp3 binary
+*.wv binary
+*.wvc binary
+*.blend binary

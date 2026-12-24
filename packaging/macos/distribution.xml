@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>Morph 1.0.0</title>
+  <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <volume-check><allowed-os-versions><os-version min="12.0"/></allowed-os-versions></volume-check>
+  <welcome file="welcome.txt" mime-type="text/plain"/>
+  <readme file="notices.txt" mime-type="text/plain"/>
+  <conclusion file="conclusion.txt" mime-type="text/plain"/>
+  <choices-outline><line choice="morph-vst3"/></choices-outline>
+  <choice id="morph-vst3" visible="false" title="Morph VST3">
+    <pkg-ref id="com.qenterra.morph.vst3"/>
+  </choice>
+  <pkg-ref id="com.qenterra.morph.vst3" version="1.0.0" onConclusion="none">morph-vst3.pkg</pkg-ref>
+</installer-gui-script>

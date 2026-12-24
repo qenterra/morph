@@ -1,0 +1,9 @@
+Morph 1.0.0
+Two sounds in, two WAVs out.
+
+This installer places Morph.vst3 in the shared VST3 folder for all users on this Mac:
+  /Library/Audio/Plug-Ins/VST3/
+
+Requirements: Apple Silicon, macOS 12 or later and a VST3 host. Installation may require an administrator account. It does not install an Audio Unit or download any content.
+
+If Morph.vst3 already exists at the same path, it will be replaced. Save your session and close your host before continuing. Other plug-in names and your audio files are not changed.
