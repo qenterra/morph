@@ -8,7 +8,8 @@ $unpack = Join-Path $OutDir 'unpacked'
 $logs = Join-Path $OutDir 'logs'
 foreach ($path in @($stage, $unpack, $logs)) { New-Item -ItemType Directory -Path $path -ErrorAction Stop | Out-Null }
 Copy-Item $Plugin "$stage/Morph.vst3" -Recurse
-Copy-Item "$root/LICENSE", "$root/THIRD_PARTY_NOTICES.md" -Destination $stage
+Copy-Item "$root/LICENSE" -Destination $stage
+Copy-Item "$PSScriptRoot/distribution-notices.md" "$stage/THIRD_PARTY_NOTICES.md"
 New-Item -ItemType Directory "$stage/docs" | Out-Null
 Copy-Item "$root/docs/licenses" "$stage/docs/licenses" -Recurse
 Copy-Item "$PSScriptRoot/nsis-license.txt" "$stage/docs/licenses/nsis.txt"

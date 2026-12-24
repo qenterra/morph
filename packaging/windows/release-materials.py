@@ -73,7 +73,12 @@ def source(inputs, out, rev):
                 data = project.extractfile(m).read()
                 if m.name.startswith("tests/fixtures/") and hashlib.sha256(data).hexdigest() != fixtures.get(m.name):
                     raise ValueError("Unexpected fixture " + m.name)
+                # This is the Windows-specific corresponding source, not a macOS package.
+                if m.name == "THIRD_PARTY_NOTICES.md":
+                    data = project.extractfile("packaging/windows/distribution-notices.md").read()
                 put(dst, m.name, data)
+                if m.name == "packaging/windows/nsis-license.txt":
+                    put(dst, "docs/licenses/nsis.txt", data)
             for m in dep:
                 if not m.name.startswith(PREFIX + "dependencies/") or m.isdir():
                     continue
