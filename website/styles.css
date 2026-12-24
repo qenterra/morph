@@ -161,6 +161,20 @@ body.product-page {
   max-width:none;
 }
 .product-title p span{display:block;}
+.product-hero-render {
+  margin:19px 0 0;
+  min-width:0;
+}
+.product-hero-render img {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:9/4;
+  object-fit:cover;
+  border-radius:4px;
+  border:1px solid #bcb7aa;
+  box-sizing:border-box;
+}
 .product-instrument {
   grid-area:device;
   width:100%;
@@ -389,9 +403,10 @@ body.product-page {
     row-gap:16px;
     padding-top:20px;
   }
-  .product-title {padding-top:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;align-items:end;}
-  .product-title h1 {margin:0;font-size:clamp(54px,7vw,73px);}
-  .product-title p {margin:0 0 3px;max-width:none;justify-self:end;text-align:right;font-size:20px;}
+  .product-title {padding-top:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);grid-template-areas:"name art" "tagline art";column-gap:24px;row-gap:4px;align-items:center;}
+  .product-title h1 {grid-area:name;margin:0;font-size:clamp(54px,7vw,73px);}
+  .product-title p {grid-area:tagline;margin:0;max-width:none;justify-self:start;text-align:left;font-size:20px;}
+  .product-hero-render {grid-area:art;width:min(100%,300px);justify-self:end;margin:0;}
   .product-guide {margin-top:5px;display:grid;grid-template-columns: minmax(185px,.65fr) minmax(0,1fr);column-gap:35px;align-items:start;}
   .product-guide h2{grid-column:1/-1;margin-bottom:12px;}
   .product-routing {margin:0;}
@@ -410,9 +425,10 @@ body.product-page {
   .product-source {font-size:12px;gap:3px;}
   .product-source svg{width:11px;height:11px;}
   .product-hero{padding-top:13px;row-gap:15px}
-  .product-title {display:block;}
-  .product-title h1{font-size:54px;margin-top:3px;}
-  .product-title p {margin-top:6px;text-align:left;font-size:17px;max-width:none;justify-self:auto;width:auto;}
+  .product-title {grid-template-columns:minmax(0,1fr) clamp(100px,36vw,144px);grid-template-areas:"name art" "tagline tagline";column-gap:12px;row-gap:5px;align-items:center;}
+  .product-title h1{font-size:54px;margin-top:0;}
+  .product-title p {margin:0;text-align:left;font-size:17px;max-width:none;justify-self:auto;width:auto;}
+  .product-hero-render {width:100%;justify-self:end;}
   .product-console-caption {font-size:10px;margin-bottom:8px;}
   .product-console-note {display:block;text-align:center;line-height:1.6;margin-top:10px;}
   .product-console-note span{display:block;}
