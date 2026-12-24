@@ -37,7 +37,7 @@
     "discussions": false,
     "issues": true,
     "projects": false,
-    "wiki": false
+    "wiki": true
   },
   "github_owner": "QenTerra",
   "governance": {
@@ -84,7 +84,15 @@
       "docs/updates.md",
       "PRIVACY.md",
       "TERMS_OF_USE.md",
-      "LICENSE"
+      "LICENSE",
+      "docs/wiki/Home.md",
+      "docs/wiki/_Sidebar.md",
+      "docs/wiki/_Footer.md",
+      "docs/wiki/architecture.md",
+      "docs/wiki/development.md",
+      "docs/wiki/getting-started.md",
+      "docs/wiki/release-process.md",
+      "docs/wiki/troubleshooting.md"
     ],
     "standard_version": "2.0.0"
   },
@@ -94,7 +102,8 @@
   "merge_strategy": "squash",
   "minimum_requirements": "An Apple silicon Mac, a compatible VST3 host and two local audio files.",
   "overlays": [
-    "product-legal"
+    "product-legal",
+    "github-wiki"
   ],
   "primary_language": "English",
   "profile": "application",
@@ -130,5 +139,5 @@
   "version_source": "CMakeLists.txt",
   "version_tag_prefix": "v",
   "visibility": "public",
-  "wiki_source": "disabled"
+  "wiki_source": "docs/wiki"
 }
