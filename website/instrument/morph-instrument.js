@@ -25,15 +25,13 @@ function mount(host) {
     return '<div class="mi-knob-group mi-'+id+'"><div role="slider" tabindex="0" aria-label="'+label+'" aria-valuemin="'+min+'" aria-valuemax="'+max+'" aria-valuenow="'+value+'" aria-orientation="vertical" title="'+tip+'" class="mi-dial" data-dial="'+id+'"></div><div class="mi-readout"><span>'+label+'</span><b data-readout="'+id+'"></b></div></div>';
   }
   host.innerHTML='<div class="morph-unit" data-state="empty" role="region" aria-label="Morph audio instrument">'+
-    '<div class="mi-front"><header class="mi-top"><img class="mi-badge" src="'+new URL('./assets/badge.webp',import.meta.url)+'" alt="QenTerra MORPH">'+cap('about','about','About Morph')+'</header>'+
+    '<div class="mi-front"><header class="mi-top"><img class="mi-badge" src="'+new URL('./assets/badge.webp',import.meta.url)+'" alt="QenTerra MORPH"></header>'+
     '<div class="mi-row mi-sources">'+strip('a')+strip('b')+'</div><div class="mi-rail"><div class="mi-guide" role="group" aria-label="Guide timing"><span>Guide</span><div>'+cap('stretch','stretch','Stretch guide to source length')+cap('loop','loop','Loop guide at original speed')+'</div></div>'+
     dial('amount','Morph',0,100,50,'Morph amount. Drag up or down. Arrow keys adjust; double-click to reset.')+
     dial('gain','Output',-72,6,0,'Preview volume only. Drag up or down. Double-click to reset.')+
-    '</div><div class="mi-row mi-results">'+strip('ab')+strip('ba')+'</div><footer class="mi-status"><i aria-hidden="true"></i><span role="status" aria-live="polite"></span></footer></div>'+
-    '<dialog class="mi-about"><div class="mi-about-content"><img src="'+new URL('./assets/badge.webp',import.meta.url)+'" alt="QenTerra MORPH"><div class="mi-about-title">About Morph</div><p>Load two sounds. Morph uses one as the source and the other as its guide, then swaps their roles for the second output.</p><p><strong>Stretch</strong> fits the guide to the source. <strong>Loop</strong> repeats it at its original speed. The Output knob changes only what you hear, not the WAV you save.</p><div class="mi-about-foot"><span>QenTerra · 1.0.0</span>'+cap('close','close','Close About')+'</div></div></dialog></div>';
+    '</div><div class="mi-row mi-results">'+strip('ab')+strip('ba')+'</div><footer class="mi-status"><i aria-hidden="true"></i><span role="status" aria-live="polite"></span></footer></div></div>';
   const one=s=>host.querySelector(s), action=k=>one('[data-action="'+k+'"]');
-  const unit=one('.morph-unit'), dialog=one('dialog'), live=one('[role="status"]');
-  dialog.setAttribute('aria-label','About Morph');
+  const unit=one('.morph-unit'), live=one('[role="status"]');
   const slots=Object.fromEntries(channels.map(id=>{
     const el=one('[data-strip="'+id+'"]'),q=s=>el.querySelector(s);
     return [id,{el,file:q('input'),title:q('.mi-file-name'),detail:q('.mi-detail'),tube:q('.mi-tube'),prompt:q('.mi-prompt'),canvas:q('canvas'),cursor:q('.mi-cursor'), clip:null,loading:null,peaks:null,peaksFor:null}];
@@ -188,9 +186,6 @@ function mount(host) {
   }
   for(const id of channels)action('play-'+id).addEventListener('click',()=>audition(id));
   for(const t of ['stretch','loop'])action(t).addEventListener('click',()=>{if(t!==timing){timing=t;schedule();}});
-  action('about').addEventListener('click',()=>{dialog.showModal();action('close').focus({preventScroll:true});});
-  action('close').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>action('about').focus({preventScroll:true}));
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stop();});
   for(const event of ['dragover','drop'])window.addEventListener(event,e=>{
     if(Array.from(e.dataTransfer?.types||[]).includes('Files'))e.preventDefault();
