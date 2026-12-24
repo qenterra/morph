@@ -8,7 +8,8 @@ const inputError=(message,hint)=>Object.assign(new Error(message),{hint});
 const durationError=()=>inputError('Files must be '+MAX_SECONDS+' seconds or shorter. Trim the file or use the Mac plug-in.',MAX_SECONDS+'-second limit · choose a shorter file');
 const wavPackError=()=>inputError('WavPack is supported by the Mac plug-in, not the browser. Choose WAV or MP3 instead.','WavPack · choose WAV or MP3');
 const abortError=()=>new DOMException('Processing cancelled.','AbortError');
-const pack=(channels,name)=>({ channels, name, sampleRate:RATE, frames:channels[0].length, duration:channels[0].length/RATE });
+const pack=(channels,name,sourceInfo)=>({ channels, name, sampleRate:RATE, frames:channels[0].length, duration:channels[0].length/RATE, ...(sourceInfo ? {sourceInfo} : {}) });
+const inputInfo=(sourceRate,sourceChannels,format)=>({sourceRate,sourceChannels,format});
 const tag=(v,n)=>String.fromCharCode(v.getUint8(n),v.getUint8(n+1),v.getUint8(n+2),v.getUint8(n+3));
 
 // Inspect uncompressed WAV before asking a codec to allocate a potentially large output.
@@ -55,22 +56,22 @@ function readPCM(bytes,h,name){
         channels[c][i]=x;
     }
     if(h.channels===1)channels[1].set(channels[0]);
-    return pack(channels,name);
+    return pack(channels,name,inputInfo(h.rate,h.channels,"WAV"));
 }
 
 // A hidden browser tab need not enable a hardware media pipeline just to inspect duration.
 // These are container-header readers, not codecs. Actual decoding still uses Web Audio.
 function knownDuration(bytes){
     const d=new DataView(bytes), b=new Uint8Array(bytes), length=b.length;
-    const valid=(seconds,channels)=>{
+    const valid=(seconds,channels,rate,format)=>{
         if(channels<1||channels>2)throw new Error('Choose a mono or stereo file.');
         if(seconds>MAX_SECONDS+.1)throw durationError(); // MP3 encoder padding is verified again after decode.
-        return Number.isFinite(seconds)&&seconds>0;
+        return Number.isFinite(seconds)&&seconds>0?inputInfo(rate,channels,format):false;
     };
     if(length>=42&&tag(d,0)==='fLaC'&&(b[4]&127)===0&&d.getUint16(6,false)===34){
         const rate=d.getUint32(18,false)>>>12, frames=(b[21]&15)*4294967296+d.getUint32(22,false);
         if(!rate||!frames)return false;
-        return valid(frames/rate,((b[20]>>1)&7)+1);
+        return valid(frames/rate,((b[20]>>1)&7)+1,rate,"FLAC");
     }
     if(length>=38&&tag(d,0)==='FORM'&&['AIFF','AIFC'].includes(tag(d,8))){
         for(let i=12;i+8<=length;){
@@ -80,7 +81,7 @@ function knownDuration(bytes){
                 const hi=d.getUint32(o+10,false),lo=d.getUint32(o+14,false);
                 const rate=(hi+lo/4294967296)*2**(exp-16383-31);
                 if(rate<8000||rate>192000)return false;
-                return valid(frames/rate,d.getUint16(o,false));
+                return valid(frames/rate,d.getUint16(o,false),rate,"AIFF");
             }
             i=o+size+(size&1);
         }
@@ -94,20 +95,23 @@ function knownDuration(bytes){
     if(at+4>length||b[at]!==255||(b[at+1]&0xe0)!==0xe0)return false;
     const v1=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320,0];
     const v2=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160,0];
-    let seconds=0,count=0;
+    let seconds=0,count=0,originalRate=0,originalChannels=0;
     while(at+4<=length){
         if(b[at]!==255||(b[at+1]&0xe0)!==0xe0)break;
         const ver=(b[at+1]>>3)&3, layer=(b[at+1]>>1)&3, sr=(b[at+2]>>2)&3;
         if(ver===1||layer!==1||sr===3)return false;
         const bitrate=(ver===3?v1:v2)[b[at+2]>>4];if(!bitrate)return false;
         const rate=[44100,48000,32000][sr]/(ver===3?1:ver===2?2:4);
+        const channelCount=(b[at+3]>>6)===3?1:2;
+        if(!count){originalRate=rate;originalChannels=channelCount;}
+        else {if(originalRate!==rate)originalRate=0;if(originalChannels!==channelCount)originalChannels=0;}
         const size=Math.floor((ver===3?144000:72000)*bitrate/rate)+((b[at+2]>>1)&1);
         if(size<4||size>length-at)return false;
         at+=size;count++;seconds+=(ver===3?1152:576)/rate;
         if(seconds>MAX_SECONDS+.1)throw durationError();
     }
     // Unknown trailing payload is not a duration proof (ID3v1 is a fixed 128-byte tag).
-    return (at===length||(length-at===128&&tag(d,at).slice(0,3)==='TAG'))&&count>0&&valid(seconds,2);
+    return (at===length||(length-at===128&&tag(d,at).slice(0,3)==='TAG'))&&count>0&&valid(seconds,2)&&inputInfo(originalRate,originalChannels,"MP3");
 }
 
 function localDuration(file,signal){
@@ -147,8 +151,12 @@ export async function decodeFile(file,{signal}={}){
     if(signal?.aborted)throw abortError();
     if(bytes.byteLength>=4&&tag(new DataView(bytes),0)==='wvpk')throw wavPackError();
     const header=pcmHeader(bytes);
+    let metadata=header?inputInfo(header.rate,header.channels,"WAV"):null;
     if(header){const direct=readPCM(bytes,header,name);if(direct)return direct;}
-    else if(!knownDuration(bytes))await localDuration(file,signal);
+    else {
+        metadata=knownDuration(bytes)||null;
+        if(!metadata)await localDuration(file,signal);
+    }
     if(signal?.aborted)throw abortError();
     const Ctx=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext;
     if(!Ctx)throw new Error('Local audio decoding is unavailable in this browser.');
@@ -161,7 +169,7 @@ export async function decodeFile(file,{signal}={}){
     if(buf.sampleRate!==RATE)throw new Error('This browser does not support 48 kHz audio conversion.');
     const channels=[buf.getChannelData(0).slice(),buf.getChannelData(buf.numberOfChannels===1?0:1).slice()];
     for(const ch of channels)for(let i=0;i<ch.length;i++)if(!Number.isFinite(ch[i]))throw new Error('This file contains invalid audio samples.');
-    return pack(channels,name);
+    return pack(channels,name,metadata||{decodedRate:buf.sampleRate,decodedChannels:buf.numberOfChannels});
 }
 
 export function renderPair(a,b,{amount=.65,timing='stretch',signal,onProgress}={}){

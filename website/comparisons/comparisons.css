@@ -25,15 +25,14 @@
   font-size:14px;
   color:var(--product-muted,#615f57);
 }
-.comparisons-rows {border-top:1px solid var(--product-line,#cfcac0);}
 .comparison-row {
   display:grid;
   grid-template-columns:minmax(140px,.20fr) minmax(0,1fr);
   align-items:center;
   gap:18px;
-  border-bottom:1px solid var(--product-line,#cfcac0);
-  padding:12px 0;
+  padding:8px 0;
 }
+.comparison-row+.comparison-row {margin-top:12px;}
 .comparison-name {
   font-size:14px;
   line-height:1.4;
@@ -199,7 +198,7 @@
   .product-comparisons{margin-top:24px;}
   .comparisons-header{padding-top:17px;margin-bottom:12px;}
   .comparisons-header p{font-size:13px;}
-  .comparison-row{grid-template-columns:1fr;gap:8px;padding:12px 0;}
+  .comparison-row{grid-template-columns:1fr;gap:8px;padding:8px 0;}
   .comparison-clips{grid-template-columns:minmax(0,1fr);gap:2px;}
   .comparison-card{
     --compare-x:8px;
