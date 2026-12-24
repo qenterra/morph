@@ -103,6 +103,7 @@ function mount(host) {
   function volume(){if(gainNode)gainNode.gain.setTargetAtTime(values.gain<=-72?0:10**(values.gain/20),audio.currentTime,.015);}
   async function audition(id) {
     const c=slots[id].clip, same=playing?.id===id;stop();if(!c||same)return;
+    document.dispatchEvent(new CustomEvent('morph:playback-start',{detail:{kind:'local'}}));
     const intent=playIntent;
     try{
       const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('Audio playback is not available in this browser.');
@@ -186,6 +187,7 @@ function mount(host) {
   }
   for(const id of channels)action('play-'+id).addEventListener('click',()=>audition(id));
   for(const t of ['stretch','loop'])action(t).addEventListener('click',()=>{if(t!==timing){timing=t;schedule();}});
+  document.addEventListener('morph:playback-start',e=>{if(e.detail?.kind==='demo')stop();});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stop();});
   for(const event of ['dragover','drop'])window.addEventListener(event,e=>{
     if(Array.from(e.dataTransfer?.types||[]).includes('Files'))e.preventDefault();
