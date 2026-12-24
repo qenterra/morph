@@ -35,6 +35,13 @@ if (!(Test-Path $info -PathType Leaf)) { throw 'Missing VST3 class manifest' }
 $bytes = [IO.File]::ReadAllBytes($bin)
 $offset = [BitConverter]::ToInt32($bytes, 0x3c)
 if ([BitConverter]::ToUInt32($bytes,$offset) -ne 0x4550 -or [BitConverter]::ToUInt16($bytes,$offset+4) -ne 0x8664) { throw 'Not an AMD64 PE binary' }
+# Verify no separately installed MSVC runtime is required by the released DLL.
+$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+$tool = (& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC/Tools/MSVC/**/bin/Hostx64/x64/dumpbin.exe' | Select-Object -First 1)
+if (!$tool) { throw 'MSVC dependency inspector unavailable' }
+$deps = & $tool /NOLOGO /DEPENDENTS $bin
+if ($LASTEXITCODE -ne 0 -or ($deps -match '(?i)(VCRUNTIME|MSVCP|ucrtbased)[^ ]*\.dll')) { throw 'Unexpected external VC runtime dependency' }
+$deps | Set-Content -Encoding utf8 "$logs/windows-imports.txt"
 $orig = @(Get-ChildItem -LiteralPath $stage -File -Recurse -Force)
 $copy = @(Get-ChildItem -LiteralPath $unpack -File -Recurse -Force)
 if ($orig.Count -ne $copy.Count) { throw 'Archive file count mismatch' }
@@ -44,7 +51,7 @@ foreach ($f in $orig) {
 }
 $p = Start-Process -FilePath $Validator -ArgumentList @('--strictness-level','10','--output-dir',"`"$logs`"",'--validate',"`"$bundle`"") -PassThru -Wait -NoNewWindow
 if ($p.ExitCode -ne 0) { Get-ChildItem $logs -File | Get-Content -Tail 30; throw "pluginval failed: $($p.ExitCode)" }
-$checks = @(Get-ChildItem $logs -File)
+$checks = @(Get-ChildItem $logs -File | Where-Object Name -ne 'windows-imports.txt')
 if (!$checks.Count) { throw 'No validator log; refusing to publish an unchecked binary' }
 $checks | Get-Content -Tail 12
 $sha = (Get-FileHash $archive).Hash.ToLowerInvariant()
