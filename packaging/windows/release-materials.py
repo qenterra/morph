@@ -57,7 +57,7 @@ def source(inputs, out, rev):
     original = inputs / "source.tgz"
     check(original, UPSTREAM_SOURCE)
     paths = ["CMakeLists.txt", "LICENSE", "THIRD_PARTY_NOTICES.md", "src", "tests",
-             "docs/licenses", "docs/assets/morph-detail.png", "website/assets/qenterra-touch-icon.png",
+             "docs/licenses", "website/assets/qenterra-touch-icon.png",
              "packaging/windows", ".github/workflows/windows-preview.yml"]
     snapshot = git("archive", "--format=tar", rev, "--", *paths)
     with tarfile.open(original, "r:gz") as dep, tarfile.open(fileobj=io.BytesIO(snapshot)) as project:
