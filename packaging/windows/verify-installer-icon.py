@@ -76,7 +76,8 @@ def scan(exe, ico, png):
         row = 40+(size-1-y)*size*4
         for x in range(size):
             b,g,r,a=dib[row+4*x:row+4*x+4];rgba.extend((r,g,b,a))
-    if rgba[4] != 0 or max(rgba[4:1+4*size:4]) != 255:
+    center_alpha = rgba[(size//2)*(1+4*size) + 1 + (size//2)*4 + 3]
+    if rgba[4] != 0 or center_alpha != 255:
         raise ValueError("Missing intended transparent plate corners")
     def chunk(t, data):
         return struct.pack(">I",len(data))+t+data+struct.pack(">I",zlib.crc32(t+data))
