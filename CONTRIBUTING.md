@@ -14,10 +14,11 @@ Focused bug fixes, tests, documentation corrections, and well-scoped improvement
 ```sh
 git clone https://github.com/QenTerra/morph.git
 cd morph
-cmake -S . -B /tmp/morph-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
 ```
 
-Requirements: An Apple silicon Mac, a compatible VST3 host and two local audio files.
+Follow the [platform-specific build guide](docs/development.md) to configure an out-of-tree build.
+
+Requirements: An Apple silicon Mac or x64 Windows PC, an appropriate C++20 toolchain and a compatible VST3 or AU host for testing.
 
 ## Required checks
 

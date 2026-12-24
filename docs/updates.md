@@ -1,11 +1,32 @@
 # Install, update and remove Morph
 
-Download the installer and its SHA-256 checksum from the [release](https://github.com/QenTerra/morph/releases). The arm64 package targets macOS 12 or newer and installs for all users. It requires administrator approval.
+Use the [1.0.0 release](https://github.com/QenTerra/morph/releases/tag/v1.0.0) to download the correct installer and its SHA-256 checksum. Close your DAW before installing or updating. Keep a backup of any previous bundle if a session needs its exact sound.
 
-- **Plug-in:** `/Library/Audio/Plug-Ins/VST3/Morph.vst3`
-- **Licenses and notices:** `/Library/Documentation/QenTerra/Morph/`
-- **User-owned drag exports:** `~/Library/Application Support/QenTerra/Morph/Drag Exports/`
+## macOS (Apple silicon, macOS 12 or later)
 
-Close your DAW before updating. The installer replaces the bundle at its destination. If an earlier build matters to a session, back up that bundle and bounce important results first. Reopen the host and refresh its VST3 list; an open instance can otherwise keep the old code in memory.
+The [combined package](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-plugins-macos-arm64.pkg) installs for all users and requires administrator approval. Choose VST3, AU or both; AU is not selected by default. A selected format is replaced at its destination. The unselected format is not removed.
 
-To uninstall, quit your host, move the plug-in bundle to the Trash and rescan. Documentation can be removed separately. Keep source recordings, saved WAVs and any drag exports your sessions reference. To roll back, restore your previous known-good VST3 and rescan.
+- **VST3:** `/Library/Audio/Plug-Ins/VST3/Morph.vst3`
+- **AU:** `/Library/Audio/Plug-Ins/Components/Morph.component`
+- **Licenses and notices:** `/Library/Documentation/QenTerra/Morph/` (AU notices in its `AU/` subfolder)
+- **Drag exports:** `~/Library/Application Support/QenTerra/Morph/Drag Exports/`
+
+The installer is unsigned and not notarized. The plug-in bundles are ad-hoc signed. The [original VST3-only package](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg) remains available.
+
+To uninstall, quit your host, move the plug-in bundle(s) you no longer want to the Trash, then reopen the host and rescan. Keep any selected format you still use.
+
+## Windows (x64)
+
+Run the [installer](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64-setup.exe) or extract the [portable ZIP](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64.zip). The installer is unsigned, installs for all users and requires administrator approval.
+
+- **VST3:** `%CommonProgramFiles%\VST3\Morph.vst3`
+- **Licenses and uninstall program:** `%ProgramFiles%\QenTerra\Morph\`
+- **Drag exports:** `%APPDATA%\QenTerra\Morph\Drag Exports`
+
+For a manual installation, close your host and copy the whole `Morph.vst3` directory from the ZIP into the common VST3 directory. Do not copy only its inner binary. Keep the included licenses and notices. To remove an installer-managed copy, use Windows **Settings → Apps → Installed apps → Morph (VST3 x64)**, then rescan. For a manually copied bundle, remove only that bundle and rescan.
+
+## Protect existing projects
+
+Reopen your host and rescan the relevant format after any install or update; an open instance can otherwise keep old code in memory. An AU and a VST3 instance have different format identities. Do not assume one can replace the other in an existing session.
+
+Removing Morph does not remove source recordings, WAV exports or DAW projects. Collect referenced drag exports into your session before clearing the export folder. If necessary, restore your previous known-good bundle and rescan.
