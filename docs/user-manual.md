@@ -2,7 +2,7 @@
 
 Morph uses one recording to shape the tone of another. Load two files and it renders the pair in both directions. You choose which result to bring back to your session.
 
-[Install](#install-on-macos) · [First morph](#make-your-first-morph) · [Timing](#choose-a-direction-and-timing) · [Export](#save-a-result-and-reopen-a-project) · [Browser](#try-it-in-the-browser) · [Troubleshooting](#troubleshooting)
+[macOS](#install-on-macos) · [Windows](#install-on-windows) · [First morph](#make-your-first-morph) · [Timing](#choose-a-direction-and-timing) · [Export](#save-a-result-and-reopen-a-project) · [Browser](#try-it-in-the-browser) · [Troubleshooting](#troubleshooting)
 
 ![Blender front render of the Morph enclosure with four waveform screens and two knobs](assets/morph-front.png)
 
@@ -10,12 +10,23 @@ Morph uses one recording to shape the tone of another. Load two files and it ren
 
 ## Install on macOS
 
-Morph 1.0.0 needs an Apple silicon Mac, macOS 12 or later and a host that loads VST3 plug-ins. This release has no standalone app, Audio Unit, Intel or Windows build.
+Morph 1.0.0 needs an Apple silicon Mac, macOS 12 or later and a host that loads VST3 plug-ins or Audio Unit generators. Intel Mac builds are not provided.
 
 1. Save your session and quit the host. If you rely on an earlier Morph build, export any irreplaceable results and back up that build before you update.
-2. Get the [arm64 installer](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg) from the [1.0.0 release](https://github.com/QenTerra/morph/releases/tag/v1.0.0). To check the download, run `shasum -a 256 morph-1.0.0-macos-arm64.pkg` in the folder containing it and compare the result with the installer entry in the release’s `sha256sums.txt`. Do not install a file with a different checksum.
-3. Open the package and approve installation if you trust it. It installs `/Library/Audio/Plug-Ins/VST3/Morph.vst3` for all users and replaces a previous bundle at that path. The installer is **unsigned and not notarized**. The plug-in bundle is ad-hoc signed, not Developer ID signed. If macOS blocks it, review [Apple’s guidance](https://support.apple.com/en-us/102445); do not disable Gatekeeper. If your Mac requires notarized software, use the browser preview instead.
-4. Reopen your host and rescan its plug-ins. In FL Studio, open **Options → Manage plugins**, enable **Verify plugins**, then start the scan. Look for **Morph** by **QenTerra**. See [Image-Line’s installation guide](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_externalplugins.htm) for the controls in your version.
+2. Get the [macOS installer](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-plugins-macos-arm64.pkg) from the [1.0.0 release](https://github.com/QenTerra/morph/releases/tag/v1.0.0). To check the download, run `shasum -a 256 morph-1.0.0-plugins-macos-arm64.pkg` in the folder containing it and compare with the matching [checksums](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-macos-formats-sha256sums.txt). Do not install a file with a different checksum.
+3. Select VST3, AU or both. VST3 is selected by default; AU is optional. The installer is **unsigned and not notarized**. The plug-in bundles are ad-hoc signed, not Developer ID signed. If macOS blocks the installer, review [Apple’s guidance](https://support.apple.com/en-us/102445); do not disable Gatekeeper.
+4. Reopen your host and rescan the installed format. Look for **Morph** by **QenTerra**. If your host requires notarized software, use the browser preview instead.
+
+## Install on Windows
+
+Morph provides an x64 VST3 for Windows. The host must support 64-bit VST3 plug-ins; there is no Windows ARM or AU build.
+
+1. Save your session and quit the host. Back up an earlier Morph installation if necessary.
+2. Get the [Windows installer](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64-setup.exe) or the [portable ZIP](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64.zip). In PowerShell, check the downloaded file with `Get-FileHash -Algorithm SHA256 .\morph-1.0.0-windows-x64-setup.exe` (or use the ZIP filename) and compare with the [Windows checksums](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64-sha256sums.txt).
+3. Run the installer if you trust it. It installs `Morph.vst3` under `%CommonProgramFiles%\VST3\`. For manual installation, extract the **whole VST3 bundle**, not only its binary. Preserve directory structure and notices. The Windows installer and plug-in are unsigned. A separate Visual C++ Redistributable is not required by the released x64 VST3.
+4. Reopen your host and rescan its 64-bit VST3 plug-ins. Look for **Morph** by **QenTerra**.
+
+In FL Studio, open **Options → Manage plugins**, enable **Verify plugins**, then start the scan. See [Image-Line’s installation guide](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_externalplugins.htm) for controls in your version.
 
 ## Make your first morph
 
@@ -67,14 +78,14 @@ Use **Save WAV** to choose a permanent destination, or drag the lower waveform w
 
 Native exports are **stereo, 48 kHz WAV**, regardless of the host or inputs’ sample rates. Morph writes 24-bit PCM when the result fits full scale and switches to 32-bit floating point if it needs the extra headroom. It does not silently clip an over-range result to fit PCM; lower clip gain in your DAW if needed.
 
-A saved host project remembers paths to the originals, not copies of their audio. If you move an original, choose **Relink** on its source display. A DAW may also reference a dragged WAV in `~/Library/Application Support/QenTerra/Morph/Drag Exports/`. Collect those WAVs into your DAW project before clearing that folder or sending the session to someone else.
+A saved host project remembers paths to the originals, not copies of their audio. If you move an original, choose **Relink** on its source display. A DAW may also reference a dragged WAV in Morph’s [drag exports folder](https://github.com/QenTerra/morph/blob/main/docs/updates.md). Collect those WAVs into your DAW project before clearing that folder or sending the session to someone else.
 
 ## Try it in the browser
 
-Open the [Morph browser instrument](https://qenterra.com/morph/). It uses the two-source workflow, controls and artwork of the Mac plug-in, with a browser implementation of the processor. It is not the VST3 running in a tab.
+Open the [Morph browser instrument](https://qenterra.com/morph/). It uses the two-source workflow, controls and artwork of the native plug-in, with a browser implementation of the processor. It is not a native plug-in running in a tab.
 
 - Drop your own recording onto each upper display or click **Load**. Try mono or stereo **WAV** or **MP3**; PCM WAV is the safest choice if decoding fails. Use the native plug-in for WavPack.
-- Each browser input can be up to **60 seconds** and **32 MiB**; the Mac plug-in accepts longer files. After changing a control, wait for both results before pressing **Play** or **Save WAV** on a lower display.
+- Each browser input can be up to **60 seconds** and **32 MiB**; the native plug-in accepts longer files. After changing a control, wait for both results before pressing **Play** or **Save WAV** on a lower display.
 - Your files are processed in the tab, not uploaded. Save any results before you close or reload it.
 
 The **listening comparisons** below the instrument are different: they are prerecorded examples using sounds by **Dropgun Samples**, streamed from Mux when you press Play. The comparison player has no download button. **Save WAV** belongs to the interactive instrument and saves its result from your own files.
@@ -83,14 +94,14 @@ The **listening comparisons** below the instrument are different: they are prere
 
 | What you see or hear | What to try |
 | --- | --- |
-| The host cannot find Morph | Confirm Apple silicon and VST3 support. Quit the host, verify the bundle exists in its [install location](https://github.com/QenTerra/morph/blob/main/docs/updates.md), reopen the host and rescan. Do not look for an AU in this release. |
+| The host cannot find Morph | Confirm the platform, architecture and installed plug-in format match your host. Quit the host, verify the bundle exists in its [install location](https://github.com/QenTerra/morph/blob/main/docs/updates.md), reopen the host and rescan. |
 | DAW playback or the keyboard produces no sound | Load files on the two upper screens. Use a **Play** button in Morph and check **Output** and the host’s channel level. Feeding it a track or sending MIDI is not the processing workflow. |
 | The result barely changes at 100% | Compare A with A → B, not with B → A. Morph reshapes energy already present in the primary; it does not add in the other recording. Very similar tones can sound close, and a silent or near-silent input leaves the primary unchanged. Try the reverse direction or compare a contrasting pair. |
 | **Stretch** reports a length mismatch | If the longer input exceeds four times the shorter input, choose **Loop** or trim the longer file in your editor. |
 | Dragging is unavailable | Wait for **Drag waveform**. If the host or drag destination does not accept a file, use **Save WAV**, then import that WAV into the session. |
 | A reopened project shows a missing source | Choose **Relink** and locate the original. If the DAW is missing an already-dragged clip, locate the exported WAV instead. |
 | A saved WAV sounds louder than its preview | **Output** turns the monitor up or down; it is not render gain. Compare at matched levels and adjust the exported clip in the DAW. |
-| A file will not open on the site | Check the browser limits, try **Load** rather than dropping the file, and try a short PCM WAV. For a longer clip or a WavPack library, use the Mac VST3. |
+| A file will not open on the site | Check the browser limits, try **Load** rather than dropping the file, and try a short PCM WAV. For a longer clip or a WavPack library, use the native plug-in. |
 
 For a reproducible problem, include the Morph version, OS, host or browser, input formats and durations, timing mode and which direction fails. Use [Issues](https://github.com/QenTerra/morph/issues) or [product support](mailto:support@qenterra.com); do not attach private paths or commercial samples. For security reports, use the [private reporting route](https://github.com/QenTerra/morph/blob/main/SECURITY.md).
 
@@ -104,6 +115,6 @@ The [MIT license](https://github.com/QenTerra/morph/blob/main/LICENSE) applies t
 
 ## Update or uninstall
 
-Quit the host first. To update, run the new installer, reopen the host and rescan. To uninstall, move the Morph VST3 bundle to the Trash and rescan. Keep any source files and exported WAVs your projects still reference. See [installation paths and removal](updates.md).
+Quit the host first. To update, run the new installer, reopen the host and rescan. To uninstall, remove the selected macOS plug-in bundle or use Windows’ installed-apps removal. Then rescan. Keep any source files and exported WAVs your projects still reference. See [installation paths and removal](updates.md).
 
 [Browse the GitHub Wiki](https://github.com/QenTerra/morph/wiki) · [Project documentation](readme.md) · [Release notes](https://github.com/QenTerra/morph/releases/tag/v1.0.0)

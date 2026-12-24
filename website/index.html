@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#eae6dc">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self' blob: https://stream.mux.com https://*.edgemv.mux.com; worker-src 'self'; connect-src https://stream.mux.com https://*.edgemv.mux.com; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <meta name="description" content="Morph by QenTerra. Transfer the spectral character between two recordings and hear each direction in your browser. Free VST3 for Mac.">
+  <meta name="description" content="Morph by QenTerra. Transfer the spectral character between two recordings and hear each direction in your browser. Free VST3 and AU for macOS, VST3 for Windows.">
   <title>Morph — QenTerra™</title>
   <link rel="canonical" href="https://qenterra.com/morph/">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/qenterra-favicon-32.png">
@@ -25,7 +25,7 @@
   <a class="product-brand" href="#top" aria-label="QenTerra, back to top"><img src="./assets/qenterra-wordmark.svg" width="900" height="307" alt="QenTerra"></a>
   <nav aria-label="Main navigation">
     <a class="product-source" href="https://github.com/qenterra/morph"><svg class="product-github-mark" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>GitHub</a>
-    <a class="product-download" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M3 14v3h14v-3"/></svg><span>Download for Mac</span></a>
+    <a class="product-download" href="#download"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M3 14v3h14v-3"/></svg><span>Download</span></a>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -37,7 +37,7 @@
     <div class="product-instrument">
       <div class="product-console-caption">Try Morph in your browser</div>
       <div id="morph-instrument"></div>
-      <noscript><p class="product-noscript">Enable JavaScript to try Morph in your browser, or <a href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg">download the Mac plug-in</a>.</p></noscript>
+      <noscript><p class="product-noscript">Enable JavaScript to try Morph in your browser, or <a href="#download">download Morph for your DAW</a>.</p></noscript>
       <div class="product-console-note"><span>Your files stay on this device.</span><span>Up to 60 seconds / 32 MiB per file · WAV or MP3</span></div>
     </div>
     <aside class="product-guide" aria-labelledby="guide-title">
@@ -67,18 +67,34 @@
       </dl>
     </div>
     <div class="product-release">
-      <div class="product-release-top"><div><h3>Morph 1.0.0</h3><span class="product-release-platform">Mac · Apple silicon · VST3</span></div><span class="product-free">Free</span></div>
-      <p>macOS 12 or later and a VST3-capable host. No Intel, Windows or Audio Unit build is provided.</p>
-      <a class="product-download product-release-action" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M3 14v3h14v-3"/></svg>Download installer</a>
-      <p class="product-unsigned">Installer is unsigned and not notarized.</p>
+      <div class="product-release-top"><h3>Morph 1.0.0</h3><span class="product-free">Free</span></div>
+      <div class="product-platforms">
+        <section class="product-platform" aria-labelledby="macos-download-title">
+          <div class="product-platform-info">
+            <h4 id="macos-download-title">macOS</h4>
+            <p>Apple silicon · macOS 12+</p>
+            <p class="product-format">VST3 · AU</p>
+          </div>
+          <a class="product-download product-release-action" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-plugins-macos-arm64.pkg" aria-label="Download Morph installer for macOS (PKG)"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M3 14v3h14v-3"/></svg>Download PKG</a>
+        </section>
+        <section class="product-platform" aria-labelledby="windows-download-title">
+          <div class="product-platform-info">
+            <h4 id="windows-download-title">Windows</h4>
+            <p>x64 · VST3</p>
+          </div>
+          <a class="product-download product-release-action" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64-setup.exe" aria-label="Download Morph installer for Windows (EXE)"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M3 14v3h14v-3"/></svg>Download EXE</a>
+          <a class="product-portable" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64.zip">Portable ZIP</a>
+        </section>
+      </div>
+      <p class="product-unsigned">Unsigned installers. The macOS package is not notarized.</p>
       <details class="product-install">
-        <summary>Installation notes <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
+        <summary>Installation notes <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></summary>
         <div class="product-install-body">
-          <p>Close your host, open the installer, then rescan your VST3 plug-ins. Find Morph by QenTerra. Back up any existing Morph build before replacing it.</p>
-          <p>See <a href="https://github.com/qenterra/morph/releases/tag/v1.0.0">the release notes</a> and <a href="https://github.com/qenterra/morph/blob/main/docs/updates.md">update and removal instructions</a> before installing.</p>
+          <p>Close your host first. On macOS, select VST3, AU or both in the installer; AU is optional. On Windows, run the x64 installer or use the ZIP for manual installation. Reopen your host and rescan.</p>
+          <p>Back up an existing Morph build before replacing it. See <a href="https://github.com/qenterra/morph/releases/tag/v1.0.0">the release notes</a> and <a href="https://github.com/qenterra/morph/blob/main/docs/updates.md">update and removal instructions</a>.</p>
         </div>
       </details>
-      <p class="product-license">Original code is licensed under MIT. <a href="https://github.com/qenterra/morph/blob/main/THIRD_PARTY_NOTICES.md">Third-party terms apply to the binary.</a></p>
+      <p class="product-license">Original code is licensed under MIT. <a href="https://github.com/qenterra/morph/blob/main/THIRD_PARTY_NOTICES.md">Third-party terms apply to the binaries.</a></p>
     </div>
   </section>
 </main>

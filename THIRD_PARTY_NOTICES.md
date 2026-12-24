@@ -6,9 +6,7 @@ Nikita Melnychenko (QenTerra) licenses original Morph code under the [MIT Licens
 
 This release uses the open-source options of [JUCE 8.0.8](https://github.com/juce-framework/JUCE/blob/8.0.8/LICENSE.md) (GNU Affero General Public License, version 3) and [the Steinberg SDK embedded in that JUCE revision](https://github.com/juce-framework/JUCE/blob/8.0.8/modules/juce_audio_processors/format_types/VST3_SDK/LICENSE.txt) (GNU General Public License, version 3). Section 13 of each license permits the combination; the respective licenses continue to apply to their covered parts. You may copy, modify and redistribute the combined plug-in under the applicable conditions. It is not being offered as an MIT-only binary or under a proprietary JUCE or Steinberg agreement. Full license texts: [AGPLv3](docs/licenses/agpl-3.0.txt), [GPLv3](docs/licenses/gpl-3.0.txt).
 
-The unchanged [original VST3 source](https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-source.tar.gz) corresponds to the VST3 binary. The [supplemental Audio Unit and macOS installer source](https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-au-source.tar.gz) includes the Audio Unit build, installer scripts, the original QenTerra wordmark and pinned dependencies. Both can be obtained at no charge from the 1.0.0 release. The automatically generated GitHub source snapshots are not substitutes for these archives.
-
-The installer puts the VST3 notices in `/Library/Documentation/QenTerra/Morph/` and Audio Unit notices in its `AU/` subfolder. macOS Installer lists both formats before installation; VST3 is enabled by default and Audio Unit is optional.
+Complete corresponding source for all v1.0.0 binaries is available at no charge in the same [release](https://github.com/QenTerra/morph/releases/tag/v1.0.0). Use the [format-to-source table](docs/releasing.md#corresponding-source) to select the matching archive with the build and installation scripts and pinned dependencies. The automatic GitHub source snapshots are not substitutes. macOS installers place VST3 notices in `/Library/Documentation/QenTerra/Morph/` and AU notices in its `AU/` subfolder. Windows packages include notices and license texts.
 
 ## Components
 
@@ -23,7 +21,9 @@ The installer puts the VST3 notices in `/Library/Documentation/QenTerra/Morph/` 
 | IJG JPEG, libpng and zlib | [JPEG](docs/licenses/jpeg.txt), [PNG](docs/licenses/libpng.txt), [zlib](docs/licenses/zlib.txt) |
 | Apple Audio Unit SDK | [Notice](docs/licenses/apple-audio-unit-sdk.txt) covers the SDK used by the optional Audio Unit. Audio Unit is a technology of Apple Inc. |
 
-System frameworks and compilers are provided by Apple, not bundled with the installer. Morph’s cabinet and control artwork was rendered for the project in Blender. The documentation images depict the QenTerra design; no external font file, sample library or reference plug-in image is distributed as part of those renders.
+The Windows installer is built with [NSIS 3.10](https://github.com/NSIS-dev/nsis/tree/dcc3cbce29f380c1883cbae7b2fb78b78132ee3c). Its [complete upstream license](https://github.com/NSIS-dev/nsis/blob/dcc3cbce29f380c1883cbae7b2fb78b78132ee3c/COPYING) is included in the Windows package and corresponding source.
+
+System frameworks and compilers are provided by the target platform, not bundled with the installer. Morph’s cabinet and control artwork was rendered for the project in Blender. The documentation images depict the QenTerra design; no external font file, sample library or reference plug-in image is distributed as part of those renders.
 
 ## Website typography
 

@@ -2,12 +2,23 @@
 
 ## Install on macOS
 
-Morph 1.0.0 needs an Apple silicon Mac, macOS 12 or later and a host that loads VST3 plug-ins. This release has no standalone app, Audio Unit, Intel or Windows build.
+Morph 1.0.0 needs an Apple silicon Mac, macOS 12 or later and a host that loads VST3 plug-ins or Audio Unit generators. Intel Mac builds are not provided.
 
 1. Save your session and quit the host. If you rely on an earlier Morph build, export any irreplaceable results and back up that build before you update.
-2. Get the [arm64 installer](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg) from the [1.0.0 release](https://github.com/QenTerra/morph/releases/tag/v1.0.0). To check the download, run `shasum -a 256 morph-1.0.0-macos-arm64.pkg` in the folder containing it and compare the result with the installer entry in the release’s `sha256sums.txt`. Do not install a file with a different checksum.
-3. Open the package and approve installation if you trust it. It installs `/Library/Audio/Plug-Ins/VST3/Morph.vst3` for all users and replaces a previous bundle at that path. The installer is **unsigned and not notarized**. The plug-in bundle is ad-hoc signed, not Developer ID signed. If macOS blocks it, review [Apple’s guidance](https://support.apple.com/en-us/102445); do not disable Gatekeeper. If your Mac requires notarized software, use the browser preview instead.
-4. Reopen your host and rescan its plug-ins. In FL Studio, open **Options → Manage plugins**, enable **Verify plugins**, then start the scan. Look for **Morph** by **QenTerra**. See [Image-Line’s installation guide](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_externalplugins.htm) for the controls in your version.
+2. Get the [macOS installer](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-plugins-macos-arm64.pkg) from the [1.0.0 release](https://github.com/QenTerra/morph/releases/tag/v1.0.0). To check the download, run `shasum -a 256 morph-1.0.0-plugins-macos-arm64.pkg` in the folder containing it and compare with the matching [checksums](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-macos-formats-sha256sums.txt). Do not install a file with a different checksum.
+3. Select VST3, AU or both. VST3 is selected by default; AU is optional. The installer is **unsigned and not notarized**. The plug-in bundles are ad-hoc signed, not Developer ID signed. If macOS blocks the installer, review [Apple’s guidance](https://support.apple.com/en-us/102445); do not disable Gatekeeper.
+4. Reopen your host and rescan the installed format. Look for **Morph** by **QenTerra**. If your host requires notarized software, use the browser preview instead.
+
+## Install on Windows
+
+Morph provides an x64 VST3 for Windows. The host must support 64-bit VST3 plug-ins; there is no Windows ARM or AU build.
+
+1. Save your session and quit the host. Back up an earlier Morph installation if necessary.
+2. Get the [Windows installer](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64-setup.exe) or the [portable ZIP](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64.zip). In PowerShell, check the downloaded file with `Get-FileHash -Algorithm SHA256 .\morph-1.0.0-windows-x64-setup.exe` (or use the ZIP filename) and compare with the [Windows checksums](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64-sha256sums.txt).
+3. Run the installer if you trust it. It installs `Morph.vst3` under `%CommonProgramFiles%\VST3\`. For manual installation, extract the **whole VST3 bundle**, not only its binary. Preserve directory structure and notices. The Windows installer and plug-in are unsigned. A separate Visual C++ Redistributable is not required by the released x64 VST3.
+4. Reopen your host and rescan its 64-bit VST3 plug-ins. Look for **Morph** by **QenTerra**.
+
+In FL Studio, open **Options → Manage plugins**, enable **Verify plugins**, then start the scan. See [Image-Line’s installation guide](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_externalplugins.htm) for controls in your version.
 
 ## Make your first morph
 
