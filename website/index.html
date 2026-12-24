@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Morph is a spectral processor by QenTerra. Give one recording the tone of another, hear both directions in your browser and download the VST3 for Mac.">
+  <meta name="theme-color" content="#101115">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Morph — QenTerra</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/qenterra-favicon.svg">
+  <link rel="preload" href="./assets/onest.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="i-arrowdown" viewBox="0 0 24 24"><path d="M12 3v16m-6-6 6 6 6-6"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M3 9v6m4-11v16m5-13v10m5-15v20m4-13v6"/></symbol>
+</defs></svg>
+<header id="top" class="wrap mast">
+  <a class="brand" href="#top" aria-label="QenTerra Morph, back to top"><img src="./assets/qenterra-lockup.svg" alt="QenTerra"></a>
+  <nav aria-label="Main"><a href="#lab">Browser lab</a><a href="#install">Install</a><a href="https://github.com/qenterra/morph">GitHub <svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a></nav>
+</header>
+<main id="main">
+<div class="opening"><section class="hero wrap" aria-labelledby="product-name">
+  <div class="overline"><span class="status-pip"></span>Spectral audio processor</div>
+  <div class="hero-grid">
+    <div class="intro">
+      <h1 id="product-name">Morph<span>.</span></h1>
+      <p class="lead">Give one sound the tone of another. Keep the movement of the original.</p>
+      <div class="cta-pair">
+        <a class="button primary" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg>Download for Mac</a>
+        <a class="text-action" href="#lab">Try in browser <svg class="ico" aria-hidden="true"><use href="#i-arrowdown"/></svg></a>
+      </div>
+      <p class="platform">VST3 · Apple silicon · macOS 12+</p>
+    </div>
+    <figure class="instrument">
+      <div class="plate">
+        <div class="looks" aria-label="Instrument views">
+          <img id="front-view" class="view active" src="./assets/morph-front.webp" width="1440" height="1000" alt="Front Blender render of Morph: a cream instrument panel with four green displays, two knobs and file controls." fetchpriority="high">
+          <img id="detail-view" class="view" src="./assets/morph-detail.webp" width="1440" height="640" alt="Blender close-up of the Morph surface and inset green display glass." aria-hidden="true">
+        </div>
+        <span class="plate-mark mark-tl" aria-hidden="true"></span><span class="plate-mark mark-br" aria-hidden="true"></span>
+      </div>
+      <figcaption><span class="caption mono">FIG. 01 <i>/</i> <span id="view-label">Front</span> · Blender</span><div class="view-switch" role="group" aria-label="Product image"><button type="button" class="view-toggle" data-view="front" aria-pressed="true">Front</button><button type="button" class="view-toggle" data-view="detail" aria-pressed="false">Detail</button></div></figcaption>
+    </figure>
+  </div>
+  <div class="specbar"><div><small>Routing</small><span>A → B <b>/</b> B → A</span></div><div><small>Output</small><span>Stereo WAV</span></div><div><small>Processing</small><span>Local, file-based</span></div><div><small>Version</small><span>1.0.0</span></div></div>
+</section>
+</div>
+<section class="lab-section" id="lab" aria-labelledby="lab-title">
+<div class="wrap">
+  <div class="chapter"><span>01 <i>/</i> Browser lab</span><span class="mono">LOCAL PREVIEW</span></div>
+  <div class="section-head"><h2 id="lab-title">Try a pair.</h2><p>Choose two recordings. A → B borrows B’s tone but keeps A’s timing. Reverse the direction to hear what B takes from A.</p></div>
+  <div class="bench" aria-label="Interactive audio processor">
+    <div class="bench-top"><span class="hardware-label"><span class="status-pip"></span> MORPH LAB</span><span class="mono">48 kHz <i>/</i> STEREO</span></div>
+    <noscript><p class="message">Enable JavaScript to use the browser lab. The Mac download works without it.</p></noscript>
+    <div class="input-grid">
+      <article class="slot" data-slot="a"><div class="slot-head"><h3>Source A</h3><span class="port">IN 01</span></div>
+        <div class="file-surface"><input type="file" id="file-a" accept="audio/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.m4a,.aac" aria-label="Choose audio file for source A" aria-describedby="file-limits"><label for="file-a"><canvas data-wave="a" width="640" height="80" aria-hidden="true"></canvas><span class="file-action"><svg class="ico" aria-hidden="true"><use href="#i-add"/></svg><span data-file="a">Choose audio</span></span><span class="file-info" data-file-info="a">or drop a file here</span></label></div>
+        <button type="button" class="small-play" data-play="a" disabled><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Play source A</span></button>
+      </article>
+      <article class="slot" data-slot="b"><div class="slot-head"><h3>Source B</h3><span class="port">IN 02</span></div>
+        <div class="file-surface"><input type="file" id="file-b" accept="audio/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.m4a,.aac" aria-label="Choose audio file for source B" aria-describedby="file-limits"><label for="file-b"><canvas data-wave="b" width="640" height="80" aria-hidden="true"></canvas><span class="file-action"><svg class="ico" aria-hidden="true"><use href="#i-add"/></svg><span data-file="b">Choose audio</span></span><span class="file-info" data-file-info="b">or drop a file here</span></label></div>
+        <button type="button" class="small-play" data-play="b" disabled><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span>Play source B</span></button>
+      </article>
+    </div>
+    <div class="controls">
+      <div class="amount-group"><div><label for="amount">Morph amount</label><output id="amount-value" for="amount">50%</output></div><input id="amount" type="range" min="0" max="100" step="1" value="50" aria-valuetext="50 percent" aria-describedby="amount-help"></div>
+      <fieldset class="timing"><legend>Timing</legend><div><input type="radio" name="timing" id="timing-stretch" value="stretch" checked><label for="timing-stretch">Stretch</label><input type="radio" name="timing" id="timing-loop" value="loop"><label for="timing-loop">Loop</label></div></fieldset>
+      <button class="button render" id="render" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-audio"/></svg><span>Render pair</span></button>
+    </div>
+    <p class="help" id="amount-help">At 0%, both sources stay dry. Stretch fits the other file to the source; Loop repeats or trims it.</p>
+    <div class="status-line"><span class="status-lamp" aria-hidden="true"></span><p id="status" role="status" aria-live="polite" aria-atomic="true">Choose both files to render.</p><progress id="progress" max="1" value="0" aria-label="Rendering progress" hidden></progress></div>
+    <div class="outputs">
+      <div class="output" data-output="ab"><div><span class="port">OUT 01</span><h3>A → B</h3></div><canvas data-wave="ab" width="480" height="64" aria-hidden="true"></canvas><div class="result-actions"><button type="button" data-play="ab" aria-label="Play A to B" disabled><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" data-save="ab" aria-label="Download A to B WAV" disabled><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg> WAV</button></div></div>
+      <div class="output" data-output="ba"><div><span class="port">OUT 02</span><h3>B → A</h3></div><canvas data-wave="ba" width="480" height="64" aria-hidden="true"></canvas><div class="result-actions"><button type="button" data-play="ba" aria-label="Play B to A" disabled><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" data-save="ba" aria-label="Download B to A WAV" disabled><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg> WAV</button></div></div>
+    </div>
+  </div>
+  <p class="file-limits" id="file-limits">Your audio stays in this tab. Choose mono or stereo files up to 20 seconds and 12 MiB each. WAV is the safest choice; other formats depend on your browser.</p>
+</div></section>
+<section class="install" id="install" aria-labelledby="install-title"><div class="wrap">
+  <div class="chapter"><span>02 <i>/</i> Mac release</span><span class="mono">V1.0.0</span></div>
+  <div class="install-grid"><div><h2 id="install-title">In your DAW.</h2><p>Load two files, turn Morph and drag either result back into your session. The plug-in accepts recordings up to two minutes long.</p><a class="button primary" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg>Download for Mac</a></div>
+  <div class="install-info"><h3>Installation notes</h3><ol><li>Close your host, then open the Mac installer. The package is unsigned and not notarized.</li><li>Install the VST3, reopen your host and rescan its plug-ins. Look for <strong>Morph</strong> by <strong>QenTerra</strong>.</li></ol><p>Apple silicon · macOS 12 or later · VST3 host</p><a href="https://github.com/qenterra/morph/releases/tag/v1.0.0">Release notes <svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a><a href="https://github.com/qenterra/morph/blob/main/THIRD_PARTY_NOTICES.md">License &amp; notices <svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a></div></div>
+</div></section>
+</main>
+<footer><div class="wrap footer-inner"><a href="#top" class="brand" aria-label="QenTerra Morph, back to top"><img src="./assets/qenterra-lockup.svg" alt="QenTerra"></a><p>Original code under MIT. Third-party terms apply.</p><a href="https://github.com/qenterra/morph">View source <svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a></div></footer>
+</body></html>

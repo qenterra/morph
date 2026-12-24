@@ -22,3 +22,7 @@ The [complete corresponding source for v1.0.0](https://github.com/QenTerra/morph
 | Apple Audio Unit SDK | [Notice](docs/licenses/apple-audio-unit-sdk.txt) included for the upstream source dependency. This release does not install an AU. |
 
 System frameworks and compilers are provided by Apple, not bundled with the installer. Morph’s cabinet and control artwork was rendered for the project in Blender. The documentation images depict the QenTerra design; no external font file, sample library or reference plug-in image is distributed as part of those renders.
+
+## Website typography
+
+The product website serves [Onest](https://github.com/googlefonts/onest) and [Tektur](https://github.com/hyvyys/Tektur) locally, under the SIL Open Font License 1.1. Their complete notices are included with the font files: [Onest](website/assets/onest-ofl.txt), [Tektur](website/assets/tektur-ofl.txt). They are not components of the compiled plug-in. The website uses only the project-owned QenTerra logo and Morph Blender renders; no private design document or audio library is deployed. The browser DSP is an MIT-licensed implementation of the original Morph signal path and calls platform-provided browser audio codecs.
