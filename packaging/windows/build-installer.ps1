@@ -5,6 +5,12 @@ $stage = Join-Path $OutDir 'stage'
 $makensis = Join-Path ${env:ProgramFiles(x86)} 'NSIS/makensis.exe'
 $version = (& $makensis /VERSION | Out-String).Trim()
 if ($version -notmatch '^v?3\.10(?:\s|$)') { throw "Expected runner-image NSIS 3.10, found $version" }
+[ordered]@{
+    name = 'NSIS'; version = $version
+    source = 'https://github.com/nsis-dev/nsis/tree/dcc3cbce29f380c1883cbae7b2fb78b78132ee3c'
+    origin = 'Preinstalled GitHub-hosted windows-2022 runner image'
+    sha256 = (Get-FileHash -LiteralPath $makensis).Hash.ToLowerInvariant()
+} | ConvertTo-Json | Set-Content -Encoding utf8 "$OutDir/logs/installer-builder.json"
 & "$PSScriptRoot/make-art.ps1" -Root $root -Output "$OutDir/installer-art"
 
 # Generate only fixed, named per-file install/remove instructions. No recursive uninstaller.
