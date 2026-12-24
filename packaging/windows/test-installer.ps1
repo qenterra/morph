@@ -11,6 +11,8 @@ if ((Test-Path $bin) -or (Test-Path $docs) -or (Test-Path $key)) { throw 'Refusi
 $exe = Join-Path $OutDir 'morph-1.0.0-windows-x64-setup.exe'
 $shots = Join-Path $OutDir 'screenshots'
 New-Item -ItemType Directory -Path $shots | Out-Null
+python "$PSScriptRoot/verify-installer-icon.py" $exe "$OutDir/installer-art/qenterra.ico" "$shots/morph-windows-installer-icon.png"
+if ($LASTEXITCODE -ne 0) { throw 'Embedded setup icon did not match the branded original' }
 & "$PSScriptRoot/capture-setup.ps1" -Installer $exe -Output $shots
 function Confirm-Installed {
     $stage = Join-Path $OutDir 'stage'
