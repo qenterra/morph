@@ -130,7 +130,7 @@ def records(inputs, out, rev):
         "limitations": ["unsigned", "not manually tested in Windows FL Studio", "not a native ARM64 release"]
     }, indent=2) + "\n", encoding="utf-8")
     (out / (BASE + "-sha256sums.txt")).write_text(
-        "".join(f"{digest(p)}  {p.name}\n" for p in outputs + [provenance]), encoding="utf-8")
+        "".join(f"{digest(p)}  {p.name}\n" for p in outputs + [provenance]), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
