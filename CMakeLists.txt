@@ -19,12 +19,16 @@ set(WAVPACK_INSTALL_CMAKE_MODULE OFF CACHE BOOL "" FORCE)
 set(WAVPACK_INSTALL_PKGCONFIG_MODULE OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(JUCE WavPack)
 set(formats VST3)
+if(APPLE)
+    list(APPEND formats AU)
+endif()
 juce_add_plugin(Morph COMPANY_NAME QenTerra BUNDLE_ID com.qenterra.morph
     PLUGIN_MANUFACTURER_CODE Qent PLUGIN_CODE Qm01
     PRODUCT_NAME "Morph" PLUGIN_NAME "Morph"
     DESCRIPTION "Directional sample morphing and WAV export"
     IS_SYNTH FALSE NEEDS_MIDI_INPUT FALSE NEEDS_MIDI_OUTPUT FALSE IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
+    AU_MAIN_TYPE kAudioUnitType_Generator
     VST3_CATEGORIES Fx Generator
     COPY_PLUGIN_AFTER_BUILD FALSE FORMATS ${formats})
 set(skinParts
@@ -62,7 +66,7 @@ endif()
 # JUCE writes moduleinfo.json after linking the VST3. Seal the finished bundle,
 # not the binary before its manifest is created. This is local ad-hoc signing.
 if(APPLE)
-    foreach(target Morph_VST3)
+    foreach(target Morph_VST3 Morph_AU)
         add_custom_command(TARGET ${target} POST_BUILD
             COMMAND /usr/bin/codesign --force --sign - --timestamp=none "$<TARGET_BUNDLE_DIR:${target}>"
             VERBATIM)

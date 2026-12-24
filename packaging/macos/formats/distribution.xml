@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>Morph</title>
+  <options customize="always" require-scripts="false" hostArchitectures="arm64"/>
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <volume-check><allowed-os-versions><os-version min="12.0"/></allowed-os-versions></volume-check>
+  <background file="morph-panel.pdf" alignment="bottomleft" scaling="none"/>
+  <background-darkAqua file="morph-panel-dark.pdf" alignment="bottomleft" scaling="none"/>
+  <welcome file="welcome.rtf" mime-type="text/rtf"/>
+  <conclusion file="conclusion.rtf" mime-type="text/rtf"/>
+  <choices-outline><line choice="vst3"/><line choice="au"/></choices-outline>
+  <choice id="vst3" title="VST3" description="For FL Studio, Ableton Live and other VST3 hosts. Installs Morph.vst3 in the shared VST3 folder." start_selected="true"><pkg-ref id="com.qenterra.morph.vst3"/></choice>
+  <choice id="au" title="Audio Unit" description="For hosts that support Audio Unit generators. Installs Morph.component in the shared Components folder." start_selected="false"><pkg-ref id="com.qenterra.morph.au"/></choice>
+  <pkg-ref id="com.qenterra.morph.vst3" version="1.0.0" onConclusion="none">morph-vst3.pkg</pkg-ref>
+  <pkg-ref id="com.qenterra.morph.au" version="1.0.0" onConclusion="none">morph-au.pkg</pkg-ref>
+</installer-gui-script>
