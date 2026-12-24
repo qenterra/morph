@@ -11,7 +11,7 @@ public static class SetupWindow {
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd,out Rect r);
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hwnd,IntPtr hdc,uint flags);
     [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr hwnd,int id);
-    [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr hwnd,StringBuilder b,int n);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr SendMessageTimeout(IntPtr hwnd,uint msg,UIntPtr w,StringBuilder b,uint flags,uint ms,out UIntPtr result);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hwnd,uint msg,IntPtr w,IntPtr l);
 }
 '@
@@ -40,7 +40,8 @@ $until = [DateTime]::UtcNow.AddSeconds(45)
 do {
     Start-Sleep -Milliseconds 250
     $button=[SetupWindow]::GetDlgItem($h,1); $text=[Text.StringBuilder]::new(100)
-    [void][SetupWindow]::GetWindowText($button,$text,100)
+    $result=[UIntPtr]::Zero
+    [void][SetupWindow]::SendMessageTimeout($button,0x000D,[UIntPtr]100,$text,2,500,[ref]$result)
 } while ($text.ToString().Replace('&','') -ne 'Finish' -and [DateTime]::UtcNow -lt $until)
 if ($text.ToString().Replace('&','') -ne 'Finish') { throw "Installer did not reach Finish: $text" }
 Save-Wizard $h 'morph-windows-installer-complete.png'
