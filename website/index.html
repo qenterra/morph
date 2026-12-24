@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eae6dc">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self' blob: https://stream.mux.com https://*.edgemv.mux.com; worker-src 'self'; connect-src https://stream.mux.com https://*.edgemv.mux.com; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="description" content="Morph by QenTerra. Transfer the spectral character between two recordings and hear each direction in your browser. Free VST3 for Mac.">
   <title>Morph — QenTerra</title>
   <link rel="icon" type="image/svg+xml" href="./assets/qenterra-favicon.svg">
   <link rel="preload" href="./assets/onest.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./instrument/morph-instrument.css">
+  <link rel="stylesheet" href="./comparisons/comparisons.css">
   <script type="module" src="./instrument/morph-instrument.js"></script>
+  <script type="module" src="./comparisons/comparisons.js"></script>
 </head>
 <body class="product-page" id="top">
 <a class="product-skip" href="#main">Skip to Morph</a>
@@ -50,6 +52,7 @@
       <a class="product-manual" href="https://github.com/qenterra/morph/blob/main/docs/readme.md">Read the manual <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
     </aside>
   </section>
+  <section id="morph-comparisons" class="product-comparisons product-wrap"></section>
   <section class="product-details product-wrap" id="download" aria-labelledby="details-title">
     <div class="product-details-text">
       <h2 id="details-title">In your DAW.</h2>

@@ -1,0 +1,9 @@
+hls.js 1.7.5, light ES module build (official npm distribution, unchanged).
+Source project: https://github.com/video-dev/hls.js
+Release: https://github.com/video-dev/hls.js/releases/tag/v1.7.5
+Archive: https://registry.npmjs.org/hls.js/-/hls.js-1.7.5.tgz
+Archive npm integrity: sha512-QeE7+eC4fQ5LoeUbfg86tf6M5Nr9LMPMtRCRN42SsKM7AAKGjNULFFlWfKlNZDtBbFBmwQ8VM/pKIcx7TvNE5g==
+Original archive member: package/dist/hls.light.min.mjs
+Renamed local distribution member: hls-light-1-7-5.mjs
+Local SHA-256: 963b9f6d1ada1a71db6b57eaa548c1b71f48a4c249940b2a0b487b1f668c98ba
+License: Apache-2.0. See hls-js-license.txt for the original upstream notice and apache-2-0-license.txt for the full license.

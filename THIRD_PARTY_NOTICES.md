@@ -25,4 +25,10 @@ System frameworks and compilers are provided by Apple, not bundled with the inst
 
 ## Website typography
 
-The product website serves [Onest](https://github.com/googlefonts/onest) locally under the SIL Open Font License 1.1. Its complete [notice](website/assets/onest-ofl.txt) is included with the font file. It is not a component of the compiled plug-in. The website uses only the project-owned QenTerra logo and Morph Blender renders; no private design document or audio library is deployed. The browser DSP is an MIT-licensed implementation of the original Morph signal path and calls platform-provided browser audio codecs.
+The product website serves [Onest](https://github.com/googlefonts/onest) locally under the SIL Open Font License 1.1. Its complete [notice](website/assets/onest-ofl.txt) is included with the font file. It is not a component of the compiled plug-in. The website uses only the project-owned QenTerra logo and Morph Blender renders; no private design document or audio library files are included in Git or the Pages artifact. The browser DSP is an MIT-licensed implementation of the original Morph signal path and calls platform-provided browser audio codecs.
+
+## Website listening comparisons
+
+The site includes the unmodified light ES module distribution of [Hls.js 1.7.5](https://github.com/video-dev/hls.js/releases/tag/v1.7.5), licensed under Apache-2.0. See the [upstream copyright notice](website/comparisons/vendor/hls-js-license.txt), [full license](website/comparisons/vendor/apache-2-0-license.txt) and [distribution provenance](website/comparisons/vendor/source-notice.txt). Hls.js handles browser playback of Mux-delivered demonstrations; it is not part of the native Morph plug-in.
+
+The listening comparisons use source sounds credited to **Dropgun Samples**, processed examples supplied by QenTerra, and public streaming playback authorized by the project owner. The recordings remain subject to their own rights and terms and are not licensed by Morph's MIT license. The repository and Pages artifact contain no comparison audio files. No affiliation, endorsement or copy-protection guarantee is implied.

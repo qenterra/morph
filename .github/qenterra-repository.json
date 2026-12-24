@@ -98,7 +98,16 @@
   "primary_language": "English",
   "profile": "application",
   "project_name": "Morph",
-  "published_artifacts": [],
+  "published_artifacts": [
+    {
+      "path": "website/comparisons/vendor/hls-light-1-7-5.mjs",
+      "purpose": "Pinned unmodified upstream Hls.js light ES module for optional browser comparison playback.",
+      "source": "website/comparisons/vendor/source-notice.txt",
+      "manifest": "docs/licenses/hls-js-artifact.json",
+      "verification_command": "python3 scripts/check-website.py",
+      "review_trigger": "Review exact official npm release member, upstream license, archive SRI and dependency behavior whenever Hls.js version or vendored bytes change."
+    }
+  ],
   "quick_start_command": "Open Morph in a VST3 host, then drop an audio file on each input.",
   "release_mode": "github-releases",
   "repository_name": "morph",
