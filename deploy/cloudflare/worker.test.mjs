@@ -62,3 +62,15 @@ test('HEAD and conditional reads survive; network failures expose no details', a
   assert.equal(response.status, 502);
   assert.equal(await response.text(), '');
 });
+
+test('new artwork does not inherit a cached negative response', async t => {
+  const origin = substituteOrigin(t, new Response(null, { status: 404, headers: { 'cache-control': 'max-age=14400' } }));
+  const missing = await visit('/morph/assets/new.png');
+  assert.equal(origin.mock.calls[0].arguments[1].cache, 'no-store');
+  assert.equal(missing.status, 404);
+  assert.equal(missing.headers.get('cache-control'), 'no-store');
+  origin.mock.mockImplementation(async () => new Response(null, { headers: { 'cache-control': 'max-age=600' } }));
+  const published = await visit('/morph/assets/new.png');
+  assert.equal(published.status, 200);
+  assert.equal(published.headers.get('cache-control'), 'max-age=600');
+});

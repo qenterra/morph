@@ -11,7 +11,7 @@ The VST3 does not install itself during this build. The release installer instal
 
 ## Product website
 
-The static site and browser-local processor live in `website/`. The `website/instrument/` component recreates the native Morph interface using the released cabinet, screen and control artwork, with real browser controls. No build tool or application server is needed. Serve that directory over HTTP (see [Testing](testing.md)); a filesystem URL cannot reliably start the module worker. The `website/dsp/` implementation is a JavaScript port of the regular Morph DSP. Browser codecs replace the native decoder, and the website deliberately caps inputs at 20 seconds and 12 MiB. The native plug-in remains a separate release artifact.
+The static site and browser-local processor live in `website/`. The `website/instrument/` component recreates the native Morph interface using the released cabinet, screen and control artwork, with real browser controls. No build tool or application server is needed. Serve that directory over HTTP (see [Testing](testing.md)); a filesystem URL cannot reliably start the module worker. The `website/dsp/` implementation is a JavaScript port of the regular Morph DSP. Browser codecs replace the native decoder, and the website deliberately caps inputs at 60 seconds and 32 MiB. WAV and MP3 are recommended in the browser; WavPack is supported by the native plug-in only. The native plug-in remains a separate release artifact with its 120-second input limit.
 
 GitHub Pages deploys only `website/` from protected `main` after the website checks pass. The `v1.0.0` tag and native download remain independent of website updates.
 
