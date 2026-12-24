@@ -119,9 +119,9 @@
   #morph-instrument .mi-tray [data-action^=clear]{width:27%;min-width:44px;max-width:48px}
   #morph-instrument .mi-tray [data-action^=save]{width:60%;max-width:103px}
   #morph-instrument .mi-rail{margin:0 2.2%}
-  #morph-instrument .mi-guide{left:2.3%;width:29%;top:12px;bottom:6px}
+  #morph-instrument .mi-guide{left:2.3%;width:29%;top:7px;bottom:3px}
   #morph-instrument .mi-guide>span,#morph-instrument .mi-readout span{font-size:11px}
-  #morph-instrument .mi-guide>div{height:44px}
+  #morph-instrument .mi-guide>div{height:44px;min-height:44px;flex-shrink:0}
   #morph-instrument .mi-guide .mi-cap-face{height:25px}
   #morph-instrument .mi-amount{left:36%;gap:0}
   #morph-instrument .mi-gain{left:auto;right:2%;gap:0}
@@ -145,8 +145,8 @@
   #morph-instrument .mi-front{grid-template-rows:48px auto 68px auto minmax(38px,auto);gap:6px}
   #morph-instrument .mi-row{grid-template-columns:1fr;gap:5px;margin:0 3%}
   #morph-instrument .mi-strip{height:148px}
-  #morph-instrument .mi-tube{top:32px;bottom:41px}
-  #morph-instrument .mi-tray{height:42px}
+  #morph-instrument .mi-tube{top:32px;bottom:44px}
+  #morph-instrument .mi-tray{height:44px}
   #morph-instrument .mi-rail{margin:0 1.6%}
   #morph-instrument .mi-gain{right:1%}
   #morph-instrument .mi-guide{width:30%;left:2%}
