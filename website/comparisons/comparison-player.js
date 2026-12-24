@@ -38,15 +38,18 @@ function waveform(peaks, index) {
   svg.setAttribute('viewBox','0 0 192 32');
   svg.setAttribute('preserveAspectRatio','none');
   svg.setAttribute('aria-hidden','true');
-  // Two adjacent measurement bins, max pooled, share one visual bar.
-  // The triplet-wide gain reference is preserved. Silence remains blank.
-  const path = [];
-  for (let i=0;i<48;i++) {
-    const magnitude = Math.max(peaks[i*2],peaks[i*2+1]);
-    if (magnitude === 0) continue;
-    const x = i*4+2, h = Math.max(.65,14.4*magnitude/31);
-    path.push('M'+x+' '+(16-h).toFixed(2)+'V'+(16+h).toFixed(2));
+  // Plot the original, coarse level measurements without inventing detail.
+  // Connecting the 96 bins preserves their shared gain reference and silence.
+  const outline = [];
+  for (let i=0;i<96;i++) {
+    const x = i * 192/95, h = 14.4 * peaks[i]/31;
+    outline.push((i?'L':'M')+x.toFixed(2)+' '+(16-h).toFixed(2));
   }
+  for (let i=95;i>=0;i--) {
+    const x = i * 192/95, h = 14.4 * peaks[i]/31;
+    outline.push('L'+x.toFixed(2)+' '+(16+h).toFixed(2));
+  }
+  const path = outline.join('')+'Z';
   const defs = make('defs'), mask = make('clipPath'), rect = make('rect');
   const id = 'comparison-wave-progress-'+index;
   mask.setAttribute('id',id);
@@ -54,9 +57,9 @@ function waveform(peaks, index) {
   rect.setAttribute('height','32');
   mask.append(rect);defs.append(mask);
   const base = make('path'), played = make('path');
-  base.setAttribute('d',path.join(''));
+  base.setAttribute('d',path);
   base.setAttribute('class','comparison-wave-base');
-  played.setAttribute('d',path.join(''));
+  played.setAttribute('d',path);
   played.setAttribute('class','comparison-wave-played');
   played.setAttribute('clip-path','url(#'+id+')');
   const cursor = make('line');
@@ -71,6 +74,7 @@ export function mountComparisons(host, groups) {
   if (!(host instanceof HTMLElement) || !Array.isArray(groups) || groups.length !== 2) return;
   const clean = groups.map(group => ({
     title: String(group.title || '').trim(),
+    description: String(group.description || '').trim(),
     samples: Array.isArray(group.samples) ? group.samples.map(sample => ({
       label: String(sample.label || '').trim(),
       url: streamURL(sample.playbackId),
@@ -86,11 +90,11 @@ export function mountComparisons(host, groups) {
 
   host.replaceChildren();
   host.classList.add('product-comparisons','product-wrap');
-  const heading = el('h2','', 'Listen to Morph.');
+  const heading = el('h2','', 'Listen to Morph');
   heading.id = 'morph-comparisons-title';
   host.setAttribute('aria-labelledby',heading.id);
   const top = el('div','comparisons-header');
-  top.append(heading, el('p','', 'Compare both sources with the processed result.'));
+  top.append(heading, el('p','', 'Play the sources, then the result.'));
   host.append(top);
   const rows = el('div','comparisons-rows');
   const clips = [];
@@ -302,7 +306,10 @@ export function mountComparisons(host, groups) {
   }
   for (const group of clean) {
     const row = el('div','comparison-row');
-    row.append(el('h3','comparison-name',group.title));
+    const intro = el('div','comparison-intro');
+    intro.append(el('h3','comparison-name',group.title));
+    if (group.description) intro.append(el('p','comparison-description',group.description));
+    row.append(intro);
     const buttons = el('div','comparison-clips');
     for (const [index,sample] of group.samples.entries()) {
       const button = el('button','comparison-clip');
@@ -361,7 +368,7 @@ export function mountComparisons(host, groups) {
   const footer = el('div','comparison-footer');
   footer.append(
     el('p','comparison-credit','Source sounds: Dropgun Samples.'),
-    el('p','comparison-locality','Examples stream via Mux. Audio you load into Morph stays on your device.')
+    el('p','comparison-locality','Examples stream via Mux.')
   );
   host.append(footer);
   status = el('p','comparison-sr');

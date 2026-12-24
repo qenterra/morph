@@ -1,7 +1,8 @@
 // Public playback IDs for the six approved audio-only comparison streams.
 export const comparisonStreams = [
   {
-    title: 'Comparison 01',
+    title: 'Shifting highs',
+    description: 'B’s changing brightness, A’s steadier level.',
     samples: [
       {key:'morph-demo-01-source-a',label:'Source A',playbackId:'THdg01xkL01tLiTrxrwR3fsX7cpofNz008tNtSb7lZ00REQ',duration:30.063},
       {key:'morph-demo-01-source-b',label:'Source B',playbackId:'a200sqn1AN01sFde98ItowikfX5OXmJ00lR944xS39fsjI',duration:30.063},
@@ -9,7 +10,8 @@ export const comparisonStreams = [
     ],
   },
   {
-    title:'Comparison 02',
+    title:'Between the hits',
+    description: 'Follows B’s dips without dropping as far.',
     samples:[
       {key:'morph-demo-02-source-a',label:'Source A',playbackId:'UoKgMEFf2w2wgLBEFLlt7tEG4y8DoKCqM2lBEZ01yNSM',duration:30.063},
       {key:'morph-demo-02-source-b',label:'Source B',playbackId:'ZH5Bmv824B22OPpe61FwaEg00rf01gx9nG00GhqB8hk5Mc',duration:30.063},
