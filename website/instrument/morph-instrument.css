@@ -1,0 +1,244 @@
+/* QenTerra MORPH. Geometry follows the 900 × 600 release editor. Art is
+   first-party Blender output; each press depth and each dial pose is rendered. */
+#morph-instrument{container:instrument / inline-size;width:100%;isolation:isolate;color-scheme:light}
+#morph-instrument *,#morph-instrument *::before,#morph-instrument *::after{box-sizing:border-box}
+#morph-instrument .morph-unit{--u:calc(1cqw / 9);position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:1.55cqw;background:#292722 url('./assets/chassis-900.webp') center/100% 100% no-repeat;color:#322e2b;font:500 calc(14 * var(--u))/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-align:left;letter-spacing:normal;text-transform:none;text-shadow:none}
+#morph-instrument :where(.mi-front,.mi-top,.mi-rail,.mi-row,.mi-status,.mi-tray,.mi-heading,.mi-detail,.mi-strip,.mi-readout,.mi-knob-group){padding:0;margin:0;border:0;box-shadow:none;background-color:transparent}
+#morph-instrument button{font:inherit;margin:0;border:0;border-radius:0;padding:0;box-shadow:none;appearance:none;color:inherit;text-transform:none;letter-spacing:normal;min-width:0;min-height:0}
+#morph-instrument button:not(:disabled),#morph-instrument [role=slider]{cursor:pointer}
+#morph-instrument [hidden]{display:none!important}
+#morph-instrument :is(button,[role=slider]):focus-visible{outline:2px solid #625174;outline-offset:1px;border-radius:4px}
+#morph-instrument .mi-front{position:absolute;inset:0}
+#morph-instrument .mi-top{position:absolute;inset:0 0 auto;height:10.333%;display:flex;align-items:center;justify-content:space-between;padding:0 3.55% 0 3.89%}
+#morph-instrument .mi-badge{display:block;width:16.55%;height:auto;max-height:86%;object-fit:contain;object-position:left center;pointer-events:none}
+#morph-instrument .mi-cap{display:inline-flex;position:relative;align-items:center;justify-content:center;height:100%;background:none;vertical-align:middle;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+#morph-instrument .mi-cap:disabled{cursor:default}
+#morph-instrument .mi-cap-face{display:block;width:100%;height:100%;background:var(--art) 0 center / 500% 100% no-repeat;pointer-events:none;transition:background-position-x 95ms steps(4,end),filter 110ms ease-out}
+#morph-instrument .mi-cap:hover:not(:disabled) .mi-cap-face{filter:brightness(1.055)}
+#morph-instrument .mi-cap:active:not(:disabled) .mi-cap-face{background-position-x:100%;transition-duration:55ms}
+#morph-instrument .mi-cap:disabled .mi-cap-face{background-size:100% 100%;transition:none;filter:none}
+#morph-instrument .mi-top .mi-cap{width:8.4%;height:51.6%}
+#morph-instrument .mi-row{position:absolute;left:2.556%;right:2.556%;height:31.833%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.406%}
+#morph-instrument .mi-sources{top:12.333%}
+#morph-instrument .mi-results{top:61.5%}
+#morph-instrument .mi-strip{position:relative;min-width:0;overflow:visible}
+#morph-instrument .mi-heading{position:absolute;left:3.325%;right:3.325%;top:2.1%;height:13.1%;display:flex;align-items:center;gap:calc(11 * var(--u));white-space:nowrap;line-height:1;font-size:calc(15 * var(--u));font-weight:620}
+#morph-instrument .mi-id{font-size:calc(17 * var(--u));min-width:calc(17 * var(--u));font-weight:680}
+#morph-instrument .mi-file-name,#morph-instrument .mi-detail{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#morph-instrument .mi-results .mi-heading{font-size:calc(22 * var(--u));letter-spacing:-.04em}
+#morph-instrument .mi-results .mi-heading strong{font-weight:640}
+#morph-instrument .mi-detail{position:absolute;left:3.325%;right:3.325%;top:16.1%;font-size:calc(12 * var(--u));line-height:1.2;color:#514c42}
+#morph-instrument .mi-tube{display:block;position:absolute;left:2.85%;right:2.85%;top:25.65%;bottom:21.45%;width:auto;height:auto;overflow:hidden;border:0;border-radius:4%/12%;background:var(--tube) center/100% 100% no-repeat;isolation:isolate;-webkit-tap-highlight-color:transparent}
+#morph-instrument .mi-strip{--tube:url('./assets/crt-body-empty.webp');--glass:url('./assets/crt-glass.webp')}
+#morph-instrument .mi-strip:nth-child(2){--tube:url('./assets/crt-body-empty-right.webp');--glass:url('./assets/crt-glass-right.webp')}
+#morph-instrument .mi-strip.mi-loaded{--tube:url('./assets/crt-body.webp')}
+#morph-instrument .mi-strip.mi-loaded:nth-child(2){--tube:url('./assets/crt-body-right.webp')}
+#morph-instrument .mi-tube canvas{position:absolute;left:5.4%;top:14%;width:89.2%;height:72%;pointer-events:none}
+#morph-instrument .mi-glass{position:absolute;inset:0;background:var(--glass) center/100% 100% no-repeat;pointer-events:none}
+#morph-instrument .mi-prompt{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);text-align:center;color:#adbea3;font-size:calc(12 * var(--u));white-space:nowrap;line-height:1.15;text-shadow:0 0 4px #385538;pointer-events:none}
+#morph-instrument .mi-tube .mi-cursor{position:absolute;left:5.4%;top:17%;width:89.2%;height:66%;pointer-events:none}
+#morph-instrument .mi-drop .mi-tube{outline:2px solid #adceb1;outline-offset:1px}
+#morph-instrument .mi-results .mi-loaded .mi-tube{cursor:grab}
+#morph-instrument .mi-tray{position:absolute;left:2.85%;right:2.85%;bottom:2.64%;height:16.23%;display:flex;gap:calc(4 * var(--u));align-items:center}
+#morph-instrument .mi-tray [data-action^=play]{width:14.65%;margin-right:auto}
+#morph-instrument .mi-tray [data-action^=load]{width:20.71%}
+#morph-instrument .mi-tray [data-action^=clear]{width:12.63%}
+#morph-instrument .mi-results .mi-tray [data-action^=play]{width:16.16%}
+#morph-instrument .mi-tray [data-action^=save]{width:26.01%}
+#morph-instrument .mi-rail{position:absolute;left:2.556%;right:2.556%;top:45.5%;height:14.667%;background:url('./assets/control-rail.webp') center/100% 100% no-repeat}
+#morph-instrument .mi-guide{position:absolute;left:1.76%;top:22.7%;bottom:20.45%;width:15.7%;display:flex;flex-direction:column;justify-content:space-between}
+#morph-instrument .mi-guide>span,#morph-instrument .mi-readout span{display:block;font-size:calc(12.5 * var(--u));font-weight:650;color:#514c42;line-height:1.1}
+#morph-instrument .mi-guide>div{height:60%;display:flex;gap:1.5%}
+#morph-instrument .mi-guide [data-action=stretch]{width:54.48%}
+#morph-instrument .mi-guide [data-action=loop]{width:44.02%}
+#morph-instrument .mi-knob-group{display:flex;align-items:center;gap:calc(7 * var(--u));position:absolute;top:0;bottom:0}
+#morph-instrument .mi-amount{left:43.9%}
+#morph-instrument .mi-gain{left:84.06%}
+#morph-instrument .mi-rail:before,#morph-instrument .mi-rail:after{content:"";position:absolute;top:27.5%;bottom:29%;width:1px;background:#6c635443;box-shadow:1px 0 #fff7}
+#morph-instrument .mi-rail:before{left:20.8%}
+#morph-instrument .mi-rail:after{right:17.5%}
+#morph-instrument .mi-dial{width:calc(54 * var(--u));aspect-ratio:1;flex-shrink:0;background:url('./assets/dial-morph-poses.webp') 50% 50%/900% 900% no-repeat;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#morph-instrument .mi-gain .mi-dial{width:calc(46 * var(--u));background-image:url('./assets/dial-output-poses.webp')}
+#morph-instrument .mi-readout{font-variant-numeric:tabular-nums;white-space:nowrap}
+#morph-instrument .mi-readout b{display:block;font-size:calc(21 * var(--u));font-weight:640;color:#322e2b;line-height:1.2}
+#morph-instrument .mi-gain .mi-readout b{font-size:calc(17 * var(--u))}
+#morph-instrument .mi-status{position:absolute;left:3.45%;right:3%;bottom:0;height:6.5%;display:flex;gap:calc(7 * var(--u));align-items:center;color:#3f3b35;font-size:calc(12.5 * var(--u));line-height:1.21;letter-spacing:normal}
+#morph-instrument .mi-status i{width:calc(9 * var(--u));height:calc(9 * var(--u));flex-shrink:0;background:url('./assets/led-off.webp') center/contain no-repeat}
+#morph-instrument [data-state=ready] .mi-status i{background-image:url('./assets/led-ready.webp')}
+#morph-instrument [data-state=error] .mi-status i{background-image:url('./assets/led-error.webp')}
+#morph-instrument .mi-about{color:#302d27;background:transparent;border:0;padding:0;position:fixed;inset:0;margin:auto;max-width:min(470px,calc(100vw - 32px));width:100%;box-shadow:0 18px 56px #18161350;border-radius:10px;font:500 15px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+#morph-instrument .mi-about::backdrop{background:rgb(24 22 20 / .49)}
+#morph-instrument .mi-about-content{padding:30px 34px;border-radius:9px;background:#cfc8ba url('./assets/about-plate.webp') center/100% 100% no-repeat;animation:mi-uncover 150ms ease-out}
+#morph-instrument .mi-about img{width:170px;height:auto;display:block;margin-bottom:12px}
+#morph-instrument .mi-about-title{font-size:19px;font-weight:650;color:#332d35}
+#morph-instrument .mi-about p{font:inherit;line-height:1.47;letter-spacing:normal;color:inherit;margin:.7em 0;max-width:none}
+#morph-instrument .mi-about-foot{margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#morph-instrument .mi-about-foot .mi-cap{width:72px;height:34px}
+@keyframes mi-uncover{from{transform:translateY(4px);opacity:.85}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#morph-instrument *,#morph-instrument *::before,#morph-instrument *::after{animation:none!important;transition:none!important}}
+#morph-instrument [data-skin="about"]{--art:url("./assets/cap-about-normal.webp")}
+#morph-instrument [data-skin="clear"]{--art:url("./assets/cap-clear-normal.webp")}
+#morph-instrument [data-skin="close"]{--art:url("./assets/cap-close-normal.webp")}
+#morph-instrument [data-skin="load"]{--art:url("./assets/cap-load-normal.webp")}
+#morph-instrument [data-skin="loop"]{--art:url("./assets/cap-loop-normal.webp")}
+#morph-instrument [data-skin="play-result"]{--art:url("./assets/cap-play-result-normal.webp")}
+#morph-instrument [data-skin="play-source"]{--art:url("./assets/cap-play-source-normal.webp")}
+#morph-instrument [data-skin="replace"]{--art:url("./assets/cap-replace-normal.webp")}
+#morph-instrument [data-skin="save-wav"]{--art:url("./assets/cap-save-wav-normal.webp")}
+#morph-instrument [data-skin="stop-result"]{--art:url("./assets/cap-stop-result-normal.webp")}
+#morph-instrument [data-skin="stop-source"]{--art:url("./assets/cap-stop-source-normal.webp")}
+#morph-instrument [data-skin="stretch"]{--art:url("./assets/cap-stretch-normal.webp")}
+#morph-instrument [data-skin="clear"]:disabled{--art:url("./assets/cap-clear-disabled.webp")}
+#morph-instrument [data-skin="play-result"]:disabled{--art:url("./assets/cap-play-result-disabled.webp")}
+#morph-instrument [data-skin="play-source"]:disabled{--art:url("./assets/cap-play-source-disabled.webp")}
+#morph-instrument [data-skin="save-wav"]:disabled{--art:url("./assets/cap-save-wav-disabled.webp")}
+#morph-instrument [data-skin="stretch"][aria-pressed=true]{--art:url("./assets/cap-stretch-selected.webp")}
+#morph-instrument [data-skin="loop"][aria-pressed=true]{--art:url("./assets/cap-loop-selected.webp")}
+/* Narrow hosts keep four dedicated CRTs and the same controls. The cabinet
+   has native edge slices, not a squeezed desktop render. */
+@container instrument (max-width:620px){
+  #morph-instrument .morph-unit{--u:1px;aspect-ratio:auto;min-height:452px;border-radius:9px;background:none;border:0}
+  #morph-instrument .morph-unit::before{content:"";position:absolute;inset:0;pointer-events:none;border:solid transparent;border-width:48px 10px 38px;border-image:url('./assets/chassis-720.webp') 98 44 70 fill / 48px 10px 38px stretch}
+  #morph-instrument .mi-front{position:relative;margin:0;display:grid;grid-template-rows:48px minmax(130px,1fr) 68px minmax(130px,1fr) minmax(34px,auto);gap:6px;min-height:452px}
+  #morph-instrument .mi-top,#morph-instrument .mi-row,#morph-instrument .mi-rail,#morph-instrument .mi-status{position:relative;inset:auto;width:auto;height:auto}
+  #morph-instrument .mi-top{padding:0 15px;min-width:0}
+  #morph-instrument .mi-badge{width:108px;max-height:42px}
+  #morph-instrument .mi-top .mi-cap{width:61px;height:44px}
+  #morph-instrument .mi-top .mi-cap-face{height:28px}
+  #morph-instrument .mi-row{margin:0 2.3%;gap:3%}
+  #morph-instrument .mi-heading{top:1%;font-size:13px;gap:5px;height:18px}
+  #morph-instrument .mi-id{font-size:14px;min-width:auto}
+  #morph-instrument .mi-detail{top:20px;left:3.325%;font-size:10px}
+  #morph-instrument .mi-results .mi-heading{font-size:17px}
+  #morph-instrument .mi-tube{top:35px;bottom:44px;left:2%;right:2%}
+  #morph-instrument .mi-prompt{font-size:10px;white-space:normal}
+  #morph-instrument .mi-tray{bottom:0;left:2%;right:2%;height:44px;gap:1px}
+  #morph-instrument .mi-tray .mi-cap-face{height:27px}
+  #morph-instrument .mi-tray [data-action^=play],#morph-instrument .mi-results .mi-tray [data-action^=play]{width:29%;min-width:44px;max-width:58px}
+  #morph-instrument .mi-tray [data-action^=load]{width:40%;min-width:54px;max-width:78px}
+  #morph-instrument .mi-tray [data-action^=clear]{width:27%;min-width:44px;max-width:48px}
+  #morph-instrument .mi-tray [data-action^=save]{width:60%;max-width:103px}
+  #morph-instrument .mi-rail{margin:0 2.2%}
+  #morph-instrument .mi-guide{left:2.3%;width:29%;top:7px;bottom:3px}
+  #morph-instrument .mi-guide>span,#morph-instrument .mi-readout span{font-size:11px}
+  #morph-instrument .mi-guide>div{height:44px;min-height:44px;flex-shrink:0}
+  #morph-instrument .mi-guide .mi-cap-face{height:25px}
+  #morph-instrument .mi-amount{left:36%;gap:0}
+  #morph-instrument .mi-gain{left:auto;right:2%;gap:0}
+  #morph-instrument .mi-dial,#morph-instrument .mi-gain .mi-dial{width:clamp(34px,10.5cqw,49px)}
+  #morph-instrument .mi-readout b,#morph-instrument .mi-gain .mi-readout b{font-size:clamp(12px,3.8cqw,16px)}
+  #morph-instrument .mi-rail:before{left:33%}
+  #morph-instrument .mi-rail:after{right:31%}
+  #morph-instrument .mi-status{margin:0 12px;min-height:32px;font-size:10.5px;line-height:1.25}
+}
+@container instrument (max-width:360px){
+  #morph-instrument .morph-unit,#morph-instrument .mi-front{min-height:498px}
+  #morph-instrument .mi-front{grid-template-rows:48px minmax(146px,1fr) 68px minmax(146px,1fr) auto}
+  #morph-instrument .mi-tray .mi-cap-face{height:27px}
+  #morph-instrument .mi-tube{bottom:44px}
+  #morph-instrument .mi-prompt{font-size:9.5px}
+  #morph-instrument .mi-readout b,#morph-instrument .mi-gain .mi-readout b{font-size:12px}
+}
+
+@container instrument (max-width:325px){
+  #morph-instrument .morph-unit,#morph-instrument .mi-front{min-height:0}
+  #morph-instrument .mi-front{grid-template-rows:48px auto 68px auto minmax(38px,auto);gap:6px}
+  #morph-instrument .mi-row{grid-template-columns:1fr;gap:5px;margin:0 3%}
+  #morph-instrument .mi-strip{height:148px}
+  #morph-instrument .mi-tube{top:32px;bottom:44px}
+  #morph-instrument .mi-tray{height:44px}
+  #morph-instrument .mi-rail{margin:0 1.6%}
+  #morph-instrument .mi-gain{right:1%}
+  #morph-instrument .mi-guide{width:30%;left:2%}
+  #morph-instrument .mi-dial,#morph-instrument .mi-gain .mi-dial{width:34px}
+}
+
+/* Zero inline styles, including live dial updates under strict CSP. */
+#morph-instrument .mi-dial[data-pose="0"]{background-position:0% 0%}
+#morph-instrument .mi-dial[data-pose="1"]{background-position:12.5% 0%}
+#morph-instrument .mi-dial[data-pose="2"]{background-position:25% 0%}
+#morph-instrument .mi-dial[data-pose="3"]{background-position:37.5% 0%}
+#morph-instrument .mi-dial[data-pose="4"]{background-position:50% 0%}
+#morph-instrument .mi-dial[data-pose="5"]{background-position:62.5% 0%}
+#morph-instrument .mi-dial[data-pose="6"]{background-position:75% 0%}
+#morph-instrument .mi-dial[data-pose="7"]{background-position:87.5% 0%}
+#morph-instrument .mi-dial[data-pose="8"]{background-position:100% 0%}
+#morph-instrument .mi-dial[data-pose="9"]{background-position:0% 12.5%}
+#morph-instrument .mi-dial[data-pose="10"]{background-position:12.5% 12.5%}
+#morph-instrument .mi-dial[data-pose="11"]{background-position:25% 12.5%}
+#morph-instrument .mi-dial[data-pose="12"]{background-position:37.5% 12.5%}
+#morph-instrument .mi-dial[data-pose="13"]{background-position:50% 12.5%}
+#morph-instrument .mi-dial[data-pose="14"]{background-position:62.5% 12.5%}
+#morph-instrument .mi-dial[data-pose="15"]{background-position:75% 12.5%}
+#morph-instrument .mi-dial[data-pose="16"]{background-position:87.5% 12.5%}
+#morph-instrument .mi-dial[data-pose="17"]{background-position:100% 12.5%}
+#morph-instrument .mi-dial[data-pose="18"]{background-position:0% 25%}
+#morph-instrument .mi-dial[data-pose="19"]{background-position:12.5% 25%}
+#morph-instrument .mi-dial[data-pose="20"]{background-position:25% 25%}
+#morph-instrument .mi-dial[data-pose="21"]{background-position:37.5% 25%}
+#morph-instrument .mi-dial[data-pose="22"]{background-position:50% 25%}
+#morph-instrument .mi-dial[data-pose="23"]{background-position:62.5% 25%}
+#morph-instrument .mi-dial[data-pose="24"]{background-position:75% 25%}
+#morph-instrument .mi-dial[data-pose="25"]{background-position:87.5% 25%}
+#morph-instrument .mi-dial[data-pose="26"]{background-position:100% 25%}
+#morph-instrument .mi-dial[data-pose="27"]{background-position:0% 37.5%}
+#morph-instrument .mi-dial[data-pose="28"]{background-position:12.5% 37.5%}
+#morph-instrument .mi-dial[data-pose="29"]{background-position:25% 37.5%}
+#morph-instrument .mi-dial[data-pose="30"]{background-position:37.5% 37.5%}
+#morph-instrument .mi-dial[data-pose="31"]{background-position:50% 37.5%}
+#morph-instrument .mi-dial[data-pose="32"]{background-position:62.5% 37.5%}
+#morph-instrument .mi-dial[data-pose="33"]{background-position:75% 37.5%}
+#morph-instrument .mi-dial[data-pose="34"]{background-position:87.5% 37.5%}
+#morph-instrument .mi-dial[data-pose="35"]{background-position:100% 37.5%}
+#morph-instrument .mi-dial[data-pose="36"]{background-position:0% 50%}
+#morph-instrument .mi-dial[data-pose="37"]{background-position:12.5% 50%}
+#morph-instrument .mi-dial[data-pose="38"]{background-position:25% 50%}
+#morph-instrument .mi-dial[data-pose="39"]{background-position:37.5% 50%}
+#morph-instrument .mi-dial[data-pose="40"]{background-position:50% 50%}
+#morph-instrument .mi-dial[data-pose="41"]{background-position:62.5% 50%}
+#morph-instrument .mi-dial[data-pose="42"]{background-position:75% 50%}
+#morph-instrument .mi-dial[data-pose="43"]{background-position:87.5% 50%}
+#morph-instrument .mi-dial[data-pose="44"]{background-position:100% 50%}
+#morph-instrument .mi-dial[data-pose="45"]{background-position:0% 62.5%}
+#morph-instrument .mi-dial[data-pose="46"]{background-position:12.5% 62.5%}
+#morph-instrument .mi-dial[data-pose="47"]{background-position:25% 62.5%}
+#morph-instrument .mi-dial[data-pose="48"]{background-position:37.5% 62.5%}
+#morph-instrument .mi-dial[data-pose="49"]{background-position:50% 62.5%}
+#morph-instrument .mi-dial[data-pose="50"]{background-position:62.5% 62.5%}
+#morph-instrument .mi-dial[data-pose="51"]{background-position:75% 62.5%}
+#morph-instrument .mi-dial[data-pose="52"]{background-position:87.5% 62.5%}
+#morph-instrument .mi-dial[data-pose="53"]{background-position:100% 62.5%}
+#morph-instrument .mi-dial[data-pose="54"]{background-position:0% 75%}
+#morph-instrument .mi-dial[data-pose="55"]{background-position:12.5% 75%}
+#morph-instrument .mi-dial[data-pose="56"]{background-position:25% 75%}
+#morph-instrument .mi-dial[data-pose="57"]{background-position:37.5% 75%}
+#morph-instrument .mi-dial[data-pose="58"]{background-position:50% 75%}
+#morph-instrument .mi-dial[data-pose="59"]{background-position:62.5% 75%}
+#morph-instrument .mi-dial[data-pose="60"]{background-position:75% 75%}
+#morph-instrument .mi-dial[data-pose="61"]{background-position:87.5% 75%}
+#morph-instrument .mi-dial[data-pose="62"]{background-position:100% 75%}
+#morph-instrument .mi-dial[data-pose="63"]{background-position:0% 87.5%}
+#morph-instrument .mi-dial[data-pose="64"]{background-position:12.5% 87.5%}
+#morph-instrument .mi-dial[data-pose="65"]{background-position:25% 87.5%}
+#morph-instrument .mi-dial[data-pose="66"]{background-position:37.5% 87.5%}
+#morph-instrument .mi-dial[data-pose="67"]{background-position:50% 87.5%}
+#morph-instrument .mi-dial[data-pose="68"]{background-position:62.5% 87.5%}
+#morph-instrument .mi-dial[data-pose="69"]{background-position:75% 87.5%}
+#morph-instrument .mi-dial[data-pose="70"]{background-position:87.5% 87.5%}
+#morph-instrument .mi-dial[data-pose="71"]{background-position:100% 87.5%}
+#morph-instrument .mi-dial[data-pose="72"]{background-position:0% 100%}
+#morph-instrument .mi-dial[data-pose="73"]{background-position:12.5% 100%}
+#morph-instrument .mi-dial[data-pose="74"]{background-position:25% 100%}
+#morph-instrument .mi-dial[data-pose="75"]{background-position:37.5% 100%}
+#morph-instrument .mi-dial[data-pose="76"]{background-position:50% 100%}
+#morph-instrument .mi-dial[data-pose="77"]{background-position:62.5% 100%}
+#morph-instrument .mi-dial[data-pose="78"]{background-position:75% 100%}
+#morph-instrument .mi-dial[data-pose="79"]{background-position:87.5% 100%}
+#morph-instrument .mi-dial[data-pose="80"]{background-position:100% 100%}
+@container instrument (max-width:620px){
+  /* The compact cabinet's vent is baked into the header at 80%. Keep the
+     physical About key on its left rather than drawing a button over it. */
+  #morph-instrument .mi-top .mi-cap{margin-right:22%}
+  #morph-instrument .mi-guide [data-action]{min-width:44px}
+  #morph-instrument .mi-dial,#morph-instrument .mi-gain .mi-dial{min-width:44px}
+}
