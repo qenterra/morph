@@ -16,9 +16,9 @@ Copy-Item "$PSScriptRoot/nsis-license.txt" "$stage/docs/licenses/nsis.txt"
 $commit = git rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw 'Cannot determine source revision' }
 @"
-Morph 1.0.0: Windows x64 test build
+Morph 1.0.0: VST3 for Windows x64
 Extract the complete Morph.vst3 folder into C:\Program Files\Common Files\VST3.
-Windows x64 VST3. Manual Windows DAW testing is pending. This binary is unsigned.
+This binary is unsigned. Automated Windows validation does not replace a hands-on DAW test.
 Project source for this exact binary: https://github.com/qenterra/morph/tree/$commit
 Matching offline source: morph-1.0.0-windows-x64-source.tar.gz (provided alongside this package).
 See LICENSE, THIRD_PARTY_NOTICES.md and docs/licenses/ for distribution terms.
