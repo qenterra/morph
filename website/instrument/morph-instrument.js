@@ -13,7 +13,7 @@ function mount(host) {
   function strip(id) {
     const input=source(id),key=id.toUpperCase();
     return '<section class="mi-strip" data-strip="'+id+'" aria-label="'+name[id]+'"><div class="mi-heading">'+
-      (input?'<strong class="mi-id">'+key+'</strong><span class="mi-file-name">No sample</span>':'<strong>'+arrow[id]+'</strong>')+
+      (input?'<strong class="mi-id">'+key+'</strong><span class="mi-file-name"></span>':'<strong>'+arrow[id]+'</strong>')+
       '</div><div class="mi-detail" id="mi-detail-'+id+'"></div><'+(input?'button type="button"':'div')+
       ' class="mi-tube" '+(input?'data-action="browse-'+id+'" aria-label="Choose or replace source '+key+'" aria-describedby="mi-detail-'+id+'"':'role="img" aria-label="'+name[id]+' waveform"')+
       '><canvas aria-hidden="true"></canvas><span class="mi-glass" aria-hidden="true"></span><span class="mi-prompt" aria-hidden="true"></span><canvas class="mi-cursor" hidden aria-hidden="true"></canvas></'+(input?'button':'div')+
@@ -59,16 +59,15 @@ function mount(host) {
         s.el.classList.toggle('mi-input-error',!!s.failure);
         load.setAttribute('aria-describedby',s.detail.id);
         s.tube.setAttribute('aria-invalid',String(!!s.failure));
-        s.title.textContent=s.loading?.name||c?.name||s.failure?.name||'No sample';s.title.title=s.title.textContent;
-        s.detail.textContent=s.loading?'Reading file…':c?duration(c)+' · 48 kHz':s.failure?s.failure.message:'Load a sample';
+        s.title.textContent=s.loading?.name||c?.name||s.failure?.name||'';s.title.title=s.title.textContent;
+        s.detail.textContent=s.loading?'Reading file…':c?duration(c)+' · 48 kHz':s.failure?s.failure.message:'';
         s.detail.title=s.detail.textContent;
-        s.prompt.textContent=s.loading?'Reading…':c?'':s.failure?s.failure.hint:'Drop a file or click to choose';
+        s.prompt.textContent=s.loading?'Reading…':c?'':s.failure?s.failure.hint:'Drop sample '+id.toUpperCase();
       } else {
         action('save-'+id).disabled=!c;s.tube.draggable=!!c;s.tube.title=c?'Drag the WAV to a compatible destination, or use Save WAV.':'';
         const busy=phase==='queued'||phase==='rendering';
-        s.detail.textContent=c?duration(c)+' · '+fx[id]:busy?fx[id]:'Waiting for both sources';
-        if(phase==='error') s.detail.textContent='No current result';
-        s.prompt.textContent=c?'':busy?'Rendering…':phase==='error'?'No current result':'No result yet';
+        s.detail.textContent=c?duration(c)+' · '+(values.amount===0?'Original '+id[0].toUpperCase():fx[id]):'';
+        s.prompt.textContent=c?'':busy?'Rendering…':phase==='error'?'No result':'Waiting for A + B';
       }
       draw(id);
     }
@@ -135,7 +134,7 @@ function mount(host) {
     if(slots.a.loading||slots.b.loading){state('reading','Reading local audio…');return;}
     const errors=['a','b'].filter(id=>slots[id].failure);
     if(errors.length){state('error',errors.length===1?'Source '+errors[0].toUpperCase()+': '+slots[errors[0]].failure.message:'Both sources could not be loaded. Check each screen and choose new files.');return;}
-    if(!slots.a.clip||!slots.b.clip){state('empty',!slots.a.clip&&!slots.b.clip?'Load a sample into A and another into B.':'Load source '+(!slots.a.clip?'A':'B')+' to hear both directions.');return;}
+    if(!slots.a.clip||!slots.b.clip){state('empty',!slots.a.clip&&!slots.b.clip?'Load A and B to begin.':'Load source '+(!slots.a.clip?'A':'B')+' to hear both directions.');return;}
     state('queued','Preparing both directions…');
     const serial=generation;
     timer=setTimeout(async()=>{
@@ -144,7 +143,7 @@ function mount(host) {
       try{
         const out=await renderPair(slots.a.clip,slots.b.clip,{amount:values.amount/100,timing,signal:controller.signal});
         if(serial!==generation)return;slots.ab.clip=out.ab;slots.ba.clip=out.ba;
-        state('ready','Both results are ready. Play a direction or save its WAV.');
+        state('ready','Both results are ready. Play or save either WAV.');
       }catch(e){if(serial===generation&&e?.name!=='AbortError')state('error',safeMsg(e));}
       finally{if(controller===job)job=null;}
     },150);
@@ -204,7 +203,7 @@ function mount(host) {
     }
     if(!e.persisted)resize.disconnect();
     const ctx=audio;audio=null;gainNode=null;if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});
-    state('empty','Load a sample into A and another into B.');
+    state('empty','Load A and B to begin.');
   });
-  state('empty','Load a sample into A and another into B.');
+  state('empty','Load A and B to begin.');
 }
