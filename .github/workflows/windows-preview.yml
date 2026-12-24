@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-preview-${{ github.ref }}
+  group: windows-distribution-preview-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
