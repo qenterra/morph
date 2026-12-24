@@ -14,8 +14,8 @@ function mount(host) {
     const input=source(id),key=id.toUpperCase();
     return '<section class="mi-strip" data-strip="'+id+'" aria-label="'+name[id]+'"><div class="mi-heading">'+
       (input?'<strong class="mi-id">'+key+'</strong><span class="mi-file-name">No sample</span>':'<strong>'+arrow[id]+'</strong>')+
-      '</div><div class="mi-detail"></div><'+(input?'button type="button"':'div')+
-      ' class="mi-tube" '+(input?'data-action="browse-'+id+'" aria-label="Choose or replace source '+key+'"':'role="img" aria-label="'+name[id]+' waveform"')+
+      '</div><div class="mi-detail" id="mi-detail-'+id+'"></div><'+(input?'button type="button"':'div')+
+      ' class="mi-tube" '+(input?'data-action="browse-'+id+'" aria-label="Choose or replace source '+key+'" aria-describedby="mi-detail-'+id+'"':'role="img" aria-label="'+name[id]+' waveform"')+
       '><canvas aria-hidden="true"></canvas><span class="mi-glass" aria-hidden="true"></span><span class="mi-prompt" aria-hidden="true"></span><canvas class="mi-cursor" hidden aria-hidden="true"></canvas></'+(input?'button':'div')+
       '><div class="mi-tray">'+cap('play-'+id,input?'play-source':'play-result','Play '+name[id])+
       (input?cap('load-'+id,'load','Load '+name[id])+cap('clear-'+id,'clear','Clear '+name[id]):cap('save-'+id,'save-wav','Save '+name[id]+' as WAV'))+
@@ -34,10 +34,10 @@ function mount(host) {
   const unit=one('.morph-unit'), live=one('[role="status"]');
   const slots=Object.fromEntries(channels.map(id=>{
     const el=one('[data-strip="'+id+'"]'),q=s=>el.querySelector(s);
-    return [id,{el,file:q('input'),title:q('.mi-file-name'),detail:q('.mi-detail'),tube:q('.mi-tube'),prompt:q('.mi-prompt'),canvas:q('canvas'),cursor:q('.mi-cursor'), clip:null,loading:null,peaks:null,peaksFor:null}];
+    return [id,{el,file:q('input'),title:q('.mi-file-name'),detail:q('.mi-detail'),tube:q('.mi-tube'),prompt:q('.mi-prompt'),canvas:q('canvas'),cursor:q('.mi-cursor'), clip:null,loading:null,failure:null,peaks:null,peaksFor:null}];
   }));
   const values={amount:50,gain:0}, cfg={amount:[0,100,50],gain:[-72,6,0]};
-  let timing='stretch', timer=0, job=null, phase='empty', failure='', audio=null, gainNode=null, playing=null, generation=0, playIntent=0, raf=0;
+  let timing='stretch', timer=0, job=null, phase='empty', audio=null, gainNode=null, playing=null, generation=0, playIntent=0, raf=0;
   const safeMsg=e=>e instanceof Error?e.message:'Could not read the file.';
   const duration=c=>c.duration.toFixed(c.duration<10?2:1)+' s';
   const fx={ab:'A shaped by B',ba:'B shaped by A'};
@@ -55,10 +55,14 @@ function mount(host) {
       if(inp) {
         const load=action('load-'+id);
         load.dataset.skin=c?'replace':'load';load.setAttribute('aria-label',(c?'Replace ':'Load ')+name[id]);load.title=load.getAttribute('aria-label');
-        action('clear-'+id).disabled=!c&&!s.loading;
-        s.title.textContent=s.loading?.name||c?.name||'No sample';s.title.title=s.title.textContent;
-        s.detail.textContent=s.loading?'Reading file…':c?duration(c)+' · 48 kHz':'Load a sample';
-        s.prompt.textContent=s.loading?'Reading…':c?'':'Drop a file or click to choose';
+        action('clear-'+id).disabled=!c&&!s.loading&&!s.failure;
+        s.el.classList.toggle('mi-input-error',!!s.failure);
+        load.setAttribute('aria-describedby',s.detail.id);
+        s.tube.setAttribute('aria-invalid',String(!!s.failure));
+        s.title.textContent=s.loading?.name||c?.name||s.failure?.name||'No sample';s.title.title=s.title.textContent;
+        s.detail.textContent=s.loading?'Reading file…':c?duration(c)+' · 48 kHz':s.failure?s.failure.message:'Load a sample';
+        s.detail.title=s.detail.textContent;
+        s.prompt.textContent=s.loading?'Reading…':c?'':s.failure?s.failure.hint:'Drop a file or click to choose';
       } else {
         action('save-'+id).disabled=!c;s.tube.draggable=!!c;s.tube.title=c?'Drag the WAV to a compatible destination, or use Save WAV.':'';
         const busy=phase==='queued'||phase==='rendering';
@@ -129,7 +133,8 @@ function mount(host) {
   function schedule(){
     invalidate();
     if(slots.a.loading||slots.b.loading){state('reading','Reading local audio…');return;}
-    if(failure){state('error',failure);return;}
+    const errors=['a','b'].filter(id=>slots[id].failure);
+    if(errors.length){state('error',errors.length===1?'Source '+errors[0].toUpperCase()+': '+slots[errors[0]].failure.message:'Both sources could not be loaded. Check each screen and choose new files.');return;}
     if(!slots.a.clip||!slots.b.clip){state('empty',!slots.a.clip&&!slots.b.clip?'Load a sample into A and another into B.':'Load source '+(!slots.a.clip?'A':'B')+' to hear both directions.');return;}
     state('queued','Preparing both directions…');
     const serial=generation;
@@ -147,12 +152,12 @@ function mount(host) {
   async function load(id,file){
     if(!file)return;
     const s=slots[id];s.loading?.controller.abort();if(playing?.id===id)stop();
-    s.clip=null;failure='';const controller=new AbortController(),pending=s.loading={name:file.name,controller};schedule();
+    s.clip=null;s.failure=null;const controller=new AbortController(),pending=s.loading={name:file.name,controller};schedule();
     try{const c=await decodeFile(file,{signal:controller.signal});if(s.loading!==pending)return;s.clip=c;}
-    catch(e){if(s.loading!==pending)return;if(e?.name!=='AbortError')failure=safeMsg(e);}
+    catch(e){if(s.loading!==pending)return;if(e?.name!=='AbortError')s.failure={name:file.name,message:safeMsg(e),hint:e?.hint||'File not loaded · choose another file'};}
     finally{if(s.loading===pending){s.loading=null;schedule();}}
   }
-  function clearSlot(id){const s=slots[id];if(playing?.id===id)stop();s.loading?.controller.abort();s.loading=null;s.file.value='';s.clip=null;failure='';schedule();}
+  function clearSlot(id){const s=slots[id];if(playing?.id===id)stop();s.loading?.controller.abort();s.loading=null;s.file.value='';s.clip=null;s.failure=null;schedule();}
   function setDial(id,v){
     const [min,max]=cfg[id];v=values[id]=Math.max(min,Math.min(max,Math.round(v*10)/10));
     const el=one('[data-dial="'+id+'"]'),pose=Math.round((v-min)/(max-min)*80);
@@ -195,9 +200,9 @@ function mount(host) {
   window.addEventListener('pagehide',e=>{
     stop();invalidate();
     for(const id of ['a','b']){
-      const s=slots[id];s.loading?.controller.abort();s.loading=null;s.file.value='';s.clip=null;
+      const s=slots[id];s.loading?.controller.abort();s.loading=null;s.file.value='';s.clip=null;s.failure=null;
     }
-    failure='';if(!e.persisted)resize.disconnect();
+    if(!e.persisted)resize.disconnect();
     const ctx=audio;audio=null;gainNode=null;if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});
     state('empty','Load a sample into A and another into B.');
   });

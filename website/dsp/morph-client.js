@@ -2,9 +2,11 @@
 import { RATE, MAX_SECONDS } from './morph-core.js';
 
 export const LIMITS=Object.freeze({
-    seconds:MAX_SECONDS, maxSeconds:MAX_SECONDS, maxBytes:12*1024*1024, sampleRate:RATE
+    seconds:MAX_SECONDS, maxSeconds:MAX_SECONDS, maxBytes:32*1024*1024, sampleRate:RATE
 });
-const durationError=()=>new Error('The browser edition accepts files up to '+MAX_SECONDS+' seconds. Trim the file or use the Mac plug-in.');
+const inputError=(message,hint)=>Object.assign(new Error(message),{hint});
+const durationError=()=>inputError('Files must be '+MAX_SECONDS+' seconds or shorter. Trim the file or use the Mac plug-in.',MAX_SECONDS+'-second limit · choose a shorter file');
+const wavPackError=()=>inputError('WavPack is supported by the Mac plug-in, not the browser. Choose WAV or MP3 instead.','WavPack · choose WAV or MP3');
 const abortError=()=>new DOMException('Processing cancelled.','AbortError');
 const pack=(channels,name)=>({ channels, name, sampleRate:RATE, frames:channels[0].length, duration:channels[0].length/RATE });
 const tag=(v,n)=>String.fromCharCode(v.getUint8(n),v.getUint8(n+1),v.getUint8(n+2),v.getUint8(n+3));
@@ -139,9 +141,12 @@ function localDuration(file,signal){
 export async function decodeFile(file,{signal}={}){
     if(signal?.aborted)throw abortError();
     if(!(file instanceof Blob)||!file.size)throw new Error('Choose a non-empty local audio file.');
-    if(file.size>LIMITS.maxBytes)throw new Error('This file exceeds the 12 MiB browser limit. Use a smaller file.');
-    const bytes=await file.arrayBuffer(), header=pcmHeader(bytes),name=file.name||'Audio';
+    if(/\.wv$/i.test(file.name||''))throw wavPackError();
+    if(file.size>LIMITS.maxBytes)throw inputError('Files must be '+LIMITS.maxBytes/(1024*1024)+' MiB or smaller. Choose a smaller file.',LIMITS.maxBytes/(1024*1024)+' MiB limit · choose a smaller file');
+    const bytes=await file.arrayBuffer(),name=file.name||'Audio';
     if(signal?.aborted)throw abortError();
+    if(bytes.byteLength>=4&&tag(new DataView(bytes),0)==='wvpk')throw wavPackError();
+    const header=pcmHeader(bytes);
     if(header){const direct=readPCM(bytes,header,name);if(direct)return direct;}
     else if(!knownDuration(bytes))await localDuration(file,signal);
     if(signal?.aborted)throw abortError();

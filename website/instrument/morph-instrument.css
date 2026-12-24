@@ -35,6 +35,7 @@
 #morph-instrument .mi-tube canvas{position:absolute;left:5.4%;top:14%;width:89.2%;height:72%;pointer-events:none}
 #morph-instrument .mi-glass{position:absolute;inset:0;background:var(--glass) center/100% 100% no-repeat;pointer-events:none}
 #morph-instrument .mi-prompt{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);text-align:center;color:#adbea3;font-size:calc(12 * var(--u));white-space:nowrap;line-height:1.15;text-shadow:0 0 4px #385538;pointer-events:none}
+#morph-instrument .mi-input-error .mi-prompt{white-space:normal;font-weight:650}
 #morph-instrument .mi-tube .mi-cursor{position:absolute;left:5.4%;top:17%;width:89.2%;height:66%;pointer-events:none}
 #morph-instrument .mi-drop .mi-tube{outline:2px solid #adceb1;outline-offset:1px}
 #morph-instrument .mi-results .mi-loaded .mi-tube{cursor:grab}

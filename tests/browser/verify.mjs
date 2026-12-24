@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 const tests=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(process.argv[2]||'.'), modules=path.resolve(process.argv[3]||'website/dsp');
-const {processPair}=await import(pathToFileURL(path.join(modules,'morph-core.js')));
+const {processPair,MAX_SECONDS,RATE}=await import(pathToFileURL(path.join(modules,'morph-core.js')));
 const {decodeFile,wavBlob,LIMITS}=await import(pathToFileURL(path.join(modules,'morph-client.js')));
 const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'morph-site-parity-'));
 const readWav=async name=>(await decodeFile(new Blob([fs.readFileSync(path.join(root,'tests/fixtures',name))]))).channels;
@@ -52,6 +52,22 @@ try{
     assert.equal(new DataView(await loudBlob.arrayBuffer()).getUint16(20,true),3);
     assert.deepEqual((await decodeFile(loudBlob)).channels,loud);
     const controller=new AbortController();controller.abort();await assert.rejects(decodeFile(new Blob(),{signal:controller.signal}),{name:'AbortError'});
-    await assert.rejects(decodeFile(new Blob([Buffer.alloc(LIMITS.maxBytes+1)])),/12 MiB/);
+    assert.equal(MAX_SECONDS,60);
+    assert.equal(LIMITS.maxSeconds,60);
+    assert.equal(LIMITS.maxBytes,32*1024*1024);
+    await assert.rejects(decodeFile(new Blob([Buffer.alloc(LIMITS.maxBytes+1)])),/32 MiB/);
+    // Repeat the existing first-party codec fixture only to exercise the exact length boundary.
+    // No additional audio asset is written or distributed.
+    const frames=RATE*MAX_SECONDS;
+    const repeated=a.map(c=>{const out=new Float32Array(frames);for(let i=0;i<frames;i+=c.length)out.set(c.subarray(0,frames-i),i);return out;});
+    const atLimit=wavBlob({channels:repeated,frames}),boundary=await decodeFile(atLimit);
+    assert.equal(boundary.frames,frames);
+    assert.equal(boundary.duration,60);
+    assert.deepEqual(boundary.channels,repeated);
+    const wav=Buffer.from(await atLimit.arrayBuffer()),over=Buffer.concat([wav,wav.subarray(44,50)]);
+    over.writeUInt32LE(over.length-8,4);over.writeUInt32LE(over.length-44,40);
+    await assert.rejects(decodeFile(new Blob([over])),/60 seconds/);
+    await assert.rejects(decodeFile(new Blob(['wvpk'])),/WavPack.*Mac plug-in/);
+    assert.throws(()=>processPair([new Float32Array(frames+1),new Float32Array(frames+1)],a,0,'loop'),/60 seconds/);
     console.log(JSON.stringify({gates:'pass',rows:report},null,2));
 }finally{fs.rmSync(scratch,{recursive:true,force:true});}

@@ -1,6 +1,6 @@
 // MIT · QenTerra. Browser port of src/dsp/morph-dsp.cpp from Morph 1.0.0.
 export const RATE = 48000;
-export const MAX_SECONDS = 20;
+export const MAX_SECONDS = 60;
 const N = 2048, H = 512, K = N / 2 + 1;
 const DRY = Math.fround(3.16227766e-6);
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
