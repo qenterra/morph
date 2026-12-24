@@ -1,0 +1,101 @@
+name: Windows VST3 preview
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/windows-preview.yml'
+      - 'CMakeLists.txt'
+      - 'src/**'
+      - 'tests/**'
+      - 'packaging/windows/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-distribution-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Fetch verified dependency sources and validator
+        shell: pwsh
+        run: |
+          function Get-Verified($url, $name, $digest) {
+            curl.exe --fail --location --retry 3 --silent --show-error $url -o "$env:RUNNER_TEMP/$name"
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash "$env:RUNNER_TEMP/$name").Hash -ne $digest) { throw "Download failed verification: $name" }
+          }
+          Get-Verified 'https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-source.tar.gz' 'source.tgz' 'fca16af801c115c814fe44eb05b9dc42d62227514691088b2d312f9958dd6987'
+          Get-Verified 'https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip' 'validator.zip' 'c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab'
+          Get-Verified 'https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-sbom.spdx.json' 'base-sbom.json' 'ea0221d70f62b0e96cf0dcb81fa5d6f253cf24fc77e4edf62f6079ebfef699bd'
+          python packaging/windows/release-materials.py source "$env:RUNNER_TEMP" "$env:RUNNER_TEMP/morph-preview"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          tar -xzf "$env:RUNNER_TEMP/morph-preview/morph-1.0.0-windows-x64-source.tar.gz" -C "$env:RUNNER_TEMP"
+          if ($LASTEXITCODE -ne 0) { throw 'Extracting source dependencies failed' }
+          Expand-Archive "$env:RUNNER_TEMP/validator.zip" "$env:RUNNER_TEMP/validator"
+
+      - name: Configure and build the x64 bundle and native tests
+        shell: pwsh
+        run: |
+          $d = ("$env:RUNNER_TEMP/morph-1.0.0/dependencies" -replace '\\','/')
+          cmake -S "$env:RUNNER_TEMP/morph-1.0.0" -B build -G "Visual Studio 17 2022" -A x64 -DMORPH_BUILD_TESTS=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON "-DFETCHCONTENT_SOURCE_DIR_JUCE=$d/juce" "-DFETCHCONTENT_SOURCE_DIR_WAVPACK=$d/wavpack" "-DCMAKE_CXX_FLAGS=/utf-8 /EHsc" "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded" -DCMAKE_CONFIGURATION_TYPES=Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel 3 --target Morph_VST3 morph-codec-tests morph-signal-tests morph-interface-tests morph-export-tests
+
+      - name: Run codec, DSP, interface and file export tests
+        run: ctest --test-dir build -C Release --output-on-failure --timeout 120 --no-tests=error
+
+      - name: Package preview and validate the unpacked VST3
+        shell: pwsh
+        run: |
+          ./packaging/windows/test-preview.ps1 -Plugin 'build/Morph_artefacts/Release/VST3/Morph.vst3' -Validator "$env:RUNNER_TEMP/validator/pluginval.exe" -OutDir "$env:RUNNER_TEMP/morph-preview"
+
+      - name: Build, photograph and exercise the installer on the disposable VM
+        shell: pwsh
+        run: |
+          ./packaging/windows/build-installer.ps1 -OutDir "$env:RUNNER_TEMP/morph-preview"
+          ./packaging/windows/test-installer.ps1 -OutDir "$env:RUNNER_TEMP/morph-preview"
+          python packaging/windows/release-materials.py records "$env:RUNNER_TEMP" "$env:RUNNER_TEMP/morph-preview"
+
+      - name: Preserve original wizard captures for design review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: morph-windows-installer-screenshots
+          path: ${{ runner.temp }}/morph-preview/screenshots/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Preserve validated Windows preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: morph-windows-x64-preview
+          path: |
+            ${{ runner.temp }}/morph-preview/*.zip
+            ${{ runner.temp }}/morph-preview/*.exe
+            ${{ runner.temp }}/morph-preview/*-source.tar.gz
+            ${{ runner.temp }}/morph-preview/*-sbom.spdx.json
+            ${{ runner.temp }}/morph-preview/*-provenance.json
+            ${{ runner.temp }}/morph-preview/*-sha256sums.txt
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Preserve validator diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: morph-windows-validation
+          path: |
+            ${{ runner.temp }}/morph-preview/logs
+            build/Testing/Temporary/LastTest.log
+          if-no-files-found: ignore
+          retention-days: 7

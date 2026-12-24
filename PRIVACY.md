@@ -7,3 +7,13 @@
 - **Removal:** To delete saved material, remove it from the relevant project or folder. Before clearing drag exports, consolidate or copy audio that your DAW may still reference. Removing the plug-in does not remove source recordings or exports.
 
 For a privacy question, contact [Nikita Melnychenko (QenTerra)](mailto:contact@qenterra.com). See [Security](SECURITY.md) for the disclosure route.
+
+## Product website and browser preview
+
+The [Morph website](https://qenterra.com/morph/) is served through Cloudflare from GitHub Pages. Cloudflare receives the network information needed to deliver and protect the site. Its router does not forward visitor cookies, authorization headers or query strings to GitHub. See [Cloudflare’s privacy policy](https://www.cloudflare.com/privacypolicy/) and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+The interactive instrument reads only the local files you select or drop. Decoding, processing and playback happen in your browser, without sending files to a server or collecting analytics about them. Selected audio, filenames and output buffers are held in memory while you use the tab, not persistent application storage. Downloading a result saves a WAV through the browser's own download mechanism; the site does not delete downloaded files. Navigating away or closing the tab releases the app's in-memory session. The linked Mac installer is distributed separately through GitHub Releases.
+
+### Listening comparisons
+
+The optional listening comparisons are preselected recordings delivered through Mux. Playback only requests a stream when you select Play. Mux receives the network information necessary to deliver the stream (for example, IP address, browser request information and the selected playback ID). See [Mux’s privacy notice](https://www.mux.com/privacy). The site does not embed a viewing-tracking SDK, use advertisements or send recordings from the interactive instrument to Mux. The comparison player does not offer a file download; a public stream can still be inspected or recorded. This is not a DRM or copy-protection system.

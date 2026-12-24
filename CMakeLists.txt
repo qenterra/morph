@@ -54,7 +54,7 @@ target_compile_definitions(Morph PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_
 target_link_libraries(Morph PRIVATE juce::juce_audio_processors juce::juce_audio_formats WavPack::WavPack MorphSkinData)
 if(MORPH_BUILD_TESTS)
     enable_testing()
-    foreach(test codec signal interface)
+    foreach(test codec signal interface export)
         add_executable(morph-${test}-tests tests/${test}-tests.cpp)
         target_compile_definitions(morph-${test}-tests PRIVATE MORPH_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
         target_include_directories(morph-${test}-tests PRIVATE ${juce_SOURCE_DIR}/modules ${wavpack_SOURCE_DIR}/include)

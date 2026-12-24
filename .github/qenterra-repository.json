@@ -4,10 +4,12 @@
   "allowed_root_paths": [
     "CMakeLists.txt",
     "artwork",
+    "deploy",
     "packaging",
     "scripts",
     "src",
-    "tests"
+    "tests",
+    "website"
   ],
   "branch_prefix": "qenterra/",
   "code_owner": "@qenterra",
@@ -35,7 +37,7 @@
     "discussions": false,
     "issues": true,
     "projects": false,
-    "wiki": false
+    "wiki": true
   },
   "github_owner": "QenTerra",
   "governance": {
@@ -82,22 +84,40 @@
       "docs/updates.md",
       "PRIVACY.md",
       "TERMS_OF_USE.md",
-      "LICENSE"
+      "LICENSE",
+      "docs/wiki/Home.md",
+      "docs/wiki/_Sidebar.md",
+      "docs/wiki/_Footer.md",
+      "docs/wiki/architecture.md",
+      "docs/wiki/development.md",
+      "docs/wiki/getting-started.md",
+      "docs/wiki/release-process.md",
+      "docs/wiki/troubleshooting.md"
     ],
     "standard_version": "2.0.0"
   },
-  "homepage_url": "https://github.com/QenTerra/morph",
+  "homepage_url": "https://qenterra.com/morph/",
   "install_command": "open morph-1.0.0-macos-arm64.pkg",
   "license": "MIT",
   "merge_strategy": "squash",
   "minimum_requirements": "An Apple silicon Mac, a compatible VST3 host and two local audio files.",
   "overlays": [
-    "product-legal"
+    "product-legal",
+    "github-wiki"
   ],
   "primary_language": "English",
   "profile": "application",
   "project_name": "Morph",
-  "published_artifacts": [],
+  "published_artifacts": [
+    {
+      "path": "website/comparisons/vendor/hls-light-1-7-5.mjs",
+      "purpose": "Pinned unmodified upstream Hls.js light ES module for optional browser comparison playback.",
+      "source": "website/comparisons/vendor/source-notice.txt",
+      "manifest": "docs/licenses/hls-js-artifact.json",
+      "verification_command": "python3 scripts/check-website.py",
+      "review_trigger": "Review exact official npm release member, upstream license, archive SRI and dependency behavior whenever Hls.js version or vendored bytes change."
+    }
+  ],
   "quick_start_command": "Open Morph in a VST3 host, then drop an audio file on each input.",
   "release_mode": "github-releases",
   "repository_name": "morph",
@@ -119,5 +139,5 @@
   "version_source": "CMakeLists.txt",
   "version_tag_prefix": "v",
   "visibility": "public",
-  "wiki_source": "disabled"
+  "wiki_source": "docs/wiki"
 }

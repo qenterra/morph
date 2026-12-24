@@ -45,8 +45,8 @@ jobs:
           b="$RUNNER_TEMP/build"
           d="$RUNNER_TEMP/morph-1.0.0/dependencies"
           cmake -G Ninja -S . -B "$b" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DFETCHCONTENT_FULLY_DISCONNECTED=ON -DFETCHCONTENT_SOURCE_DIR_JUCE="$d/juce" -DFETCHCONTENT_SOURCE_DIR_WAVPACK="$d/wavpack"
-          cmake --build "$b" --target Morph_AU morph-codec-tests morph-interface-tests morph-signal-tests --parallel 2
-          ctest --test-dir "$b" -C Release --output-on-failure
+          cmake --build "$b" --target Morph_AU morph-codec-tests morph-interface-tests morph-signal-tests morph-export-tests --parallel 2
+          ctest --test-dir "$b" -C Release --output-on-failure --no-tests=error
           xcrun clang++ -std=c++20 -fobjc-arc -framework AppKit -framework AudioToolbox tests/au-bundle-tests.mm -o "$b/au-host-test"
           "$b/au-host-test" "$b/Morph_artefacts/Release/AU/Morph.component"
       - name: Build exact installer to be validated

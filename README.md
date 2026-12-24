@@ -2,7 +2,7 @@
 
 Morph lends the spectral character of one file to the other without mixing their waveforms. The A → B result follows A’s timing and duration; B → A follows B’s. Audition either result and drag the WAV into your session.
 
-[Download for Apple silicon](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg) · [Full corresponding source](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-source.tar.gz) · [Documentation](docs/readme.md)
+[Product website and browser preview](https://qenterra.com/morph/) · [Download for Apple silicon](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg) · [Full corresponding source](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-source.tar.gz) · [User manual](docs/user-manual.md) · [Wiki](https://github.com/QenTerra/morph/wiki)
 
 ![Front view of the Morph enclosure, four CRT windows and physical controls](docs/assets/morph-front.png)
 
@@ -18,7 +18,7 @@ Version **1.0.0** is a local, file-based VST3 for macOS on Apple silicon. The re
 
 ![Angled Blender detail of the Morph hardware-inspired controls and display glass](docs/assets/morph-detail.png)
 
-*Interface artwork rendered in Blender. These images show the instrument design, not a DAW session.*
+*Rendered in Blender, not a DAW session. [Explore the editable scenes and render the artwork.](artwork/readme.md)*
 
 ## Requirements
 

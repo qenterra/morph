@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "website/comparisons/vendor/source-notice.txt",
+      "sha256": "6595940af6d4b27f87d7a30205bf6a1574284a7506aec380ba6792d382201169",
+      "bytes": 691
+    },
+    {
+      "path": "website/comparisons/vendor/hls-light-1-7-5.mjs",
+      "sha256": "963b9f6d1ada1a71db6b57eaa548c1b71f48a4c249940b2a0b487b1f668c98ba",
+      "bytes": 374807
+    }
+  ]
+}

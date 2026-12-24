@@ -1,0 +1,220 @@
+.product-comparisons {
+  margin-top:clamp(28px,3.8vw,46px);
+  color:var(--product-ink,#34332f);
+}
+.product-comparisons:empty {display:none;}
+.comparisons-header {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:4px 24px;
+  border-top:1px solid var(--product-line,#cfcac0);
+  padding-top:21px;
+  margin-bottom:15px;
+}
+.comparisons-header h2 {
+  margin:0;
+  font-size:clamp(25px,3vw,34px);
+  font-weight:550;
+  letter-spacing:-.025em;
+  line-height:1.15;
+}
+.comparisons-header p {
+  margin:0;
+  font-size:14px;
+  color:var(--product-muted,#615f57);
+}
+.comparison-row {
+  display:grid;
+  grid-template-columns:minmax(140px,.20fr) minmax(0,1fr);
+  align-items:center;
+  gap:18px;
+  padding:8px 0;
+}
+.comparison-row+.comparison-row {margin-top:12px;}
+.comparison-name {
+  font-size:14px;
+  line-height:1.4;
+  font-weight:600;
+  margin:0;
+}
+.comparison-description {
+  color:var(--product-muted,#615f57);
+  font-size:12px;
+  line-height:1.45;
+  margin:4px 0 0;
+}
+.comparison-clips {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.comparison-card {
+  position:relative;
+  min-width:0;
+  --compare-x:12px;
+  --compare-y:10px;
+  --compare-icon:30px;
+  --compare-gap:11px;
+  --compare-wave:32px;
+  --compare-seek-left:calc(1px + var(--compare-x) + var(--compare-icon) + var(--compare-gap));
+}
+.comparison-clip {
+  appearance:none;
+  box-sizing:border-box;
+  min-height:80px;
+  width:100%;
+  min-width:0;
+  position:relative;
+  display:flex;
+  gap:var(--compare-gap);
+  align-items:center;
+  overflow:hidden;
+  border:1px solid transparent;
+  border-radius:6px;
+  background:transparent;
+  color:#38372f;
+  padding:var(--compare-y) var(--compare-x);
+  font:500 14px/1.35 "Product Onest",-apple-system,BlinkMacSystemFont,sans-serif;
+  text-align:left;
+  cursor:pointer;
+  transition:background 100ms var(--product-ease,ease),border-color 100ms ease;
+}
+.comparison-result .comparison-label {color:#644e76;font-weight:600;}
+.comparison-icon {
+  width:var(--compare-icon);
+  height:var(--compare-icon);
+  flex:0 0 var(--compare-icon);
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  color:#f6f1e7;
+  background:#57594c;
+}
+.comparison-result .comparison-icon {background:#71617f;}
+.comparison-icon svg {
+  width:17px;
+  height:17px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.5;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+}
+.comparison-content {
+  display:block;
+  min-width:0;
+  flex:1;
+}
+.comparison-text {
+  min-width:0;
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+}
+.comparison-label {min-width:0;white-space:normal;}
+.comparison-time {
+  color:#5d5a50;
+  font:500 12px/1.22 ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.comparison-wave {
+  display:block;
+  margin-top:7px;
+  width:100%;
+  height:var(--compare-wave);
+  overflow:visible;
+}
+.comparison-wave-base {fill:#777b6e;}
+.comparison-wave-played {fill:#35543e;}
+.comparison-result .comparison-wave-base {fill:#95829d;}
+.comparison-result .comparison-wave-played {fill:#644a78;}
+.comparison-wave-cursor {stroke:#35543e;stroke-width:1;vector-effect:non-scaling-stroke;}
+.comparison-result .comparison-wave-cursor {stroke:#644a78;}
+.comparison-seek {
+  appearance:none;
+  position:absolute;
+  z-index:2;
+  left:var(--compare-seek-left);
+  bottom:calc(1px + var(--compare-y));
+  width:calc(100% - var(--compare-seek-left) - 1px - var(--compare-x));
+  height:var(--compare-wave);
+  opacity:0;
+  margin:0;
+  padding:0;
+  cursor:ew-resize;
+  touch-action:pan-y;
+}
+.comparison-seek[hidden]{display:none!important;}
+.comparison-card:has(.comparison-seek:focus-visible) .comparison-wave {
+  outline:2px solid #405843;
+  outline-offset:2px;
+  border-radius:2px;
+}
+.comparison-clip.is-selected {border-color:#6a7762;background:#d7dfd1;}
+.comparison-result.is-selected {border-color:#827190;background:#dfd3e4;}
+.comparison-clip:active {background:#d9d4c8;}
+.comparison-result:active {background:#ddd0e1;}
+.comparison-clip:focus-visible {outline:2px solid #405843;outline-offset:3px;}
+@media(hover:hover) {
+  .comparison-clip:hover {border-color:#c1bbaf;background:#e2ded3;}
+  .comparison-result:hover {border-color:#b1a3b8;background:#e4dae8;}
+  .comparison-clip.is-selected:hover {background:#d2dccb;}
+  .comparison-result.is-selected:hover {background:#dacee0;}
+}
+.comparison-footer {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:4px 16px;
+  margin-top:12px;
+}
+.comparison-footer p {color:var(--product-muted,#615f57);font-size:12px;margin:0;}
+.comparison-credit {font-weight:550;}
+.comparison-error {font-size:13px;margin:6px 0 0;color:#814c3c;}
+.comparison-error:empty {display:none;}
+.comparison-sr {
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:0;
+  overflow:hidden;
+  clip-path:inset(100%);
+  white-space:nowrap;
+}
+@media(min-width:1080px) {
+  .comparison-row {grid-template-columns:minmax(235px,.29fr) minmax(0,1fr);column-gap:clamp(24px,3.1vw,46px);}
+}
+@media(max-width:850px) {
+  .comparison-text {display:grid;gap:3px;justify-content:start;}
+}
+@media(max-width:700px) {
+  .product-comparisons{margin-top:24px;}
+  .comparisons-header{padding-top:17px;margin-bottom:12px;}
+  .comparisons-header p{font-size:13px;}
+  .comparison-row{grid-template-columns:1fr;gap:8px;padding:8px 0;}
+  .comparison-clips{grid-template-columns:minmax(0,1fr);gap:2px;}
+  .comparison-card{
+    --compare-x:8px;
+    --compare-y:5px;
+    --compare-icon:30px;
+    --compare-gap:12px;
+    --compare-wave:24px;
+  }
+  .comparison-clip{min-height:58px;font-size:13px;}
+  .comparison-icon svg{width:16px;height:16px;}
+  .comparison-text{display:flex;gap:5px;align-items:baseline;justify-content:space-between;}
+  .comparison-time{font-size:11px;}
+  .comparison-wave{margin-top:3px;}
+  .comparison-footer{display:block;line-height:1.6;}
+  .comparison-locality{margin-top:3px!important;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .comparison-clip {transition:none!important;}
+}

@@ -24,3 +24,15 @@ The installer puts the VST3 notices in `/Library/Documentation/QenTerra/Morph/` 
 | Apple Audio Unit SDK | [Notice](docs/licenses/apple-audio-unit-sdk.txt) covers the SDK used by the optional Audio Unit. Audio Unit is a technology of Apple Inc. |
 
 System frameworks and compilers are provided by Apple, not bundled with the installer. Morph’s cabinet and control artwork was rendered for the project in Blender. The documentation images depict the QenTerra design; no external font file, sample library or reference plug-in image is distributed as part of those renders.
+
+## Website typography
+
+The product website serves [Onest](https://github.com/googlefonts/onest) locally under the SIL Open Font License 1.1. Its complete [notice](website/assets/onest-ofl.txt) is included with the font file. It is not a component of the compiled plug-in. The website uses the project-owned QenTerra logo and Morph Blender renders; no private design document or audio library files are included in Git or the Pages artifact. The browser DSP is an MIT-licensed implementation of the original Morph signal path and calls platform-provided browser audio codecs.
+
+The GitHub navigation link uses the GitHub mark from [Bootstrap Icons 1.13.1](https://github.com/twbs/icons/blob/6945b7006285d444cc17ff2e22c7691719229526/icons/github.svg), with the original path geometry embedded locally. See the [Bootstrap Icons MIT notice](website/assets/bootstrap-icons-mit.txt). GitHub and the GitHub logo belong to GitHub; the mark identifies the repository link and does not imply affiliation or endorsement. The MIT notice for the icon source does not change GitHub’s trademark rights.
+
+## Website listening comparisons
+
+The site includes the unmodified light ES module distribution of [Hls.js 1.7.5](https://github.com/video-dev/hls.js/releases/tag/v1.7.5), licensed under Apache-2.0. See the [upstream copyright notice](website/comparisons/vendor/hls-js-license.txt), [full license](website/comparisons/vendor/apache-2-0-license.txt) and [distribution provenance](website/comparisons/vendor/source-notice.txt). Hls.js handles browser playback of Mux-delivered demonstrations; it is not part of the native Morph plug-in.
+
+The listening comparisons use source sounds credited to **Dropgun Samples**, processed examples supplied by QenTerra, and public streaming playback authorized by the project owner. The recordings remain subject to their own rights and terms and are not licensed by Morph's MIT license. The repository and Pages artifact contain no comparison audio files. No affiliation, endorsement or copy-protection guarantee is implied.
