@@ -18,7 +18,7 @@ Version **1.0.0** is a local, file-based VST3 for macOS on Apple silicon. The re
 
 ![Angled Blender detail of the Morph hardware-inspired controls and display glass](docs/assets/morph-detail.png)
 
-*Interface artwork rendered in Blender. These images show the instrument design, not a DAW session.*
+*Rendered in Blender, not a DAW session. [Explore the editable scenes and render the artwork.](artwork/readme.md)*
 
 ## Requirements
 
