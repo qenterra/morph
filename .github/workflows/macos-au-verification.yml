@@ -1,0 +1,89 @@
+name: macOS Audio Unit verification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/macos-au-verification.yml'
+      - 'CMakeLists.txt'
+      - 'src/**'
+      - 'tests/**'
+      - 'packaging/macos/formats/**'
+      - 'scripts/*macos-formats*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-audio-unit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos-formats:
+    if: github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Fetch the original VST3 and pinned offline dependencies
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          url='https://github.com/qenterra/morph/releases/download/v1.0.0'
+          curl --retry 3 -fsSLo stock.pkg "$url/morph-1.0.0-macos-arm64.pkg"
+          curl --retry 3 -fsSLo stock.tar.gz "$url/morph-1.0.0-source.tar.gz"
+          echo '3aff9923190f44f0d57e5804a10a55419f9a30902544a18c0b558523002e800b  stock.pkg' | shasum -a 256 -c -
+          echo 'fca16af801c115c814fe44eb05b9dc42d62227514691088b2d312f9958dd6987  stock.tar.gz' | shasum -a 256 -c -
+          tar xzf stock.tar.gz
+          pkgutil --expand-full stock.pkg stock-product
+      - name: Build the AU and run the native suite
+        run: |
+          set -euo pipefail
+          b="$RUNNER_TEMP/build"
+          d="$RUNNER_TEMP/morph-1.0.0/dependencies"
+          cmake -G Ninja -S . -B "$b" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DFETCHCONTENT_FULLY_DISCONNECTED=ON -DFETCHCONTENT_SOURCE_DIR_JUCE="$d/juce" -DFETCHCONTENT_SOURCE_DIR_WAVPACK="$d/wavpack"
+          cmake --build "$b" --target Morph_AU morph-codec-tests morph-interface-tests morph-signal-tests morph-export-tests --parallel 2
+          ctest --test-dir "$b" -C Release --output-on-failure --no-tests=error
+          xcrun clang++ -std=c++20 -fobjc-arc -framework AppKit -framework AudioToolbox tests/au-bundle-tests.mm -o "$b/au-host-test"
+          "$b/au-host-test" "$b/Morph_artefacts/Release/AU/Morph.component"
+      - name: Build exact installer to be validated
+        run: |
+          set -euo pipefail
+          vst="$RUNNER_TEMP/stock-product/morph-vst3.pkg/Payload/Library/Audio/Plug-Ins/VST3/Morph.vst3"
+          au="$RUNNER_TEMP/build/Morph_artefacts/Release/AU/Morph.component"
+          scripts/build-macos-formats-installer.sh "$vst" "$au" "$RUNNER_TEMP/candidate"
+      - name: Test stock defaults and optional AU on this disposable VM only
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true && test "$RUNNER_ENVIRONMENT" = github-hosted && test "$RUNNER_OS" = macOS
+          cd "$RUNNER_TEMP/candidate"
+          pkg="$PWD/morph-1.0.0-plugins-macos-arm64.pkg"
+          vst='/Library/Audio/Plug-Ins/VST3/Morph.vst3'
+          au='/Library/Audio/Plug-Ins/Components/Morph.component'
+          test ! -e "$vst" && test ! -e "$au"
+          sudo /usr/sbin/installer -pkg "$pkg" -target /
+          test -d "$vst" && test ! -e "$au"
+          python3 -c 'import plistlib,sys; plistlib.dump([dict(choiceIdentifier=k,choiceAttribute="selected",attributeSetting=i) for k,i in (("vst3",0),("au",1))],sys.stdout.buffer)' > "$RUNNER_TEMP/au-selection.plist"
+          sudo /usr/sbin/installer -pkg "$pkg" -target / -applyChoiceChangesXML "$RUNNER_TEMP/au-selection.plist"
+          codesign --verify --strict "$au"
+          diff -rq "$RUNNER_TEMP/build/Morph_artefacts/Release/AU/Morph.component" "$au"
+          pkgutil --pkg-info com.qenterra.morph.au && pkgutil --pkg-info com.qenterra.morph.vst3
+          for i in {1..15}; do
+            /usr/bin/auval -a > "$RUNNER_TEMP/components.txt"
+            if grep -Eq 'augn[[:space:]]+Qm01[[:space:]]+Qent' "$RUNNER_TEMP/components.txt"; then break; fi
+            sleep 2
+          done
+          /usr/bin/auval -v augn Qm01 Qent 2>&1 | tee morph-auval.txt
+          grep -F 'AU VALIDATION SUCCEEDED' morph-auval.txt
+          shasum -a 256 -b "$(basename "$pkg")" > package-sha256.txt
+          shasum -a 256 "$au/Contents/MacOS/Morph" | awk '{print $1}' > au-executable-sha256.txt
+          sw_vers; xcodebuild -version; xcrun --show-sdk-version
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: morph-macos-verified-candidate
+          path: ${{ runner.temp }}/candidate/
+          if-no-files-found: error
+          retention-days: 7
