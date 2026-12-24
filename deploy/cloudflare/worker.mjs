@@ -23,7 +23,7 @@ export default {
       if (value) headers.set(name, value);
     }
     try {
-      const response = await fetch(asset.href, {method:request.method,headers,redirect:'manual', ...(mutable ? {cache:'no-store'} : {})});
+      const response = await fetch(asset.href, {method:request.method,headers,redirect:'manual',cache:'no-store'});
       if (response.status >= 300 && response.status < 400 && response.status !== 304) {
         const location = response.headers.get('location');
         if (!location) return fail(502);
@@ -34,6 +34,7 @@ export default {
       const result = new Response(response.body, response);
       result.headers.delete('set-cookie');
       if (mutable && response.ok) result.headers.set('cache-control','no-cache');
+      if (response.status >= 400) result.headers.set('cache-control','no-store');
       return result;
     } catch { return fail(502); }
   }
