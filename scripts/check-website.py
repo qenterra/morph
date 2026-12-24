@@ -165,7 +165,8 @@ else:
     labels = re.findall(r"\blabel\s*:\s*['\"]([^'\"]+)['\"]", values)
     if tuple(ids) != APPROVED_PLAYBACK_IDS or len(set(ids)) != 6:
         reject("Comparison playback IDs do not match the six approved streams")
-    if labels != ["Source A", "Source B", "Morph result"] * 2:
+    if labels != ["Source A (Choir)", "Source B (Vocals)", "Morph result",
+                  "Source A (Cello)", "Source B (Lead)", "Morph result"]:
         reject("Comparison labels or ordering do not match the two reviewed groups")
     keys = re.findall(r"\bkey\s*:\s*['\"]([^'\"]+)['\"]", values)
     expected_keys = [f"morph-demo-{n:02d}-{role}" for n in (1, 2)

@@ -18,6 +18,7 @@ The static website can be checked from the repository root without installing th
 
 ```sh
 python3 scripts/check-website.py
+python3 tests/browser/test-website-build.py
 node tests/browser/verify.mjs . website/dsp
 python3 -m http.server 8000 --directory website
 ```
