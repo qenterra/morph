@@ -118,28 +118,64 @@
   #morph-instrument .mi-rail:after{right:31%}
   #morph-instrument .mi-status{margin:0 12px;min-height:32px;font-size:10.5px;line-height:1.25}
 }
-@container instrument (max-width:360px){
-  #morph-instrument .morph-unit,#morph-instrument .mi-front{min-height:498px}
-  #morph-instrument .mi-front{grid-template-rows:48px minmax(146px,1fr) 68px minmax(146px,1fr) auto}
-  #morph-instrument .mi-tray .mi-cap-face{height:27px}
-  #morph-instrument .mi-tube{bottom:44px}
-  #morph-instrument .mi-prompt{font-size:9.5px}
-  #morph-instrument .mi-readout b,#morph-instrument .mi-gain .mi-readout b{font-size:12px}
-}
-
-@container instrument (max-width:325px){
+/* Two adjacent tubes need about 230px each. Below that, keep the same
+   hardware in signal-flow order and size the glass from its native 4:1 art. */
+@container instrument (max-width:500px){
   #morph-instrument .morph-unit,#morph-instrument .mi-front{min-height:0}
-  #morph-instrument .mi-front{grid-template-rows:48px auto 68px auto minmax(38px,auto);gap:6px}
-  #morph-instrument .mi-row{grid-template-columns:1fr;gap:5px;margin:0 3%}
-  #morph-instrument .mi-strip{height:148px}
-  #morph-instrument .mi-tube{top:32px;bottom:44px}
-  #morph-instrument .mi-tray{height:44px}
-  #morph-instrument .mi-rail{margin:0 1.6%}
-  #morph-instrument .mi-gain{right:1%}
-  #morph-instrument .mi-guide{width:30%;left:2%}
-  #morph-instrument .mi-dial,#morph-instrument .mi-gain .mi-dial{width:34px}
+  #morph-instrument .mi-front{grid-template-rows:48px auto auto auto minmax(38px,auto);gap:6px}
+  #morph-instrument .mi-row{grid-template-columns:minmax(0,1fr);margin:0 12px;gap:4px}
+  #morph-instrument .mi-strip{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"name details" "glass glass" "keys keys";
+    align-items:center;
+  }
+  #morph-instrument .mi-heading,#morph-instrument .mi-detail,#morph-instrument .mi-tube,#morph-instrument .mi-tray{
+    position:relative;inset:auto;min-width:0;
+  }
+  #morph-instrument .mi-heading{
+    grid-area:name;min-height:24px;height:auto;gap:7px;padding-left:4px;font-size:13px;
+  }
+  #morph-instrument .mi-id{font-size:15px}
+  #morph-instrument .mi-results .mi-heading{font-size:17px}
+  #morph-instrument .mi-detail{
+    grid-area:details;max-width:100%;margin-inline:6px 4px;font-size:11px;line-height:1.3;
+  }
+  #morph-instrument .mi-input-error{
+    grid-template-areas:"name name" "details details" "glass glass" "keys keys";
+  }
+  #morph-instrument .mi-input-error .mi-detail{white-space:normal;margin:0 4px 4px}
+  #morph-instrument .mi-tube{grid-area:glass;width:100%;height:auto;aspect-ratio:4/1}
+  #morph-instrument .mi-prompt{font-size:12px}
+  #morph-instrument .mi-tray{grid-area:keys;height:44px;gap:4px}
+  #morph-instrument .mi-tray .mi-cap-face{height:30px}
+  #morph-instrument .mi-tray [data-action^=play],#morph-instrument .mi-results .mi-tray [data-action^=play]{width:56px}
+  #morph-instrument .mi-tray [data-action^=load]{width:78px}
+  #morph-instrument .mi-tray [data-action^=clear]{width:48px}
+  #morph-instrument .mi-tray [data-action^=save]{width:100px}
+  #morph-instrument .mi-rail{
+    margin:0 7px;min-height:76px;padding:7px;
+    display:grid;grid-template-columns:max-content 1fr 1fr;align-items:center;
+  }
+  #morph-instrument .mi-guide,#morph-instrument .mi-knob-group{
+    position:relative;inset:auto;width:auto;
+  }
+  #morph-instrument .mi-guide{align-items:flex-start;justify-content:center;gap:0}
+  #morph-instrument .mi-guide>span{margin-left:3px}
+  #morph-instrument .mi-guide>div{gap:2px;align-items:center}
+  #morph-instrument .mi-guide [data-action=stretch]{width:63px;height:44px}
+  #morph-instrument .mi-guide [data-action=loop]{width:50px;height:44px}
+  #morph-instrument .mi-guide .mi-cap-face{height:26px}
+  #morph-instrument .mi-knob-group{align-self:stretch;justify-content:center;gap:2px}
+  #morph-instrument .mi-dial,#morph-instrument .mi-gain .mi-dial{width:44px}
+  #morph-instrument .mi-readout b,#morph-instrument .mi-gain .mi-readout b{font-size:13px}
+  #morph-instrument .mi-rail:before,#morph-instrument .mi-rail:after{display:none}
+  #morph-instrument .mi-status{font-size:11px}
 }
-
+@container instrument (max-width:365px){
+  #morph-instrument .mi-knob-group{flex-direction:column;gap:0}
+  #morph-instrument .mi-readout{text-align:center}
+}
 /* Zero inline styles, including live dial updates under strict CSP. */
 #morph-instrument .mi-dial[data-pose="0"]{background-position:0% 0%}
 #morph-instrument .mi-dial[data-pose="1"]{background-position:12.5% 0%}
