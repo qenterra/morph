@@ -9,18 +9,20 @@ $logs = Join-Path $OutDir 'logs'
 foreach ($path in @($stage, $unpack, $logs)) { New-Item -ItemType Directory -Path $path -ErrorAction Stop | Out-Null }
 Copy-Item $Plugin "$stage/Morph.vst3" -Recurse
 Copy-Item "$root/LICENSE", "$root/THIRD_PARTY_NOTICES.md" -Destination $stage
-Copy-Item "$root/docs/licenses" "$stage/licenses" -Recurse
+New-Item -ItemType Directory "$stage/docs" | Out-Null
+Copy-Item "$root/docs/licenses" "$stage/docs/licenses" -Recurse
+Copy-Item "$PSScriptRoot/nsis-license.txt" "$stage/docs/licenses/nsis.txt"
 $commit = git rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw 'Cannot determine source revision' }
 @"
 Morph 1.0.0: Windows x64 test build
 Extract the complete Morph.vst3 folder into C:\Program Files\Common Files\VST3.
-Unofficial preview; Windows DAW testing is pending. No installer or signing certificate.
+Windows x64 VST3. Manual Windows DAW testing is pending. This binary is unsigned.
 Project source for this exact binary: https://github.com/qenterra/morph/tree/$commit
-Matching JUCE 8.0.8 and WavPack 5.8.1 sources: https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-source.tar.gz
-See LICENSE, THIRD_PARTY_NOTICES.md and licenses/ for distribution terms.
+Matching offline source: morph-1.0.0-windows-x64-source.tar.gz (provided alongside this package).
+See LICENSE, THIRD_PARTY_NOTICES.md and docs/licenses/ for distribution terms.
 "@ | Set-Content -Encoding utf8 "$stage/readme.txt"
-$archive = Join-Path $OutDir 'morph-1.0.0-windows-x64-preview.zip'
+$archive = Join-Path $OutDir 'morph-1.0.0-windows-x64.zip'
 # tar preserves the whole bundle, including the hidden desktop.ini when JUCE creates it.
 tar -a -cf $archive -C $stage .
 if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
