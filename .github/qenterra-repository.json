@@ -4,6 +4,7 @@
   "allowed_root_paths": [
     "CMakeLists.txt",
     "artwork",
+    "deploy",
     "packaging",
     "scripts",
     "src",
@@ -87,7 +88,7 @@
     ],
     "standard_version": "2.0.0"
   },
-  "homepage_url": "https://qenterra.github.io/morph/",
+  "homepage_url": "https://qenterra.com/morph/",
   "install_command": "open morph-1.0.0-macos-arm64.pkg",
   "license": "MIT",
   "merge_strategy": "squash",

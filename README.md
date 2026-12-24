@@ -2,7 +2,7 @@
 
 Morph lends the spectral character of one file to the other without mixing their waveforms. The A → B result follows A’s timing and duration; B → A follows B’s. Audition either result and drag the WAV into your session.
 
-[Product website and browser preview](https://qenterra.github.io/morph/) · [Download for Apple silicon](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg) · [Full corresponding source](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-source.tar.gz) · [Documentation](docs/readme.md)
+[Product website and browser preview](https://qenterra.com/morph/) · [Download for Apple silicon](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg) · [Full corresponding source](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-source.tar.gz) · [Documentation](docs/readme.md)
 
 ![Front view of the Morph enclosure, four CRT windows and physical controls](docs/assets/morph-front.png)
 
