@@ -6,6 +6,7 @@ on:
       - 'website/**'
       - 'tests/browser/**'
       - 'scripts/check-website.py'
+      - 'scripts/build-website.py'
       - '.github/workflows/website.yml'
   push:
     branches: [main]
@@ -13,6 +14,7 @@ on:
       - 'website/**'
       - 'tests/browser/**'
       - 'scripts/check-website.py'
+      - 'scripts/build-website.py'
       - '.github/workflows/website.yml'
   workflow_dispatch:
 
@@ -40,6 +42,10 @@ jobs:
           package-manager-cache: false
       - name: Verify static website
         run: python3 scripts/check-website.py
+      - name: Verify coherent deployment artifact
+        run: |
+          python3 tests/browser/test-website-build.py
+          python3 scripts/build-website.py --output "$RUNNER_TEMP/morph-website-check"
       - name: Check JavaScript syntax
         run: find website -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
 
@@ -60,12 +66,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Build revision-addressed website
+        run: python3 scripts/build-website.py --output "$RUNNER_TEMP/morph-website" --retain-recent
       - name: Upload website
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: website
+          path: ${{ runner.temp }}/morph-website
 
   deploy:
     name: deploy-website
