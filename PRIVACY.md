@@ -7,3 +7,9 @@
 - **Removal:** To delete saved material, remove it from the relevant project or folder. Before clearing drag exports, consolidate or copy audio that your DAW may still reference. Removing the plug-in does not remove source recordings or exports.
 
 For a privacy question, contact [Nikita Melnychenko (QenTerra)](mailto:contact@qenterra.com). See [Security](SECURITY.md) for the disclosure route.
+
+## Product website and browser preview
+
+The [Morph website](https://qenterra.github.io/morph/) is hosted by GitHub Pages. GitHub handles ordinary website requests, including network information needed to serve the site; see [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+The browser lab reads only the local files you select or drop. Decoding, processing and playback happen in your browser, without an account, upload, analytics, tracking scripts or server processing. Selected audio, filenames and output buffers are held in memory while you use the tab, not persistent application storage. Downloading a result saves a WAV through the browser's own download mechanism; the site does not delete downloaded files. Navigating away or closing the tab releases the app's in-memory session. The linked Mac installer is distributed separately through GitHub Releases.
