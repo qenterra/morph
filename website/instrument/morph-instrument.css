@@ -17,7 +17,6 @@
 #morph-instrument .mi-cap:hover:not(:disabled) .mi-cap-face{filter:brightness(1.055)}
 #morph-instrument .mi-cap:active:not(:disabled) .mi-cap-face{background-position-x:100%;transition-duration:55ms}
 #morph-instrument .mi-cap:disabled .mi-cap-face{background-size:100% 100%;transition:none;filter:none}
-#morph-instrument .mi-top .mi-cap{width:8.4%;height:51.6%}
 #morph-instrument .mi-row{position:absolute;left:2.556%;right:2.556%;height:31.833%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.406%}
 #morph-instrument .mi-sources{top:12.333%}
 #morph-instrument .mi-results{top:61.5%}
@@ -66,19 +65,8 @@
 #morph-instrument .mi-status i{width:calc(9 * var(--u));height:calc(9 * var(--u));flex-shrink:0;background:url('./assets/led-off.webp') center/contain no-repeat}
 #morph-instrument [data-state=ready] .mi-status i{background-image:url('./assets/led-ready.webp')}
 #morph-instrument [data-state=error] .mi-status i{background-image:url('./assets/led-error.webp')}
-#morph-instrument .mi-about{color:#302d27;background:transparent;border:0;padding:0;position:fixed;inset:0;margin:auto;max-width:min(470px,calc(100vw - 32px));width:100%;box-shadow:0 18px 56px #18161350;border-radius:10px;font:500 15px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
-#morph-instrument .mi-about::backdrop{background:rgb(24 22 20 / .49)}
-#morph-instrument .mi-about-content{padding:30px 34px;border-radius:9px;background:#cfc8ba url('./assets/about-plate.webp') center/100% 100% no-repeat;animation:mi-uncover 150ms ease-out}
-#morph-instrument .mi-about img{width:170px;height:auto;display:block;margin-bottom:12px}
-#morph-instrument .mi-about-title{font-size:19px;font-weight:650;color:#332d35}
-#morph-instrument .mi-about p{font:inherit;line-height:1.47;letter-spacing:normal;color:inherit;margin:.7em 0;max-width:none}
-#morph-instrument .mi-about-foot{margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-#morph-instrument .mi-about-foot .mi-cap{width:72px;height:34px}
-@keyframes mi-uncover{from{transform:translateY(4px);opacity:.85}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){#morph-instrument *,#morph-instrument *::before,#morph-instrument *::after{animation:none!important;transition:none!important}}
-#morph-instrument [data-skin="about"]{--art:url("./assets/cap-about-normal.webp")}
 #morph-instrument [data-skin="clear"]{--art:url("./assets/cap-clear-normal.webp")}
-#morph-instrument [data-skin="close"]{--art:url("./assets/cap-close-normal.webp")}
 #morph-instrument [data-skin="load"]{--art:url("./assets/cap-load-normal.webp")}
 #morph-instrument [data-skin="loop"]{--art:url("./assets/cap-loop-normal.webp")}
 #morph-instrument [data-skin="play-result"]{--art:url("./assets/cap-play-result-normal.webp")}
@@ -103,8 +91,6 @@
   #morph-instrument .mi-top,#morph-instrument .mi-row,#morph-instrument .mi-rail,#morph-instrument .mi-status{position:relative;inset:auto;width:auto;height:auto}
   #morph-instrument .mi-top{padding:0 15px;min-width:0}
   #morph-instrument .mi-badge{width:108px;max-height:42px}
-  #morph-instrument .mi-top .mi-cap{width:61px;height:44px}
-  #morph-instrument .mi-top .mi-cap-face{height:28px}
   #morph-instrument .mi-row{margin:0 2.3%;gap:3%}
   #morph-instrument .mi-heading{top:1%;font-size:13px;gap:5px;height:18px}
   #morph-instrument .mi-id{font-size:14px;min-width:auto}
@@ -236,9 +222,6 @@
 #morph-instrument .mi-dial[data-pose="79"]{background-position:87.5% 100%}
 #morph-instrument .mi-dial[data-pose="80"]{background-position:100% 100%}
 @container instrument (max-width:620px){
-  /* The compact cabinet's vent is baked into the header at 80%. Keep the
-     physical About key on its left rather than drawing a button over it. */
-  #morph-instrument .mi-top .mi-cap{margin-right:22%}
   #morph-instrument .mi-guide [data-action]{min-width:44px}
   #morph-instrument .mi-dial,#morph-instrument .mi-gain .mi-dial{min-width:44px}
 }

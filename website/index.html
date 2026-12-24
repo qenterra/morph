@@ -26,39 +26,61 @@
 <main id="main" tabindex="-1">
   <section class="product-hero product-wrap" aria-labelledby="product-name">
     <div class="product-title">
+      <div class="product-edition"><span>VST3 for Mac</span><span>1.0.0</span></div>
       <h1 id="product-name">Morph</h1>
       <p>Give one sound the character of another.</p>
     </div>
     <div class="product-instrument">
-      <div class="product-console-caption"><span><span class="product-indicator" aria-hidden="true"></span> Browser preview</span><span>V1.0.0</span></div>
+      <div class="product-console-caption"><span><span class="product-indicator" aria-hidden="true"></span> Try Morph in your browser</span><span>Live preview</span></div>
       <div id="morph-instrument"></div>
       <noscript><p class="product-noscript">Enable JavaScript to try Morph in your browser, or <a href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg">download the Mac plug-in</a>.</p></noscript>
-      <div class="product-console-note"><span>Try your own audio files. Processing happens on your device.</span><span>20 seconds / 12 MiB per file · WAV recommended</span></div>
+      <div class="product-console-note"><span>Load your own audio. Nothing is uploaded.</span><span>20 seconds / 12 MiB per file · WAV recommended</span></div>
     </div>
+    <aside class="product-guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">Two sounds, two directions.</h2>
+      <dl class="product-routing">
+        <div><dt>A <span aria-hidden="true">→</span><span class="product-sr">to</span> B</dt><dd>A’s timing, B’s tone.</dd></div>
+        <div><dt>B <span aria-hidden="true">→</span><span class="product-sr">to</span> A</dt><dd>B’s timing, A’s tone.</dd></div>
+      </dl>
+      <div class="product-controls">
+        <p><strong>Morph</strong> sets how much tone is transferred. At 0%, you hear the original source.</p>
+        <p><strong>Stretch</strong> fits the guide to the source length. <strong>Loop</strong> repeats or trims it instead.</p>
+        <p><strong>Output</strong> sets preview volume without changing the saved WAV.</p>
+      </div>
+      <a class="product-manual" href="https://github.com/qenterra/morph/blob/main/docs/readme.md">Read the manual <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+    </aside>
   </section>
   <section class="product-details product-wrap" id="download" aria-labelledby="details-title">
     <div class="product-details-text">
-      <h2 id="details-title">Two sounds, two directions.</h2>
-      <p>Load two recordings. Turn Morph to transfer tone while keeping the timing of the original. Preview either direction and export it as a stereo WAV. The full plug-in works directly in your DAW with files up to two minutes long.</p>
+      <h2 id="details-title">In your DAW.</h2>
+      <p>Drop in two recordings, audition the results and drag either new sound into your session. Morph works locally, without an account or cloud processing.</p>
+      <dl class="product-tech">
+        <div><dt>Input length</dt><dd>Up to 120 seconds per file</dd></div>
+        <div><dt>Input audio</dt><dd>Mono or stereo · 8–192 kHz</dd></div>
+        <div><dt>Formats</dt><dd>WAV, AIFF, FLAC, MP3, Ogg Vorbis, WavPack</dd></div>
+        <div><dt>Export</dt><dd>Stereo WAV · 48 kHz</dd></div>
+      </dl>
     </div>
     <div class="product-release">
-      <h3>Morph 1.0.0 <span>Free</span></h3>
-      <p>VST3 · Apple silicon · macOS 12 or later<br>Unsigned Mac installer</p>
+      <div class="product-release-top"><div><h3>Morph 1.0.0</h3><span class="product-release-platform">Mac · Apple silicon · VST3</span></div><span class="product-free">Free</span></div>
+      <p>macOS 12 or later and a VST3-capable host. No Intel, Windows or Audio Unit build is provided.</p>
       <a class="product-download product-release-action" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-macos-arm64.pkg"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M3 14v3h14v-3"/></svg>Download installer</a>
+      <p class="product-unsigned">Installer is unsigned and not notarized.</p>
       <details class="product-install">
         <summary>Installation notes <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
         <div class="product-install-body">
           <p>Close your host, open the installer, then rescan your VST3 plug-ins. Find Morph by QenTerra. Back up any existing Morph build before replacing it.</p>
-          <p>The Mac installer is unsigned and not notarized. See <a href="https://github.com/qenterra/morph/releases/tag/v1.0.0">the release notes</a> before installing.</p>
+          <p>See <a href="https://github.com/qenterra/morph/releases/tag/v1.0.0">the release notes</a> and <a href="https://github.com/qenterra/morph/blob/main/docs/updates.md">update and removal instructions</a> before installing.</p>
         </div>
       </details>
+      <p class="product-license">Original code is licensed under MIT. <a href="https://github.com/qenterra/morph/blob/main/THIRD_PARTY_NOTICES.md">Third-party terms apply to the binary.</a></p>
     </div>
   </section>
 </main>
 <footer class="product-footer product-wrap">
   <span>© 2026 QenTerra</span>
   <a href="https://github.com/qenterra/morph">Source code</a>
-  <a href="https://github.com/qenterra/morph/blob/main/THIRD_PARTY_NOTICES.md">License &amp; notices</a>
+  <a href="https://github.com/qenterra/morph/blob/main/PRIVACY.md">Privacy</a>
 </footer>
 </body>
 </html>
