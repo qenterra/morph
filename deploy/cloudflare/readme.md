@@ -4,7 +4,7 @@
 
 - `qenterra.com/morph` redirects to the same domain with a trailing slash so relative asset links work.
 - `qenterra.com/morph/*` serves only that project’s published files. The Worker accepts GET and HEAD; it does not forward uploads, cookies, authorization headers or query strings upstream.
-- This router does not host recordings or proxy external media. The website’s Content Security Policy remains in force. The separate `workers.dev` and preview URLs are disabled.
+- This router does not host recordings or proxy external media. The website’s Content Security Policy remains in force. HTML, scripts, styles and SVGs use revalidating browser caches and bypass the Worker cache, so a new deployment does not mix old and new code. The separate `workers.dev` and preview URLs are disabled.
 
 Run `node --test deploy/cloudflare/worker.test.mjs` with Node 22 or newer. From this directory, an authorized maintainer can deploy the Worker with `wrangler deploy --config wrangler.jsonc`. Do not add a CNAME, point the apex to Pages, or replace a route for another product.
 

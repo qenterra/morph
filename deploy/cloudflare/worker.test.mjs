@@ -35,6 +35,8 @@ test('assets come only from the fixed origin without authentication or private q
   const [url, init] = origin.mock.calls[0].arguments;
   assert.equal(url, 'https://qenterra.github.io/morph/app.js');
   assert.equal(init.redirect, 'manual');
+  assert.equal(init.cache, 'no-store');
+  assert.equal(response.headers.get('cache-control'), 'no-cache');
   assert.deepEqual([...init.headers], [['range', 'bytes=0-8']]);
   assert.equal(response.headers.get('content-security-policy'), "default-src 'self'");
   assert.equal(response.headers.get('set-cookie'), null);

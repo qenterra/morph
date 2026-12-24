@@ -16,13 +16,14 @@ export default {
     }
     const asset = new URL(origin);
     asset.pathname = url.pathname;
+    const mutable = asset.pathname.endsWith('/') || /\.(?:html?|m?js|css|json|svg)$/i.test(asset.pathname);
     const headers = new Headers();
     for (const name of ['range', 'if-none-match', 'if-modified-since', 'if-range']) {
       const value = request.headers.get(name);
       if (value) headers.set(name, value);
     }
     try {
-      const response = await fetch(asset.href, {method:request.method,headers,redirect:'manual'});
+      const response = await fetch(asset.href, {method:request.method,headers,redirect:'manual', ...(mutable ? {cache:'no-store'} : {})});
       if (response.status >= 300 && response.status < 400 && response.status !== 304) {
         const location = response.headers.get('location');
         if (!location) return fail(502);
@@ -32,6 +33,7 @@ export default {
       }
       const result = new Response(response.body, response);
       result.headers.delete('set-cookie');
+      if (mutable && response.ok) result.headers.set('cache-control','no-cache');
       return result;
     } catch { return fail(502); }
   }
