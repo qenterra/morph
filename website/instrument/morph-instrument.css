@@ -13,9 +13,18 @@
 #morph-instrument .mi-badge{display:block;width:16.55%;height:auto;max-height:86%;object-fit:contain;object-position:left center;pointer-events:none}
 #morph-instrument .mi-cap{display:inline-flex;position:relative;align-items:center;justify-content:center;height:100%;background:none;vertical-align:middle;flex-shrink:0;-webkit-tap-highlight-color:transparent}
 #morph-instrument .mi-cap:disabled{cursor:default}
-#morph-instrument .mi-cap-face{display:block;width:100%;height:100%;background:var(--art) 0 center / 500% 100% no-repeat;pointer-events:none;transition:background-position-x 95ms steps(4,end),filter 110ms ease-out}
+#morph-instrument .mi-cap-face{display:block;width:100%;height:100%;background:var(--art) 0 center / 500% 100% no-repeat;pointer-events:none;transition:filter 110ms ease-out}
 #morph-instrument .mi-cap:hover:not(:disabled) .mi-cap-face{filter:brightness(1.055)}
-#morph-instrument .mi-cap:active:not(:disabled) .mi-cap-face{background-position-x:100%;transition-duration:55ms}
+#morph-instrument .mi-cap:active:not(:disabled) .mi-cap-face{background-position-x:100%}
+/* Five painted poses, including the endpoints. Snap the sampled progress,
+   not the transition's time: a reversal may start between its endpoints. */
+@property --mi-cap-travel{syntax:"<number>";inherits:false;initial-value:0}
+@supports (background-position-x:calc(round(2.5,1) * 25%)){
+  #morph-instrument .mi-cap .mi-cap-face,
+  #morph-instrument .mi-cap:active:not(:disabled) .mi-cap-face{background-position-x:calc(round(var(--mi-cap-travel),1) * 25%)}
+  #morph-instrument .mi-cap-face{--mi-cap-travel:0;transition:--mi-cap-travel 95ms linear,filter 110ms ease-out}
+  #morph-instrument .mi-cap:active:not(:disabled) .mi-cap-face{--mi-cap-travel:4;transition-duration:55ms}
+}
 #morph-instrument .mi-cap:disabled .mi-cap-face{background-size:100% 100%;transition:none;filter:none}
 #morph-instrument .mi-row{position:absolute;left:2.556%;right:2.556%;height:31.833%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.406%}
 #morph-instrument .mi-sources{top:12.333%}
