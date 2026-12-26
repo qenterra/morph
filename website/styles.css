@@ -317,6 +317,26 @@ body.product-page {
   font-weight:600;
   letter-spacing:-.035em;
 }
+.product-metrics {
+  display:flex;
+  align-items:center;
+  gap:20px;
+  flex-wrap:wrap;
+  margin:-8px 0 10px;
+}
+.product-metrics a {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:32px;
+  color:var(--product-muted);
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+.product-metrics a:hover {color:var(--product-ink);text-decoration:underline;text-underline-offset:3px;}
+.product-metrics svg {width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;}
+.product-social {gap:5px;}
+.product-social svg {width:11px;height:11px;fill:currentColor;}
 /* Platform-specific downloads share the existing product controls. */
 .product-platforms {display:grid;gap:14px;}
 .product-platform {
