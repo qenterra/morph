@@ -14,7 +14,9 @@
 #morph-instrument .mi-cap{display:inline-flex;position:relative;align-items:center;justify-content:center;height:100%;background:none;vertical-align:middle;flex-shrink:0;-webkit-tap-highlight-color:transparent}
 #morph-instrument .mi-cap:disabled{cursor:default}
 #morph-instrument .mi-cap-face{display:block;width:100%;height:100%;background:var(--art) 0 center / 500% 100% no-repeat;pointer-events:none;transition:filter 110ms ease-out}
-#morph-instrument .mi-cap:hover:not(:disabled) .mi-cap-face{filter:brightness(1.055)}
+@media (hover:hover) and (pointer:fine){
+  #morph-instrument .mi-cap:hover:not(:disabled) .mi-cap-face{filter:brightness(1.055)}
+}
 #morph-instrument .mi-cap:active:not(:disabled) .mi-cap-face{background-position-x:100%}
 /* Five painted poses, including the endpoints. Snap the sampled progress,
    not the transition's time: a reversal may start between its endpoints. */
@@ -39,16 +41,18 @@
 #morph-instrument .mi-tube{display:block;position:absolute;left:2.85%;right:2.85%;top:25.65%;bottom:21.45%;width:auto;height:auto;overflow:hidden;border:0;border-radius:4%/12%;background:var(--tube) center/100% 100% no-repeat;isolation:isolate;-webkit-tap-highlight-color:transparent}
 #morph-instrument .mi-strip{--tube:url('./assets/crt-body-empty.webp');--glass:url('./assets/crt-glass.webp')}
 #morph-instrument .mi-strip:nth-child(2){--tube:url('./assets/crt-body-empty-right.webp');--glass:url('./assets/crt-glass-right.webp')}
-#morph-instrument .mi-strip.mi-loaded{--tube:url('./assets/crt-body.webp')}
-#morph-instrument .mi-strip.mi-loaded:nth-child(2){--tube:url('./assets/crt-body-right.webp')}
+#morph-instrument .mi-strip:is(.mi-loaded,.mi-updating){--tube:url('./assets/crt-body.webp')}
+#morph-instrument .mi-strip:is(.mi-loaded,.mi-updating):nth-child(2){--tube:url('./assets/crt-body-right.webp')}
 #morph-instrument .mi-tube canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#morph-instrument .mi-results .mi-tube canvas:first-child{transition:opacity 85ms ease-out}
+#morph-instrument .mi-updating .mi-tube canvas:first-child{opacity:.34;transition:none}
 #morph-instrument .mi-glass{position:absolute;inset:0;background:var(--glass) center/100% 100% no-repeat;pointer-events:none}
 #morph-instrument .mi-results .mi-glass{opacity:.82}
 #morph-instrument .mi-pilot{display:none;position:absolute;top:77%;left:50%;width:clamp(32px,19%,65px);height:1px;transform:translateX(-50%);background:rgba(215,246,213,.15);pointer-events:none}
 #morph-instrument .mi-pilot::after{content:"";position:absolute;top:-.25px;left:0;width:6px;height:1.5px;border-radius:1px;background:rgba(215,246,213,.61);box-shadow:0 0 3px rgba(215,246,213,.2);animation:mi-pilot 1.8s ease-in-out infinite}
-#morph-instrument .mi-loading .mi-pilot,#morph-instrument [data-state=rendering] .mi-results .mi-pilot{display:block}
+#morph-instrument .mi-loading .mi-pilot,#morph-instrument [data-state=rendering] .mi-results .mi-strip:not(.mi-updating) .mi-pilot{display:block}
 @keyframes mi-pilot{0%,100%{left:0}50%{left:calc(100% - 6px)}}
-@media (prefers-reduced-motion:reduce){#morph-instrument .mi-pilot{display:none!important}}
+@media (prefers-reduced-motion:reduce){#morph-instrument :is(.mi-pilot,.mi-afterglow){display:none!important}}
 
 #morph-instrument .mi-prompt{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);text-align:center;color:#d1d9bf;font-size:calc(12.5 * var(--u));white-space:normal;line-height:1.2;font-weight:500;pointer-events:none}
 #morph-instrument .mi-input-error .mi-detail,#morph-instrument [data-state=error] .mi-status{color:#702e22}
