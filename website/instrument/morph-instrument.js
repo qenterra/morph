@@ -16,7 +16,7 @@ function mount(host) {
       (input?'<strong class="mi-id">'+key+'</strong><span class="mi-file-name"></span>':'<strong>'+arrow[id]+'</strong>')+
       '</div><div class="mi-detail" id="mi-detail-'+id+'"></div><'+(input?'button type="button"':'div')+
       ' class="mi-tube" '+(input?'data-action="browse-'+id+'" aria-label="Choose or replace source '+key+'" aria-describedby="mi-detail-'+id+'"':'role="img" aria-label="'+name[id]+' waveform"')+
-      '><canvas aria-hidden="true"></canvas><canvas class="mi-cursor" hidden aria-hidden="true"></canvas><span class="mi-pilot" aria-hidden="true"></span><span class="mi-glass" aria-hidden="true"></span><span class="mi-prompt" aria-hidden="true"></span></'+(input?'button':'div')+
+      '><canvas aria-hidden="true"></canvas>'+(input?'':'<canvas class="mi-afterglow" hidden aria-hidden="true"></canvas>')+'<canvas class="mi-cursor" hidden aria-hidden="true"></canvas><span class="mi-pilot" aria-hidden="true"></span><span class="mi-glass" aria-hidden="true"></span><span class="mi-prompt" aria-hidden="true"></span></'+(input?'button':'div')+
       '><div class="mi-tray">'+cap('play-'+id,input?'play-source':'play-result','Play '+name[id])+
       (input?cap('load-'+id,'load','Load '+name[id])+cap('clear-'+id,'clear','Clear '+name[id]):'<span class="mi-drag-hint" hidden>Drag waveform</span>'+cap('save-'+id,'save-wav','Save '+name[id]+' as WAV'))+
       '</div>'+(input?'<input type="file" data-file="'+id+'" accept="audio/*,.wav,.wave,.aif,.aiff,.flac,.mp3,.ogg,.m4a" hidden>':'')+'</section>';
@@ -34,7 +34,7 @@ function mount(host) {
   const unit=one('.morph-unit'), live=one('[role="status"]');
   const slots=Object.fromEntries(channels.map(id=>{
     const el=one('[data-strip="'+id+'"]'),q=s=>el.querySelector(s);
-    return [id,{el,file:q('input'),title:q('.mi-file-name'),detail:q('.mi-detail'),tube:q('.mi-tube'),prompt:q('.mi-prompt'),canvas:q('canvas'),cursor:q('.mi-cursor'),dragHint:q('.mi-drag-hint'),clip:null,loading:null,failure:null,peaks:null,peaksFor:null}];
+    return [id,{el,file:q('input'),title:q('.mi-file-name'),detail:q('.mi-detail'),tube:q('.mi-tube'),prompt:q('.mi-prompt'),canvas:q('canvas'),cursor:q('.mi-cursor'),dragHint:q('.mi-drag-hint'),clip:null,loading:null,failure:null,peaks:null,painted:null,afterglow:q('.mi-afterglow'),fade:null}];
   }));
   const values={amount:50,gain:0}, cfg={amount:[0,100,50],gain:[-72,6,0]};
   let timing='stretch', timer=0, job=null, phase='empty', statusMessage='', audio=null, gainNode=null, playing=null, generation=0, playIntent=0, raf=0;
@@ -75,15 +75,18 @@ function mount(host) {
         s.detail.title=s.detail.textContent;
         s.prompt.textContent=s.loading?'Reading file...':c?'':s.failure?s.failure.hint:'Drop a file or click to choose one';
       } else {
+        const updating=!c&&!!s.peaks;
+        s.el.classList.toggle('mi-updating',updating);
+        s.tube.setAttribute('aria-label',name[id]+(updating?' previous waveform, updating':' waveform'));
         action('save-'+id).disabled=!c;s.tube.draggable=!!c;s.tube.title=c?'Drag the WAV to a compatible destination, or use Save WAV.':'';
-        s.detail.textContent=c?duration(c)+'  ·  '+fx[id]:phase==='error'?'No current result':fx[id];
-        s.prompt.textContent=c?'':phase==='rendering'?'Rendering...':phase==='queued'?'Queued':phase==='error'?'No current result':'No result yet';
+        s.detail.textContent=c?duration(c)+'  ·  '+fx[id]:updating?'Previous result':phase==='error'?'No current result':fx[id];
+        s.prompt.textContent=c||updating?'':phase==='rendering'?'Rendering...':phase==='queued'?'Queued':phase==='error'?'No current result':'No result yet';
         s.dragHint.hidden=!c;
       }
       draw(id);
     }
     for(const t of ['loop','stretch'])action(t).setAttribute('aria-pressed',String(t===timing));
-    const message=playing&&phase!=='error'?'Playing '+(source(playing.id)?name[playing.id]:arrow[playing.id]):statusMessage;
+    const message=playing&&phase!=='error'&&!(slots.ab.peaks&&!slots.ab.clip)?'Playing '+(source(playing.id)?name[playing.id]:arrow[playing.id]):statusMessage;
     if(live.textContent!==message)live.textContent=message;
   }
   // The release editor's waveFor() stores 320 true stereo min/max bins.
@@ -100,6 +103,12 @@ function mount(host) {
     }
     return {lo,hi};
   }
+  // Only the small stereo envelope can outlive a render. Audio, export URLs and
+  // playback always belong to the current pair, never to the retained picture.
+  function setClip(id,clip,keepWaveform=false){
+    const s=slots[id];s.clip=clip;
+    if(clip||!keepWaveform)s.peaks=clip?envelope(clip):null;
+  }
   function project(w,h,x,y){
     return [w*(.5+.447*x*(1-.021*y*y)),h*(.5+.354*y*(1-.086*x*x))];
   }
@@ -107,10 +116,8 @@ function mount(host) {
     const s=slots[id],c=s.canvas,r=c.getBoundingClientRect();
     const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
     if(!w||!h)return;
-    const sourceChanged=s.peaksFor!==s.clip;
-    if(!sourceChanged&&c.width===w&&c.height===h)return;
-    if(sourceChanged){s.peaks=s.clip?envelope(s.clip):null;s.peaksFor=s.clip;}
-    c.width=w;c.height=h;
+    if(s.painted===s.peaks&&c.width===w&&c.height===h)return;
+    s.painted=s.peaks;c.width=w;c.height=h;
     const g=c.getContext('2d');if(!s.peaks||!g)return;
     const cols=Math.max(2,Math.min(740,Math.floor(r.width))),upper=[],lower=[];
     const {lo,hi}=s.peaks;
@@ -175,39 +182,62 @@ function mount(host) {
   function expireExports(){for(const k of Object.keys(exportURL)){URL.revokeObjectURL(exportURL[k]);delete exportURL[k];}}
   function getExport(id){if(!slots[id].clip)return null;if(!exportURL[id])exportURL[id]=URL.createObjectURL(wavBlob(slots[id].clip));return exportURL[id];}
   const outName=id=>'Morph-'+(id==='ab'?'A-to-B':'B-to-A')+'.wav';
-  function invalidate(){
+  function clearAfterglow(s){
+    if(s.fade){s.fade.onfinish=null;s.fade.cancel();s.fade=null;}
+    s.afterglow.hidden=true;
+  }
+  function replaceResult(id,clip){
+    const s=slots[id],layer=s.afterglow;
+    if(s.painted&&!s.clip&&!motion.matches&&layer.animate){
+      const ctx=layer.getContext('2d');
+      if(ctx){
+        layer.width=s.canvas.width;layer.height=s.canvas.height;ctx.drawImage(s.canvas,0,0);
+        layer.hidden=false;
+        s.fade=layer.animate([{opacity:.34},{opacity:0}],{duration:85,easing:'ease-out',fill:'forwards'});
+        s.fade.onfinish=()=>clearAfterglow(s);
+      }
+    }
+    setClip(id,clip);
+  }
+  function clearResults(keepWaveform=false){
+    for(const id of ['ab','ba']){clearAfterglow(slots[id]);setClip(id,null,keepWaveform);}
+  }
+  function invalidate(keepWaveform=false){
     if(playing&&!source(playing.id))stop();
     clearTimeout(timer);job?.abort();job=null;generation++;expireExports();
-    slots.ab.clip=null;slots.ba.clip=null;
+    clearResults(keepWaveform);
   }
-  function schedule(){
-    invalidate();
+  function schedule(reason='sources'){
+    invalidate(reason==='settings');
     if(slots.a.loading||slots.b.loading){state('reading',slots.a.loading&&slots.b.loading?'Reading both samples...':slots.a.loading?'Reading source A...':'Reading source B...');return;}
     const errors=['a','b'].filter(id=>slots[id].failure);
     if(errors.length){state('error',errors.length===1?'Source '+errors[0].toUpperCase()+': '+slots[errors[0]].failure.message:'Both sources could not be loaded. Check each screen and choose new files.');return;}
-    if(!slots.a.clip||!slots.b.clip){state('empty','Load a sample into A and another into B.');return;}
-    state('queued','Waiting to render updated settings...');
+    if(!slots.a.clip||!slots.b.clip){
+      state('empty',slots.a.clip?'A loaded. Add source B.':slots.b.clip?'B loaded. Add source A.':'Load a sample into A and another into B.');return;
+    }
+    const updating=!!slots.ab.peaks;
+    state('queued',updating?'Updating…':'Waiting to render both directions...');
     const serial=generation;
     timer=setTimeout(async()=>{
       if(serial!==generation)return;
-      const controller=job=new AbortController();state('rendering','Rendering both directions...');
+      const controller=job=new AbortController();state('rendering',updating?'Updating…':'Rendering both directions...');
       try{
         const out=await renderPair(slots.a.clip,slots.b.clip,{amount:values.amount/100,timing,signal:controller.signal});
-        if(serial!==generation)return;slots.ab.clip=out.ab;slots.ba.clip=out.ba;
+        if(serial!==generation)return;replaceResult('ab',out.ab);replaceResult('ba',out.ba);
         state('ready','Ready');
-      }catch(e){if(serial===generation&&e?.name!=='AbortError')state('error',safeMsg(e));}
+      }catch(e){if(serial===generation&&e?.name!=='AbortError'){clearResults();state('error',safeMsg(e));}}
       finally{if(controller===job)job=null;}
     },150);
   }
   async function load(id,file){
     if(!file)return;
     const s=slots[id];s.loading?.controller.abort();if(playing?.id===id)stop();
-    s.clip=null;s.failure=null;const controller=new AbortController(),pending=s.loading={name:file.name,controller};schedule();
-    try{const c=await decodeFile(file,{signal:controller.signal});if(s.loading!==pending)return;s.clip=c;}
+    setClip(id,null);s.failure=null;const controller=new AbortController(),pending=s.loading={name:file.name,controller};schedule();
+    try{const c=await decodeFile(file,{signal:controller.signal});if(s.loading!==pending)return;setClip(id,c);}
     catch(e){if(s.loading!==pending)return;if(e?.name!=='AbortError')s.failure={name:file.name,message:safeMsg(e),hint:e?.hint||'File not loaded · choose another file'};}
     finally{if(s.loading===pending){s.loading=null;schedule();}}
   }
-  function clearSlot(id){const s=slots[id];if(playing?.id===id)stop();s.loading?.controller.abort();s.loading=null;s.file.value='';s.clip=null;s.failure=null;schedule();}
+  function clearSlot(id){const s=slots[id];if(playing?.id===id)stop();s.loading?.controller.abort();s.loading=null;s.file.value='';setClip(id,null);s.failure=null;schedule();}
   function setDial(id,v){
     const [min,max]=cfg[id];v=values[id]=Math.max(min,Math.min(max,Math.round(v*10)/10));
     const el=one('[data-dial="'+id+'"]'),pose=Math.round((v-min)/(max-min)*80);
@@ -217,7 +247,7 @@ function mount(host) {
   }
   for(const id of Object.keys(cfg)){
     const el=one('[data-dial="'+id+'"]'),[min,max,initial]=cfg[id];setDial(id,initial);let gesture=null;
-    function change(next){const old=values[id];setDial(id,next);if(old!==values[id]){if(id==='gain')volume();else schedule();}}
+    function change(next){const old=values[id];setDial(id,next);if(old!==values[id]){if(id==='gain')volume();else schedule('settings');}}
     el.addEventListener('keydown',e=>{const step=e.shiftKey?.1:1;
       const next={ArrowUp:values[id]+step,ArrowRight:values[id]+step,ArrowDown:values[id]-step,ArrowLeft:values[id]-step,Home:min,End:max,PageUp:values[id]+10,PageDown:values[id]-10};
       if(e.key in next){e.preventDefault();change(next[e.key]);}
@@ -241,7 +271,7 @@ function mount(host) {
     slots[id].tube.addEventListener('dragstart',e=>{const url=getExport(id);if(!url){e.preventDefault();return;}e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('DownloadURL','audio/wav:'+outName(id)+':'+url);});
   }
   for(const id of channels)action('play-'+id).addEventListener('click',()=>audition(id));
-  for(const t of ['stretch','loop'])action(t).addEventListener('click',()=>{if(t!==timing){timing=t;schedule();}});
+  for(const t of ['stretch','loop'])action(t).addEventListener('click',()=>{if(t!==timing){timing=t;schedule('settings');}});
   document.addEventListener('morph:playback-start',e=>{if(e.detail?.kind==='demo')stop();});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stop();});
   for(const event of ['dragover','drop'])window.addEventListener(event,e=>{
@@ -250,7 +280,7 @@ function mount(host) {
   window.addEventListener('pagehide',e=>{
     stop();invalidate();
     for(const id of ['a','b']){
-      const s=slots[id];s.loading?.controller.abort();s.loading=null;s.file.value='';s.clip=null;s.failure=null;
+      const s=slots[id];s.loading?.controller.abort();s.loading=null;s.file.value='';setClip(id,null);s.failure=null;
     }
     if(!e.persisted)resize.disconnect();
     const ctx=audio;audio=null;gainNode=null;if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{});
