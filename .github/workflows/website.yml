@@ -7,6 +7,7 @@ on:
       - 'tests/browser/**'
       - 'scripts/check-website.py'
       - 'scripts/build-website.py'
+      - 'scripts/website-metrics.py'
       - '.github/workflows/website.yml'
   push:
     branches: [main]
@@ -15,7 +16,10 @@ on:
       - 'tests/browser/**'
       - 'scripts/check-website.py'
       - 'scripts/build-website.py'
+      - 'scripts/website-metrics.py'
       - '.github/workflows/website.yml'
+  schedule:
+    - cron: '37 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -28,6 +32,9 @@ concurrency:
 jobs:
   verify:
     name: website-verification
+    outputs:
+      changed: ${{ steps.metrics.outputs.changed }}
+      snapshot: ${{ steps.metrics.outputs.snapshot }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -35,26 +42,43 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Read public release activity
+        id: metrics
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+            python3 scripts/website-metrics.py --skip-unchanged >> "$GITHUB_OUTPUT"
+          else
+            python3 scripts/website-metrics.py >> "$GITHUB_OUTPUT"
+          fi
       - name: Set up Node.js
+        if: steps.metrics.outputs.changed != 'false'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           package-manager-cache: false
       - name: Verify static website
+        if: steps.metrics.outputs.changed != 'false'
         run: python3 scripts/check-website.py
       - name: Verify coherent deployment artifact
+        if: steps.metrics.outputs.changed != 'false'
         run: |
           python3 tests/browser/test-website-build.py
+          python3 tests/browser/test-website-metrics.py
           python3 scripts/build-website.py --output "$RUNNER_TEMP/morph-website-check"
       - name: Check JavaScript syntax
+        if: steps.metrics.outputs.changed != 'false'
         run: find website -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
 
       - name: Compare browser DSP with native engine
+        if: steps.metrics.outputs.changed != 'false'
         run: node tests/browser/verify.mjs . website/dsp
 
   package:
     name: package-website
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.verify.outputs.changed == 'true'
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -70,7 +94,11 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Build revision-addressed website
-        run: python3 scripts/build-website.py --output "$RUNNER_TEMP/morph-website" --retain-recent
+        env:
+          METRICS: ${{ needs.verify.outputs.snapshot }}
+        run: |
+          printf '%s\n' "$METRICS" > "$RUNNER_TEMP/morph-metrics.json"
+          python3 scripts/build-website.py --output "$RUNNER_TEMP/morph-website" --retain-recent --metrics "$RUNNER_TEMP/morph-metrics.json"
       - name: Upload website
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

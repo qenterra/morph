@@ -5,6 +5,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path, PurePosixPath
+import json
 import re
 import subprocess
 import tarfile
@@ -59,7 +60,32 @@ def local_reference(value, files, revision):
     return urlunsplit(('', '', f'./{PREFIX}/{revision}/{name}', parsed.query, parsed.fragment))
 
 
-def rewrite_index(files, revision):
+def metrics_index(markup, snapshot):
+    if snapshot is None:
+        return markup
+    downloads, stars = snapshot['downloads'], snapshot['stars']
+    stamp = snapshot['as_of']
+    if (any(type(n) is not int or n < 0 for n in (downloads, stars))
+            or not isinstance(stamp, str)
+            or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} UTC', stamp)):
+        raise ValueError('Invalid GitHub metrics snapshot')
+    # Only replace our three explicit, unique slots; do not interpolate API markup.
+    tokens = {
+        'class="product-metrics"':
+            f'class="product-metrics" data-release-counts="{downloads}:{stars}"',
+        '<span data-metric="downloads">Downloads</span>':
+            f'<span data-metric="downloads" title="GitHub snapshot: {stamp}">{downloads:,} download{"s" if downloads != 1 else ""}</span>',
+        '<span data-metric="stars">GitHub stars</span>':
+            f'<span data-metric="stars" title="GitHub snapshot: {stamp}">{stars:,} GitHub star{"s" if stars != 1 else ""}</span>',
+    }
+    for original, replacement in tokens.items():
+        if markup.count(original) != 1:
+            raise ValueError('Missing or duplicated GitHub activity slot')
+        markup = markup.replace(original, replacement)
+    return markup
+
+
+def rewrite_index(files, revision, metrics=None):
     def replace(match):
         value = match['value']
         if match['key'].strip().lower().startswith('srcset'):
@@ -76,7 +102,7 @@ def rewrite_index(files, revision):
         else:
             value = local_reference(value, files, revision)
         return match['key'] + match['quote'] + value + match['quote']
-    return ATTR.sub(replace, files['index.html'].decode('utf-8')).encode('utf-8')
+    return metrics_index(ATTR.sub(replace, files['index.html'].decode('utf-8')), metrics).encode('utf-8')
 
 
 class VerifyMarkup(HTMLParser):
@@ -137,7 +163,7 @@ def recent_revisions(repo, current, limit=3):
     return revisions
 
 
-def verify_package(output, current, revisions):
+def verify_package(output, current, revisions, metrics=None):
     if {p.name for p in output.iterdir()} != {'index.html', PREFIX}:
         raise ValueError('Unexpected root alias in packaged site')
     if {p.name for p in (output / PREFIX).iterdir()} != set(revisions):
@@ -147,7 +173,7 @@ def verify_package(output, current, revisions):
         if actual != files or fingerprint(actual) != revision:
             raise ValueError(f'Asset bytes differ from revision {revision}')
     index = (output / 'index.html').read_bytes()
-    if index != rewrite_index(revisions[current], current):
+    if index != rewrite_index(revisions[current], current, metrics):
         raise ValueError('Root index differs from the current revision')
     parser = VerifyMarkup(revisions[current], current)
     parser.feed(index.decode('utf-8'))
@@ -156,7 +182,7 @@ def verify_package(output, current, revisions):
     return parser.direct
 
 
-def build(source, output, previous=None):
+def build(source, output, previous=None, metrics=None):
     files = source_files(source)
     current = fingerprint(files)
     revisions = {current: files, **(previous or {})}
@@ -170,8 +196,8 @@ def build(source, output, previous=None):
             target = output / PREFIX / revision / valid_name(name)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
-    (output / 'index.html').write_bytes(rewrite_index(files, current))
-    direct = verify_package(output, current, revisions)
+    (output / 'index.html').write_bytes(rewrite_index(files, current, metrics))
+    direct = verify_package(output, current, revisions, metrics)
     return current, direct, len(revisions)
 
 
@@ -179,6 +205,7 @@ def main():
     ap = ArgumentParser(description=__doc__)
     ap.add_argument('--output', type=Path, required=True)
     ap.add_argument('--retain-recent', action='store_true', help='Retain up to three recent already-versioned public snapshots')
+    ap.add_argument('--metrics', type=Path, help='Validated numeric release activity snapshot for the root HTML')
     args = ap.parse_args()
     source = ROOT / 'website'
     output = args.output.resolve()
@@ -186,7 +213,7 @@ def main():
         ap.error('Output must be separate from website source')
     files = source_files(source)
     previous = recent_revisions(ROOT, fingerprint(files)) if args.retain_recent else {}
-    current, direct, count = build(source, output, previous)
+    current, direct, count = build(source, output, previous, json.loads(args.metrics.read_text()) if args.metrics else None)
     print(f'Packaged coherent website revision {current} ({direct} entry URLs, {count} immutable revision(s)).')
 
 
