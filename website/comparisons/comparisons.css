@@ -106,20 +106,22 @@
   display:block;
   min-width:0;
   flex:1;
+  container-type:inline-size;
 }
 .comparison-text {
   min-width:0;
-  display:flex;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content;
   gap:6px;
-  flex-wrap:wrap;
   align-items:baseline;
-  justify-content:space-between;
 }
 .comparison-label {min-width:0;white-space:normal;}
 .comparison-time {
   color:#5d5a50;
   font:500 12px/1.22 ui-monospace,SFMono-Regular,Consolas,monospace;
   font-variant-numeric:tabular-nums;
+  min-inline-size:11ch;
+  text-align:end;
   white-space:nowrap;
 }
 .comparison-wave {
@@ -191,8 +193,11 @@
 @media(min-width:1080px) {
   .comparison-row {grid-template-columns:minmax(235px,.29fr) minmax(0,1fr);column-gap:clamp(24px,3.1vw,46px);}
 }
-@media(max-width:850px) {
-  .comparison-text {display:grid;gap:3px;justify-content:start;}
+/* Reserve the full clock before playback; choose a permanent second line
+   from the space the card actually has, not from its current text. */
+@container (max-width:13.25rem) {
+  .comparison-text {grid-template-columns:1fr;gap:2px;}
+  .comparison-time {text-align:start;}
 }
 @media(max-width:700px) {
   .product-comparisons{margin-top:24px;}
@@ -209,7 +214,6 @@
   }
   .comparison-clip{min-height:58px;font-size:13px;}
   .comparison-icon svg{width:16px;height:16px;}
-  .comparison-text{display:flex;gap:5px;align-items:baseline;justify-content:space-between;}
   .comparison-time{font-size:11px;}
   .comparison-wave{margin-top:3px;}
   .comparison-footer{display:block;line-height:1.6;}

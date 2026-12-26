@@ -53,7 +53,8 @@ function waveform(peaks, index) {
   const defs = make('defs'), mask = make('clipPath'), rect = make('rect');
   const id = 'comparison-wave-progress-'+index;
   mask.setAttribute('id',id);
-  rect.setAttribute('width','0');
+  rect.setAttribute('width','192');
+  rect.setAttribute('transform','scale(0 1)');
   rect.setAttribute('height','32');
   mask.append(rect);defs.append(mask);
   const base = make('path'), played = make('path');
@@ -106,44 +107,63 @@ export function mountComparisons(host, groups) {
     status.textContent = message;
     error.textContent = failed ? message : '';
   }
-  function paint() {
-    for (const clip of clips) {
-      const current = session?.clip === clip ? session : null;
-      const state = current?.state || 'idle';
-      const loading = state === 'loading';
-      const buffering = state === 'buffering';
-      const playing = state === 'playing' || buffering;
-      const selected = Boolean(current);
-      const duration = current && Number.isFinite(current.media.duration) && current.media.duration > 0
-        ? current.media.duration : clip.duration;
-      const elapsed = current && Number.isFinite(current.media.currentTime)
-        ? current.media.currentTime : 0;
-      if (current && duration) clip.duration = duration;
-      clip.button.classList.toggle('is-selected', selected);
-      clip.button.dataset.state = state;
-      clip.button.setAttribute('aria-pressed', String(playing));
-      clip.button.setAttribute('aria-busy', String(loading || buffering));
-      const verb = loading ? 'Cancel loading ' : playing ? 'Pause ' : state === 'ended' ? 'Replay ' : 'Play ';
-      clip.button.setAttribute('aria-label',verb + clip.title + ', ' + clip.label);
-      clip.shape.setAttribute('d', loading ? shapes.cancel : playing ? shapes.pause : shapes.play);
-      clip.time.textContent = loading ? 'Loading…' : buffering ? 'Buffering…'
-        : selected ? clock(elapsed) + ' / ' + (duration ? clock(duration) : '–:––')
-        : duration ? clock(duration) : '–:––';
-      const fraction = selected && duration ? Math.min(1, Math.max(0,elapsed / duration)) : 0;
-      const position = (192*fraction).toFixed(2);
-      clip.wave.rect.setAttribute('width',position);
-      clip.wave.cursor.setAttribute('x1',position);
-      clip.wave.cursor.setAttribute('x2',position);
-      clip.wave.cursor.setAttribute('visibility',selected&&!loading?'visible':'hidden');
-      const seekable = Boolean(current && duration && !loading && current.media.readyState >= 1);
-      clip.seek.hidden = !seekable;
-      clip.seek.disabled = !seekable;
-      if (seekable) {
-        clip.seek.max = String(duration);
-        clip.seek.value = String(Math.min(elapsed,duration));
-        clip.seek.setAttribute('aria-valuetext',clock(elapsed)+' of '+clock(duration));
-      }
+  function paintClock(clip, current) {
+    const media = current?.media;
+    if (Number.isFinite(media?.duration) && media.duration > 0) clip.duration = media.duration;
+    const duration = clip.duration;
+    const elapsed = Number.isFinite(media?.currentTime) ? Math.max(0,media.currentTime) : 0;
+    const time = clock(elapsed), total = duration ? clock(duration) : '–:––';
+    const label = current?.state === 'loading' ? 'Loading…' : current?.state === 'buffering' ? 'Buffering…'
+      : current ? time + ' / ' + total : total;
+    if (clip.time.textContent !== label) clip.time.textContent = label;
+    const fraction = duration ? Math.min(1,elapsed/duration) : 0;
+    if (clip.fraction !== fraction) {
+      clip.fraction = fraction;
+      clip.wave.rect.setAttribute('transform','scale('+fraction+' 1)');
+      clip.wave.cursor.setAttribute('transform','translate('+(192*fraction)+' 0)');
     }
+    if (!clip.seek.disabled && duration) {
+      if (clip.seek.max !== String(duration)) clip.seek.max = String(duration);
+      // The control has a 50 ms step; the waveform itself uses the full clock.
+      const step = Math.round(Math.min(elapsed,duration) * 20);
+      if (clip.seekStep !== step) {
+        clip.seek.value = String(Math.min(elapsed,duration));
+        clip.seekStep = step;
+      }
+      const speech = time+' of '+total;
+      if (clip.seek.getAttribute('aria-valuetext') !== speech) clip.seek.setAttribute('aria-valuetext',speech);
+    }
+  }
+  function paintClip(clip, current = null) {
+    const state = current?.state || 'idle';
+    const loading = state === 'loading', buffering = state === 'buffering';
+    const playing = state === 'playing' || buffering;
+    clip.button.classList.toggle('is-selected',Boolean(current));
+    clip.button.dataset.state = state;
+    clip.button.setAttribute('aria-pressed',String(playing));
+    clip.button.setAttribute('aria-busy',String(loading || buffering));
+    const verb = loading ? 'Cancel loading ' : playing ? 'Pause ' : state === 'ended' ? 'Replay ' : 'Play ';
+    clip.button.setAttribute('aria-label',verb + clip.title + ', ' + clip.label);
+    clip.shape.setAttribute('d',loading ? shapes.cancel : playing ? shapes.pause : shapes.play);
+    clip.wave.cursor.setAttribute('visibility',current && !loading ? 'visible':'hidden');
+    const seekable = Boolean(current && (current.media.duration > 0 || clip.duration) && !loading && current.media.readyState >= 1);
+    clip.seek.hidden = !seekable; clip.seek.disabled = !seekable;
+    if (!seekable) clip.seekStep = null;
+    paintClock(clip,current);
+  }
+  function stopFrames(s) {
+    if (s.frame !== null) cancelAnimationFrame(s.frame);
+    s.frame = null;
+  }
+  function startFrames(s) {
+    if (session !== s || s.state !== 'playing' || s.media.paused || s.media.seeking ||
+        s.media.ended || document.hidden || s.frame !== null) return;
+    s.frame = requestAnimationFrame(() => {
+      s.frame = null;
+      if (session !== s) return;
+      paintClock(s.clip,s);
+      startFrames(s);
+    });
   }
   function clearTimer(s) {
     if (s?.timer) clearTimeout(s.timer);
@@ -154,16 +174,17 @@ export function mountComparisons(host, groups) {
     if (!s) return;
     session = null; // Ignore media events caused by teardown.
     clearTimer(s);
+    stopFrames(s);
     s.media.pause();
     s.hls?.destroy();
     s.media.removeAttribute('src');
     s.media.load();
     s.media.remove();
+    paintClip(s.clip);
   }
   function fail(s, message = 'Could not play this example. Try again.') {
     if (session !== s) return;
     release();
-    paint();
     report(message, true);
   }
   function waitForPlayback(s) {
@@ -183,10 +204,11 @@ export function mountComparisons(host, groups) {
     if (session !== s) return;
     clearTimer(s);
     s.state = 'paused';
-    s.media.pause();
+    stopFrames(s);
+    if (!s.media.paused) s.media.pause();
     s.hls?.stopLoad();
     report('Paused ' + s.clip.title + ', ' + s.clip.label + '.');
-    paint();
+    paintClip(s.clip,s);
   }
   function playbackStart() {
     document.dispatchEvent(new CustomEvent('morph:playback-start', {detail:{kind:'demo'}}));
@@ -196,7 +218,7 @@ export function mountComparisons(host, groups) {
     playbackStart();
     s.state = 'buffering';
     report('Loading ' + s.clip.title + ', ' + s.clip.label + '.');
-    paint();
+    paintClip(s.clip,s);
     s.hls?.startLoad(s.media.currentTime);
     play(s);
   }
@@ -212,34 +234,54 @@ export function mountComparisons(host, groups) {
     media.crossOrigin = 'anonymous';
     media.setAttribute('playsinline','');
     host.append(media);
-    const s = {clip, media, hls:null, timer:null, state:'loading'};
+    const s = {clip, media, hls:null, timer:null, frame:null, state:'loading'};
     session = s;
     report('Loading ' + clip.title + ', ' + clip.label + '.');
-    paint();
+    paintClip(clip,s);
 
     media.addEventListener('playing', () => {
-      if (session !== s) return;
+      if (session !== s || media.paused) return;
       clearTimer(s);
       s.state = 'playing';
       report('Playing ' + clip.title + ', ' + clip.label + '.');
-      paint();
+      paintClip(clip,s);
+      startFrames(s);
     });
-    media.addEventListener('waiting', () => {
+    function buffer() {
       if (session !== s || s.state !== 'playing') return;
       s.state = 'buffering';
+      stopFrames(s);
       waitForPlayback(s);
       report('Buffering ' + clip.title + ', ' + clip.label + '.');
-      paint();
+      paintClip(clip,s);
+    }
+    media.addEventListener('waiting',buffer);
+    // A network stall can occur while buffered audio is still playing.
+    media.addEventListener('stalled',() => {
+      if (session !== s) return;
+      if (media.readyState < 3) buffer(); else paintClock(clip,s);
     });
-    for (const event of ['timeupdate','durationchange','loadedmetadata'])
-      media.addEventListener(event,() => { if (session === s) paint(); });
+    for (const event of ['play','timeupdate'])
+      media.addEventListener(event,() => { if (session === s) paintClock(clip,s); });
+    for (const event of ['durationchange','loadedmetadata'])
+      media.addEventListener(event,() => { if (session === s) paintClip(clip,s); });
+    media.addEventListener('pause',() => {
+      if (session === s && media.paused && !media.ended && s.state !== 'paused') paused(s);
+    });
+    media.addEventListener('seeking',() => {
+      if (session === s) { stopFrames(s); paintClock(clip,s); }
+    });
+    media.addEventListener('seeked',() => {
+      if (session === s) { paintClock(clip,s); startFrames(s); }
+    });
     media.addEventListener('ended', () => {
       if (session !== s) return;
       clearTimer(s);
+      stopFrames(s);
       s.state = 'ended';
       s.hls?.stopLoad();
       report('Finished ' + clip.title + ', ' + clip.label + '.');
-      paint();
+      paintClip(clip,s);
     });
     media.addEventListener('error', () => fail(s));
 
@@ -297,7 +339,6 @@ export function mountComparisons(host, groups) {
     if (s?.clip === clip) {
       if (s.state === 'loading') {
         release();
-        paint();
         report('Loading cancelled.');
       } else if (s.state === 'playing' || s.state === 'buffering') paused(s);
       else if (s.state === 'paused') resume(s);
@@ -345,7 +386,7 @@ export function mountComparisons(host, groups) {
         if (s?.clip !== clip || seek.disabled || !Number.isFinite(s.media.duration)) return;
         try {
           s.media.currentTime = Math.min(s.media.duration,Math.max(0,value));
-          paint();
+          paintClock(clip,s);
         } catch { report('Seeking is not available in this stream.'); }
       }
       seek.addEventListener('input',()=>seekTo(Number(seek.value)));
@@ -382,7 +423,6 @@ export function mountComparisons(host, groups) {
   const onInstrumentPlay = event => {
     if (event.detail?.kind === 'local' && session) {
       release();
-      paint();
       report('Example stopped.');
     }
   };
@@ -390,13 +430,12 @@ export function mountComparisons(host, groups) {
   const onPagehide = () => {
     if (!session) return;
     release();
-    paint();
     report('');
   };
   const onVisibility = () => { if (document.hidden) onPagehide(); };
   document.addEventListener('visibilitychange',onVisibility);
   window.addEventListener('pagehide',onPagehide);
-  paint();
+  for (const clip of clips) paintClip(clip);
   return () => {
     release();
     document.removeEventListener('morph:playback-start',onInstrumentPlay);
