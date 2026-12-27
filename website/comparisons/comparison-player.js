@@ -71,6 +71,87 @@ function waveform(peaks, index) {
 }
 
 
+const copy = {
+  en: {
+    heading: 'Listen to Morph',
+    lead: 'Play the sources, then the result.',
+    loading: 'Loading…',
+    buffering: 'Buffering…',
+    cancel: 'Cancel loading ',
+    pause: 'Pause ',
+    replay: 'Replay ',
+    play: 'Play ',
+    fail: 'Could not play this example. Try again.',
+    timeout: 'The stream is taking too long. Try again.',
+    startFail: 'Playback could not start. Press Play again.',
+    paused: 'Paused ',
+    loadingClip: 'Loading ',
+    playing: 'Playing ',
+    bufferingClip: 'Buffering ',
+    finished: 'Finished ',
+    hls: 'This browser cannot play HLS streams. Try Safari or a recent Chromium browser.',
+    cancelled: 'Loading cancelled.',
+    seek: 'Seek ',
+    seekFail: 'Seeking is not available in this stream.',
+    credit: 'Source sounds: Dropgun Samples.',
+    locality: 'Examples stream via Mux.',
+    stopped: 'Example stopped.',
+    of: ' of ',
+    titles: {'Choir × Vocals': 'Choir × Vocals', 'Cello × Lead': 'Cello × Lead'},
+    descriptions: {
+      'The vocals’ changing brightness, the choir’s steadier level.': 'The vocals’ changing brightness, the choir’s steadier level.',
+      'Follows the lead’s dips without dropping as far.': 'Follows the lead’s dips without dropping as far.'
+    },
+    labels: {
+      'Source A (Choir)': 'Choir',
+      'Source B (Vocals)': 'Vocals',
+      'Source A (Cello)': 'Cello',
+      'Source B (Lead)': 'Lead',
+      'Morph result': 'Result'
+    }
+  },
+  ru: {
+    heading: 'Послушайте Morph',
+    lead: 'Сначала исходники, потом результат.',
+    loading: 'Загрузка…',
+    buffering: 'Буфер…',
+    cancel: 'Отменить загрузку ',
+    pause: 'Пауза ',
+    replay: 'Повторить ',
+    play: 'Слушать ',
+    fail: 'Этот пример не запустился. Попробуйте ещё раз.',
+    timeout: 'Поток слишком долго отвечает. Попробуйте ещё раз.',
+    startFail: 'Воспроизведение не началось. Нажмите Play ещё раз.',
+    paused: 'Пауза: ',
+    loadingClip: 'Загрузка: ',
+    playing: 'Играет: ',
+    bufferingClip: 'Буфер: ',
+    finished: 'Готово: ',
+    hls: 'Этот браузер не играет HLS. Откройте Safari или свежий Chromium.',
+    cancelled: 'Загрузка отменена.',
+    seek: 'Перемотка: ',
+    seekFail: 'В этом потоке нельзя перематывать.',
+    credit: 'Исходные звуки: Dropgun Samples.',
+    locality: 'Примеры транслируются через Mux.',
+    stopped: 'Пример остановлен.',
+    of: ' из ',
+    titles: {'Choir × Vocals': 'Хор × вокал', 'Cello × Lead': 'Виолончель × лид'},
+    descriptions: {
+      'The vocals’ changing brightness, the choir’s steadier level.': 'Яркость вокала меняется, уровень хора держится ровнее.',
+      'Follows the lead’s dips without dropping as far.': 'Идёт за провалами лида, но не падает так низко.'
+    },
+    labels: {
+      'Source A (Choir)': 'Хор',
+      'Source B (Vocals)': 'Вокал',
+      'Source A (Cello)': 'Виолончель',
+      'Source B (Lead)': 'Лид',
+      'Morph result': 'Результат'
+    }
+  }
+};
+const pageCopy = () => copy[document.documentElement.lang === 'ru' ? 'ru' : 'en'];
+const shown = (table, value) => table[value] || value;
+
 export function mountComparisons(host, groups) {
   if (!(host instanceof HTMLElement) || !Array.isArray(groups) || groups.length !== 2) return;
   const clean = groups.map(group => ({
@@ -91,11 +172,12 @@ export function mountComparisons(host, groups) {
 
   host.replaceChildren();
   host.classList.add('product-comparisons','product-wrap');
-  const heading = el('h2','', 'Listen to Morph');
+  const heading = el('h2','', pageCopy().heading);
   heading.id = 'morph-comparisons-title';
   host.setAttribute('aria-labelledby',heading.id);
+  const lead = el('p','', pageCopy().lead);
   const top = el('div','comparisons-header');
-  top.append(heading, el('p','', 'Play the sources, then the result.'));
+  top.append(heading, lead);
   host.append(top);
   const rows = el('div','comparisons-rows');
   const clips = [];
@@ -113,7 +195,8 @@ export function mountComparisons(host, groups) {
     const duration = clip.duration;
     const elapsed = Number.isFinite(media?.currentTime) ? Math.max(0,media.currentTime) : 0;
     const time = clock(elapsed), total = duration ? clock(duration) : '–:––';
-    const label = current?.state === 'loading' ? 'Loading…' : current?.state === 'buffering' ? 'Buffering…'
+    const text = pageCopy();
+    const label = current?.state === 'loading' ? text.loading : current?.state === 'buffering' ? text.buffering
       : current ? time + ' / ' + total : total;
     if (clip.time.textContent !== label) clip.time.textContent = label;
     const fraction = duration ? Math.min(1,elapsed/duration) : 0;
@@ -130,7 +213,7 @@ export function mountComparisons(host, groups) {
         clip.seek.value = String(Math.min(elapsed,duration));
         clip.seekStep = step;
       }
-      const speech = time+' of '+total;
+      const speech = time+pageCopy().of+total;
       if (clip.seek.getAttribute('aria-valuetext') !== speech) clip.seek.setAttribute('aria-valuetext',speech);
     }
   }
@@ -142,8 +225,9 @@ export function mountComparisons(host, groups) {
     clip.button.dataset.state = state;
     clip.button.setAttribute('aria-pressed',String(playing));
     clip.button.setAttribute('aria-busy',String(loading || buffering));
-    const verb = loading ? 'Cancel loading ' : playing ? 'Pause ' : state === 'ended' ? 'Replay ' : 'Play ';
-    clip.button.setAttribute('aria-label',verb + clip.title + ', ' + clip.label);
+    const text = pageCopy();
+    const verb = loading ? text.cancel : playing ? text.pause : state === 'ended' ? text.replay : text.play;
+    clip.button.setAttribute('aria-label',verb + shown(text.titles, clip.title) + ', ' + shown(text.labels, clip.label));
     clip.shape.setAttribute('d',loading ? shapes.cancel : playing ? shapes.pause : shapes.play);
     clip.wave.cursor.setAttribute('visibility',current && !loading ? 'visible':'hidden');
     const seekable = Boolean(current && (current.media.duration > 0 || clip.duration) && !loading && current.media.readyState >= 1);
@@ -182,14 +266,14 @@ export function mountComparisons(host, groups) {
     s.media.remove();
     paintClip(s.clip);
   }
-  function fail(s, message = 'Could not play this example. Try again.') {
+  function fail(s, message = pageCopy().fail) {
     if (session !== s) return;
     release();
     report(message, true);
   }
   function waitForPlayback(s) {
     clearTimer(s);
-    s.timer = window.setTimeout(() => fail(s, 'The stream is taking too long. Try again.'), 20000);
+    s.timer = window.setTimeout(() => fail(s, pageCopy().timeout), 20000);
   }
   function play(s) {
     if (session !== s) return;
@@ -197,7 +281,7 @@ export function mountComparisons(host, groups) {
     const attempt = s.media.play();
     if (attempt) attempt.catch(err => {
       if (session === s && s.state !== 'paused' && err?.name !== 'AbortError')
-        fail(s, 'Playback could not start. Press Play again.');
+        fail(s, pageCopy().startFail);
     });
   }
   function paused(s) {
@@ -207,7 +291,7 @@ export function mountComparisons(host, groups) {
     stopFrames(s);
     if (!s.media.paused) s.media.pause();
     s.hls?.stopLoad();
-    report('Paused ' + s.clip.title + ', ' + s.clip.label + '.');
+    report(pageCopy().paused + shown(pageCopy().titles, s.clip.title) + ', ' + shown(pageCopy().labels, s.clip.label) + '.');
     paintClip(s.clip,s);
   }
   function playbackStart() {
@@ -217,7 +301,7 @@ export function mountComparisons(host, groups) {
     if (session !== s) return;
     playbackStart();
     s.state = 'buffering';
-    report('Loading ' + s.clip.title + ', ' + s.clip.label + '.');
+    report(pageCopy().loadingClip + shown(pageCopy().titles, s.clip.title) + ', ' + shown(pageCopy().labels, s.clip.label) + '.');
     paintClip(s.clip,s);
     s.hls?.startLoad(s.media.currentTime);
     play(s);
@@ -236,14 +320,14 @@ export function mountComparisons(host, groups) {
     host.append(media);
     const s = {clip, media, hls:null, timer:null, frame:null, state:'loading'};
     session = s;
-    report('Loading ' + clip.title + ', ' + clip.label + '.');
+    report(pageCopy().loadingClip + shown(pageCopy().titles, clip.title) + ', ' + shown(pageCopy().labels, clip.label) + '.');
     paintClip(clip,s);
 
     media.addEventListener('playing', () => {
       if (session !== s || media.paused) return;
       clearTimer(s);
       s.state = 'playing';
-      report('Playing ' + clip.title + ', ' + clip.label + '.');
+      report(pageCopy().playing + shown(pageCopy().titles, clip.title) + ', ' + shown(pageCopy().labels, clip.label) + '.');
       paintClip(clip,s);
       startFrames(s);
     });
@@ -252,7 +336,7 @@ export function mountComparisons(host, groups) {
       s.state = 'buffering';
       stopFrames(s);
       waitForPlayback(s);
-      report('Buffering ' + clip.title + ', ' + clip.label + '.');
+      report(pageCopy().bufferingClip + shown(pageCopy().titles, clip.title) + ', ' + shown(pageCopy().labels, clip.label) + '.');
       paintClip(clip,s);
     }
     media.addEventListener('waiting',buffer);
@@ -280,7 +364,7 @@ export function mountComparisons(host, groups) {
       stopFrames(s);
       s.state = 'ended';
       s.hls?.stopLoad();
-      report('Finished ' + clip.title + ', ' + clip.label + '.');
+      report(pageCopy().finished + shown(pageCopy().titles, clip.title) + ', ' + shown(pageCopy().labels, clip.label) + '.');
       paintClip(clip,s);
     });
     media.addEventListener('error', () => fail(s));
@@ -302,7 +386,7 @@ export function mountComparisons(host, groups) {
         if (session !== s) return;
         if (!Hls.isSupported()) {
           if (nativeHls) native();
-          else fail(s, 'This browser cannot play HLS streams. Try Safari or a recent Chromium browser.');
+          else fail(s, pageCopy().hls);
           return;
         }
         s.hls = new Hls({
@@ -339,7 +423,7 @@ export function mountComparisons(host, groups) {
     if (s?.clip === clip) {
       if (s.state === 'loading') {
         release();
-        report('Loading cancelled.');
+        report(pageCopy().cancelled);
       } else if (s.state === 'playing' || s.state === 'buffering') paused(s);
       else if (s.state === 'paused') resume(s);
       else void start(clip);
@@ -348,8 +432,11 @@ export function mountComparisons(host, groups) {
   for (const group of clean) {
     const row = el('div','comparison-row');
     const intro = el('div','comparison-intro');
-    intro.append(el('h3','comparison-name',group.title));
-    if (group.description) intro.append(el('p','comparison-description',group.description));
+    const name = el('h3','comparison-name',shown(pageCopy().titles, group.title));
+    intro.append(name);
+    const description = group.description ? el('p','comparison-description',shown(pageCopy().descriptions, group.description)) : null;
+    if (description) intro.append(description);
+    group.view = {name, description};
     row.append(intro);
     const buttons = el('div','comparison-clips');
     for (const [index,sample] of group.samples.entries()) {
@@ -359,7 +446,7 @@ export function mountComparisons(host, groups) {
       const {svg,shape} = icon();
       const visual = el('span','comparison-icon');
       visual.append(svg);
-      const label = el('span','comparison-label',sample.label);
+      const label = el('span','comparison-label',shown(pageCopy().labels, sample.label));
       const time = el('span','comparison-time');
       time.setAttribute('aria-hidden','true');
       const text = el('span','comparison-text');
@@ -376,10 +463,10 @@ export function mountComparisons(host, groups) {
       seek.value = '0';
       seek.hidden = true;
       seek.disabled = true;
-      seek.setAttribute('aria-label','Seek '+group.title+', '+sample.label);
+      seek.setAttribute('aria-label',pageCopy().seek + shown(pageCopy().titles, group.title) + ', ' + shown(pageCopy().labels, sample.label));
       const card = el('div','comparison-card');
       card.append(button,seek);
-      const clip = {...sample,title:group.title,button,shape,time,wave,seek};
+      const clip = {...sample,title:group.title,button,shape,time,wave,seek,labelNode:label};
       clips.push(clip);
       function seekTo(value) {
         const s = session;
@@ -387,7 +474,7 @@ export function mountComparisons(host, groups) {
         try {
           s.media.currentTime = Math.min(s.media.duration,Math.max(0,value));
           paintClock(clip,s);
-        } catch { report('Seeking is not available in this stream.'); }
+        } catch { report(pageCopy().seekFail); }
       }
       seek.addEventListener('input',()=>seekTo(Number(seek.value)));
       seek.addEventListener('keydown',event=>{
@@ -407,10 +494,9 @@ export function mountComparisons(host, groups) {
   }
   host.append(rows);
   const footer = el('div','comparison-footer');
-  footer.append(
-    el('p','comparison-credit','Source sounds: Dropgun Samples.'),
-    el('p','comparison-locality','Examples stream via Mux.')
-  );
+  const credit = el('p','comparison-credit',pageCopy().credit);
+  const locality = el('p','comparison-locality',pageCopy().locality);
+  footer.append(credit, locality);
   host.append(footer);
   status = el('p','comparison-sr');
   status.setAttribute('role','status');
@@ -423,7 +509,7 @@ export function mountComparisons(host, groups) {
   const onInstrumentPlay = event => {
     if (event.detail?.kind === 'local' && session) {
       release();
-      report('Example stopped.');
+      report(pageCopy().stopped);
     }
   };
   document.addEventListener('morph:playback-start', onInstrumentPlay);
@@ -435,8 +521,30 @@ export function mountComparisons(host, groups) {
   const onVisibility = () => { if (document.hidden) onPagehide(); };
   document.addEventListener('visibilitychange',onVisibility);
   window.addEventListener('pagehide',onPagehide);
+  function localize() {
+    const text = pageCopy();
+    const setText = (node, value) => {
+      node.textContent = value;
+    };
+    setText(heading, text.heading);
+    setText(lead, text.lead);
+    setText(credit, text.credit);
+    setText(locality, text.locality);
+    for (const group of clean) {
+      if (!group.view) continue;
+      setText(group.view.name, shown(text.titles, group.title));
+      if (group.view.description) setText(group.view.description, shown(text.descriptions, group.description));
+    }
+    for (const clip of clips) {
+      setText(clip.labelNode, shown(text.labels, clip.label));
+      clip.seek.setAttribute('aria-label', text.seek + shown(text.titles, clip.title) + ', ' + shown(text.labels, clip.label));
+      paintClip(clip, session?.clip === clip ? session : null);
+    }
+  }
+  document.addEventListener('morph:language', localize);
   for (const clip of clips) paintClip(clip);
   return () => {
+    document.removeEventListener('morph:language', localize);
     release();
     document.removeEventListener('morph:playback-start',onInstrumentPlay);
     document.removeEventListener('visibilitychange',onVisibility);

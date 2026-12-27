@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="is-loading" aria-busy="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,66 +16,142 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./instrument/morph-instrument.css">
   <link rel="stylesheet" href="./comparisons/comparisons.css">
+  <noscript><link rel="stylesheet" href="./page-noscript.css"></noscript>
+  <script src="./site.js"></script>
   <script type="module" src="./instrument/morph-instrument.js"></script>
   <script type="module" src="./comparisons/comparisons.js"></script>
 </head>
 <body class="product-page" id="top">
-<a class="product-skip" href="#main">Skip to Morph</a>
+<div class="page-skeleton" role="status" aria-live="polite">
+  <span class="product-sr"><span lang="en">Loading Morph</span><span lang="ru">Загрузка Morph</span></span>
+  <div class="page-skeleton-frame" aria-hidden="true">
+    <div class="page-skeleton-nav product-wrap">
+      <span class="skeleton page-skeleton-brand" data-slot="skeleton"></span>
+      <span class="page-skeleton-actions">
+        <span class="skeleton page-skeleton-icon" data-slot="skeleton"></span>
+        <span class="skeleton page-skeleton-download" data-slot="skeleton"></span>
+        <span class="skeleton page-skeleton-lang" data-slot="skeleton"></span>
+      </span>
+    </div>
+    <div class="page-skeleton-hero product-wrap">
+      <div class="page-skeleton-copy page-skeleton-titleblock">
+        <span class="skeleton page-skeleton-title" data-slot="skeleton"></span>
+        <span class="skeleton" data-slot="skeleton"></span>
+        <span class="skeleton page-skeleton-short" data-slot="skeleton"></span>
+      </div>
+      <div class="page-skeleton-instrument">
+        <span class="page-skeleton-turn">
+          <span class="skeleton" data-slot="skeleton"></span>
+          <span class="skeleton page-skeleton-short" data-slot="skeleton"></span>
+        </span>
+        <span class="skeleton page-skeleton-device" data-slot="skeleton"></span>
+      </div>
+      <div class="page-skeleton-copy page-skeleton-guide">
+        <span class="skeleton page-skeleton-heading" data-slot="skeleton"></span>
+        <span class="skeleton" data-slot="skeleton"></span>
+        <span class="skeleton" data-slot="skeleton"></span>
+        <span class="skeleton page-skeleton-short" data-slot="skeleton"></span>
+      </div>
+    </div>
+    <div class="page-skeleton-comparisons product-wrap">
+      <div class="page-skeleton-copy">
+        <span class="skeleton page-skeleton-heading" data-slot="skeleton"></span>
+        <span class="skeleton page-skeleton-short" data-slot="skeleton"></span>
+      </div>
+      <div class="page-skeleton-row">
+        <span class="skeleton page-skeleton-name" data-slot="skeleton"></span>
+        <span class="page-skeleton-clips">
+          <span class="skeleton page-skeleton-clip" data-slot="skeleton"></span>
+          <span class="skeleton page-skeleton-clip" data-slot="skeleton"></span>
+          <span class="skeleton page-skeleton-clip" data-slot="skeleton"></span>
+        </span>
+      </div>
+      <div class="page-skeleton-row">
+        <span class="skeleton page-skeleton-name" data-slot="skeleton"></span>
+        <span class="page-skeleton-clips">
+          <span class="skeleton page-skeleton-clip" data-slot="skeleton"></span>
+          <span class="skeleton page-skeleton-clip" data-slot="skeleton"></span>
+          <span class="skeleton page-skeleton-clip" data-slot="skeleton"></span>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+<canvas class="product-wave" aria-hidden="true"></canvas>
+<a class="product-skip" href="#main"><span lang="en">Skip to Morph</span><span lang="ru">К Morph</span></a>
 <header class="product-nav product-wrap">
   <div class="product-identity">
     <a class="product-brand" href="https://qenterra.com/" aria-label="QenTerra"><img src="./assets/qenterra-wordmark.svg" width="900" height="307" alt="QenTerra"></a>
   </div>
   <nav aria-label="Main navigation">
-    <a class="product-source" href="https://github.com/qenterra/morph"><svg class="product-github-mark" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>GitHub</a>
-    <a class="product-download" href="#download"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M3 14v3h14v-3"/></svg><span>Download</span></a>
+    <a class="product-source product-tip" href="https://github.com/qenterra/morph" aria-label="GitHub" data-tip-en="Morph on GitHub" data-tip-ru="Morph на GitHub"><svg class="product-github-mark" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg><span class="product-source-label">GitHub</span></a>
+    <a class="product-download product-download-jump" href="#download"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M3 14v3h14v-3"/></svg><span lang="en">Download</span><span lang="ru">Скачать</span></a>
+    <div class="product-languages" role="radiogroup" aria-label="Language / Язык" hidden>
+      <button type="button" role="radio" lang="en" aria-label="English" data-language="en" aria-checked="true" tabindex="0">EN</button>
+      <button type="button" role="radio" lang="ru" aria-label="Русский" data-language="ru" aria-checked="false" tabindex="-1">RU</button>
+    </div>
   </nav>
 </header>
 <main id="main" tabindex="-1">
   <section class="product-hero product-wrap" aria-labelledby="product-name">
     <div class="product-title">
       <h1 id="product-name">Morph</h1>
-      <p><span>Keep one sound’s timing.</span> <span>Borrow the other’s tone.</span></p>
+      <p>
+        <span lang="en"><span>Keep one sound’s timing.</span> <span>Borrow the other’s tone.</span></span>
+        <span lang="ru"><span>Тайминг одного звука.</span> <span>Тембр другого.</span></span>
+      </p>
     </div>
     <div class="product-instrument">
-      <div class="product-console-caption">Try Morph in your browser</div>
-      <div id="morph-instrument"></div>
-      <noscript><p class="product-noscript">Enable JavaScript to try Morph in your browser, or <a href="#download">download Morph for your DAW</a>.</p></noscript>
-      <div class="product-console-note"><span>Your files stay on this device.</span><span>Up to 60 seconds / 32 MiB per file · WAV or MP3</span></div>
+      <div class="product-console-caption"><span lang="en">Try Morph in your browser</span><span lang="ru">Попробуйте Morph в браузере</span></div>
+      <div class="product-turn" hidden>
+        <p role="status">
+          <span lang="en"><strong>Rotate the device</strong><span>to try the plugin.</span></span>
+          <span lang="ru"><strong>Поверните устройство</strong><span>чтобы <span class="product-turn-tail">попробовать плагин.</span></span></span>
+        </p>
+      </div>
+      <div class="product-device">
+        <div id="morph-instrument"></div>
+      </div>
+      <noscript><p class="product-noscript"><span lang="en">Enable JavaScript to try Morph in your browser, or <a href="#download">download Morph for your DAW</a>.</span><span lang="ru">Включите JavaScript, чтобы открыть Morph в браузере, или <a href="#download">скачайте Morph для DAW</a>.</span></p></noscript>
+      <div class="product-console-note">
+        <span><span lang="en">Your files stay on this device.</span><span lang="ru">Файлы остаются на этом устройстве.</span></span>
+        <span><span lang="en">Up to 60 seconds / 32 MiB per file · WAV or MP3</span><span lang="ru">До 60 секунд / 32 МиБ на файл · WAV или MP3</span></span>
+      </div>
     </div>
     <aside class="product-guide" aria-labelledby="guide-title">
-      <h2 id="guide-title">Choose a direction</h2>
+      <h2 id="guide-title"><span lang="en">Choose a direction</span><span lang="ru">Выберите направление</span></h2>
       <dl class="product-routing">
-        <div><dt>A <span aria-hidden="true">→</span><span class="product-sr">to</span> B</dt><dd>A’s timing, B’s tone.</dd></div>
-        <div><dt>B <span aria-hidden="true">→</span><span class="product-sr">to</span> A</dt><dd>B’s timing, A’s tone.</dd></div>
+        <div><dt>A <span aria-hidden="true">→</span><span class="product-sr" lang="en">to</span><span class="product-sr" lang="ru">к</span> B</dt><dd><span lang="en">A’s timing, B’s tone.</span><span lang="ru">Тайминг A, тембр B.</span></dd></div>
+        <div><dt>B <span aria-hidden="true">→</span><span class="product-sr" lang="en">to</span><span class="product-sr" lang="ru">к</span> A</dt><dd><span lang="en">B’s timing, A’s tone.</span><span lang="ru">Тайминг B, тембр A.</span></dd></div>
       </dl>
       <div class="product-controls">
-        <p><strong>Morph</strong> sets how much of the other sound’s tone is transferred. 0% leaves the source unchanged.</p>
-        <p><strong>Stretch</strong> fits the guide to the source length; <strong>Loop</strong> repeats or trims it.</p>
-        <p><strong>Output</strong> changes preview volume only.</p>
+        <p><strong>Morph</strong> <span lang="en">sets how much of the other sound’s tone is transferred. 0% leaves the source unchanged.</span><span lang="ru">задаёт, сколько тембра второго звука переносится. 0% оставляет исходник как есть.</span></p>
+        <p><strong>Stretch</strong> <span lang="en">fits the guide to the source length;</span><span lang="ru">подгоняет опору под длину исходника;</span> <strong>Loop</strong> <span lang="en">repeats or trims it.</span><span lang="ru">повторяет или обрезает её.</span></p>
+        <p><strong>Output</strong> <span lang="en">changes preview volume only.</span><span lang="ru">меняет только громкость прослушивания.</span></p>
       </div>
-      <a class="product-manual" href="https://github.com/qenterra/morph/blob/main/docs/readme.md">Read the manual <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+      <a class="product-manual" href="https://github.com/qenterra/morph/blob/main/docs/readme.md"><span lang="en">Read the manual</span><span lang="ru">Инструкция</span> <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
     </aside>
   </section>
   <section id="morph-comparisons" class="product-comparisons product-wrap"></section>
   <section class="product-details product-wrap" id="download" aria-labelledby="details-title">
     <div class="product-details-text">
-      <h2 id="details-title">In your DAW</h2>
-      <p>Load two recordings, audition either direction and drag the result into your session. No account needed.</p>
+      <h2 id="details-title"><span lang="en">In your DAW</span><span lang="ru">В DAW</span></h2>
+      <p><span lang="en">Load two recordings, hear either direction, and drag the result into the session.</span><span lang="ru">Загрузите две записи, послушайте оба направления и перетащите результат в сессию.</span></p>
       <dl class="product-tech">
-        <div><dt>Input length</dt><dd>Up to 120 seconds per file</dd></div>
-        <div><dt>Input audio</dt><dd>Mono or stereo · 8–192 kHz</dd></div>
-        <div><dt>Formats</dt><dd>WAV, AIFF, FLAC, MP3, Ogg Vorbis, WavPack</dd></div>
-        <div><dt>Export</dt><dd>Stereo WAV · 48 kHz</dd></div>
+        <div><dt><span lang="en">Input length</span><span lang="ru">Длина входа</span></dt><dd><span lang="en">Up to 120 seconds per file</span><span lang="ru">До 120 секунд на файл</span></dd></div>
+        <div><dt><span lang="en">Input audio</span><span lang="ru">Входной звук</span></dt><dd><span lang="en">Mono or stereo · 8–192 kHz</span><span lang="ru">Моно или стерео · 8–192 кГц</span></dd></div>
+        <div><dt><span lang="en">Formats</span><span lang="ru">Форматы</span></dt><dd>WAV, AIFF, FLAC, MP3, Ogg Vorbis, WavPack</dd></div>
+        <div><dt><span lang="en">Export</span><span lang="ru">Экспорт</span></dt><dd><span lang="en">Stereo WAV · 48 kHz</span><span lang="ru">Стерео WAV · 48 кГц</span></dd></div>
       </dl>
     </div>
     <div class="product-release">
-      <div class="product-release-top"><h3>Morph 1.0.0</h3><span class="product-free">Free</span></div>
+      <div class="product-release-top"><h3>Morph 1.0.0</h3><span class="product-free"><span lang="en">Free</span><span lang="ru">Бесплатно</span></span></div>
       <div class="product-metrics" role="group" aria-label="Morph on GitHub">
-        <a href="https://github.com/qenterra/morph/releases" aria-description="Downloads of installers and portable plug-ins across published releases, not unique installs." title="Installer and portable downloads across releases">
+        <a class="product-tip product-tip-metric" href="https://github.com/qenterra/morph/releases" aria-description="Downloads of installers and portable plug-ins across published releases, not unique installs." aria-label="Downloads" data-tip-en="Downloads" data-tip-ru="Загрузки">
           <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 1.8v8.4m-3.1-3.1L8 10.2l3.1-3.1M2.2 11v2.6h11.6V11"/></svg>
           <span data-metric="downloads">Downloads</span>
         </a>
-        <a href="https://github.com/qenterra/morph" title="View or star Morph on GitHub">
+        <a class="product-tip product-tip-metric" href="https://github.com/qenterra/morph" aria-label="GitHub stars" data-tip-en="GitHub stars" data-tip-ru="Звёзды на GitHub">
           <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6Z"/></svg>
           <span data-metric="stars">GitHub stars</span>
         </a>
@@ -87,33 +163,33 @@
             <p>Apple silicon · macOS 12+</p>
             <p class="product-format">VST3 · AU</p>
           </div>
-          <a class="product-download product-release-action" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-plugins-macos-arm64.pkg" aria-label="Download Morph installer for macOS (PKG)"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M3 14v3h14v-3"/></svg>Download PKG</a>
+          <a class="product-download product-release-action" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-plugins-macos-arm64.pkg" aria-label="Download Morph installer for macOS (PKG)"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M3 14v3h14v-3"/></svg><span lang="en">Download PKG</span><span lang="ru">Скачать PKG</span></a>
         </section>
         <section class="product-platform" aria-labelledby="windows-download-title">
           <div class="product-platform-info">
             <h4 id="windows-download-title">Windows</h4>
             <p>x64 · VST3</p>
           </div>
-          <a class="product-download product-release-action" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64-setup.exe" aria-label="Download Morph installer for Windows (EXE)"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M3 14v3h14v-3"/></svg>Download EXE</a>
-          <a class="product-portable" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64.zip">Portable ZIP</a>
+          <a class="product-download product-release-action" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64-setup.exe" aria-label="Download Morph installer for Windows (EXE)"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M3 14v3h14v-3"/></svg><span lang="en">Download EXE</span><span lang="ru">Скачать EXE</span></a>
+          <a class="product-portable" href="https://github.com/qenterra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64.zip"><span lang="en">Portable ZIP</span><span lang="ru">Портативный ZIP</span></a>
         </section>
       </div>
-      <p class="product-unsigned">Unsigned installers. The macOS package is not notarized.</p>
+      <p class="product-unsigned"><span lang="en">Unsigned installers. The macOS package is not notarized.</span><span lang="ru">Установщики без подписи. Пакет для macOS не нотаризован.</span></p>
       <details class="product-install">
-        <summary>Installation notes <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></summary>
+        <summary><span lang="en">Installation notes</span><span lang="ru">Установка</span> <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></summary>
         <div class="product-install-body">
-          <p>Close your host first. On macOS, select VST3, AU or both in the installer; AU is optional. On Windows, run the x64 installer or use the ZIP for manual installation. Reopen your host and rescan.</p>
-          <p>Back up an existing Morph build before replacing it. See <a href="https://github.com/qenterra/morph/releases/tag/v1.0.0">the release notes</a> and <a href="https://github.com/qenterra/morph/blob/main/docs/updates.md">update and removal instructions</a>.</p>
+          <p><span lang="en">Close your host first. On macOS, select VST3, AU or both in the installer; AU is optional. On Windows, run the x64 installer or use the ZIP for manual installation. Reopen your host and rescan.</span><span lang="ru">Сначала закройте хост. На macOS в установщике выберите VST3, AU или оба; AU необязателен. На Windows запустите установщик x64 или поставьте ZIP вручную. Откройте хост и пересканируйте плагины.</span></p>
+          <p><span lang="en">Back up an existing Morph build before replacing it. See <a href="https://github.com/qenterra/morph/releases/tag/v1.0.0">the release notes</a> and <a href="https://github.com/qenterra/morph/blob/main/docs/updates.md">update and removal instructions</a>.</span><span lang="ru">Сделайте копию текущей сборки Morph перед заменой. Смотрите <a href="https://github.com/qenterra/morph/releases/tag/v1.0.0">заметки к релизу</a> и <a href="https://github.com/qenterra/morph/blob/main/docs/updates.md">инструкцию по обновлению и удалению</a>.</span></p>
         </div>
       </details>
-      <p class="product-license">Original code is licensed under MIT. <a href="https://github.com/qenterra/morph/blob/main/THIRD_PARTY_NOTICES.md">Third-party terms apply to the binaries.</a></p>
+      <p class="product-license"><span lang="en">Original code is licensed under MIT. <a href="https://github.com/qenterra/morph/blob/main/THIRD_PARTY_NOTICES.md">Third-party terms apply to the binaries.</a></span><span lang="ru">Исходный код под MIT. <a href="https://github.com/qenterra/morph/blob/main/THIRD_PARTY_NOTICES.md">К бинарникам применяются сторонние условия.</a></span></p>
     </div>
   </section>
 </main>
 <footer class="product-footer product-wrap">
   <span>Copyright © 2026 Nikita Melnychenko (QenTerra).</span>
-  <a href="https://github.com/qenterra/morph">Source code</a>
-  <a href="https://github.com/qenterra/morph/blob/main/PRIVACY.md">Privacy</a>
+  <a href="https://github.com/qenterra/morph"><span lang="en">Source code</span><span lang="ru">Исходный код</span></a>
+  <a href="https://github.com/qenterra/morph/blob/main/PRIVACY.md"><span lang="en">Privacy</span><span lang="ru">Конфиденциальность</span></a>
 </footer>
 </body>
 </html>

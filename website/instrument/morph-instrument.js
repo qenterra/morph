@@ -9,7 +9,7 @@ function mount(host) {
   const name = {a:'source A',b:'source B',ab:'A to B',ba:'B to A'};
   const arrow = {ab:'A → B',ba:'B → A'};
   const source = id => id.length === 1;
-  const cap = (action,skin,label) => '<button type="button" class="mi-cap" data-action="'+action+'" data-skin="'+skin+'" aria-label="'+label+'" title="'+label+'"><span class="mi-cap-face" aria-hidden="true"></span></button>';
+  const cap = (action,skin,label) => '<button type="button" class="mi-cap" data-action="'+action+'" data-skin="'+skin+'" aria-label="'+label+'"><span class="mi-cap-face" aria-hidden="true"></span></button>';
   function strip(id) {
     const input=source(id),key=id.toUpperCase();
     return '<section class="mi-strip" data-strip="'+id+'" aria-label="'+name[id]+'"><div class="mi-heading">'+
@@ -21,14 +21,14 @@ function mount(host) {
       (input?cap('load-'+id,'load','Load '+name[id])+cap('clear-'+id,'clear','Clear '+name[id]):'<span class="mi-drag-hint" hidden>Drag waveform</span>'+cap('save-'+id,'save-wav','Save '+name[id]+' as WAV'))+
       '</div>'+(input?'<input type="file" data-file="'+id+'" accept="audio/*,.wav,.wave,.aif,.aiff,.flac,.mp3,.ogg,.m4a" hidden>':'')+'</section>';
   }
-  function dial(id,label,min,max,value,tip) {
-    return '<div class="mi-knob-group mi-'+id+'"><div role="slider" tabindex="0" aria-label="'+label+'" aria-valuemin="'+min+'" aria-valuemax="'+max+'" aria-valuenow="'+value+'" aria-orientation="vertical" title="'+tip+'" class="mi-dial" data-dial="'+id+'"></div><div class="mi-readout"><span>'+label+'</span><b data-readout="'+id+'"></b></div></div>';
+  function dial(id,label,min,max,value) {
+    return '<div class="mi-knob-group mi-'+id+'"><div role="slider" tabindex="0" aria-label="'+label+'" aria-valuemin="'+min+'" aria-valuemax="'+max+'" aria-valuenow="'+value+'" aria-orientation="vertical" class="mi-dial" data-dial="'+id+'"></div><div class="mi-readout"><span>'+label+'</span><b data-readout="'+id+'"></b></div></div>';
   }
   host.innerHTML='<div class="morph-unit" data-state="empty" role="region" aria-label="Morph audio instrument">'+
     '<div class="mi-front"><header class="mi-top"><img class="mi-badge" src="'+new URL('./assets/badge.webp',import.meta.url)+'" alt="QenTerra MORPH"></header>'+
     '<div class="mi-row mi-sources">'+strip('a')+strip('b')+'</div><div class="mi-rail"><div class="mi-guide" role="group" aria-label="Guide timing"><span>Guide</span><div>'+cap('stretch','stretch','Stretch guide to source length')+cap('loop','loop','Loop guide at original speed')+'</div></div>'+
-    dial('amount','Morph',0,100,50,'Morph amount. Drag up or down. Arrow keys adjust; double-click to reset.')+
-    dial('gain','Output',-72,6,0,'Preview volume only. Drag up or down. Double-click to reset.')+
+    dial('amount','Morph',0,100,50)+
+    dial('gain','Output',-72,6,0)+
     '</div><div class="mi-row mi-results">'+strip('ab')+strip('ba')+'</div><footer class="mi-status"><i aria-hidden="true"></i><span role="status" aria-live="polite"></span></footer></div></div>';
   const one=s=>host.querySelector(s), action=k=>one('[data-action="'+k+'"]');
   const unit=one('.morph-unit'), live=one('[role="status"]');
@@ -62,23 +62,22 @@ function mount(host) {
       const s=slots[id],c=s.clip,inp=source(id),isPlaying=playing?.id===id;
       s.el.classList.toggle('mi-loaded',!!c);s.el.classList.toggle('mi-loading',!!s.loading);
       const play=action('play-'+id),sk=(isPlaying?'stop':'play')+(inp?'-source':'-result');
-      play.dataset.skin=sk;play.disabled=!c;play.setAttribute('aria-label',(isPlaying?'Stop ':'Play ')+name[id]);play.title=play.getAttribute('aria-label');
+      play.dataset.skin=sk;play.disabled=!c;play.setAttribute('aria-label',(isPlaying?'Stop ':'Play ')+name[id]);
       if(inp) {
         const load=action('load-'+id);
-        load.dataset.skin=c?'replace':'load';load.setAttribute('aria-label',(c?'Replace ':'Load ')+name[id]);load.title=load.getAttribute('aria-label');
+        load.dataset.skin=c?'replace':'load';load.setAttribute('aria-label',(c?'Replace ':'Load ')+name[id]);
         action('clear-'+id).disabled=!c&&!s.loading&&!s.failure;
         s.el.classList.toggle('mi-input-error',!!s.failure);
         load.setAttribute('aria-describedby',s.detail.id);
         s.tube.setAttribute('aria-invalid',String(!!s.failure));
-        s.title.textContent=s.loading?.name||c?.name||s.failure?.name||'No sample';s.title.title=s.title.textContent;
+        s.title.textContent=s.loading?.name||c?.name||s.failure?.name||'No sample';
         s.detail.textContent=s.loading?'':c?sourceDetail(c):s.failure?s.failure.message:'';
-        s.detail.title=s.detail.textContent;
         s.prompt.textContent=s.loading?'Reading file...':c?'':s.failure?s.failure.hint:'Drop a file or click to choose one';
       } else {
         const updating=!c&&!!s.peaks;
         s.el.classList.toggle('mi-updating',updating);
         s.tube.setAttribute('aria-label',name[id]+(updating?' previous waveform, updating':' waveform'));
-        action('save-'+id).disabled=!c;s.tube.draggable=!!c;s.tube.title=c?'Drag the WAV to a compatible destination, or use Save WAV.':'';
+        action('save-'+id).disabled=!c;s.tube.draggable=!!c;
         s.detail.textContent=c?duration(c)+'  ·  '+fx[id]:updating?'Previous result':phase==='error'?'No current result':fx[id];
         s.prompt.textContent=c||updating?'':phase==='rendering'?'Rendering...':phase==='queued'?'Queued':phase==='error'?'No current result':'No result yet';
         s.dragHint.hidden=!c;

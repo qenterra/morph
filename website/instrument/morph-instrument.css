@@ -2,7 +2,7 @@
    first-party Blender output; each press depth and each dial pose is rendered. */
 #morph-instrument{container:instrument / inline-size;width:100%;isolation:isolate;color-scheme:light}
 #morph-instrument *,#morph-instrument *::before,#morph-instrument *::after{box-sizing:border-box}
-#morph-instrument .morph-unit{--u:calc(1cqw / 9);position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:1.55cqw;background:#292722 url('./assets/chassis-900.webp') center/100% 100% no-repeat;color:#322e2b;font:500 calc(14 * var(--u))/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-align:left;letter-spacing:normal;text-transform:none;text-shadow:none}
+#morph-instrument .morph-unit{--u:calc(1cqw / 9);position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:1.55cqw;background:#292722 url('./assets/chassis-900.webp') center/100% 100% no-repeat;color:#322e2b;font:500 calc(14 * var(--u))/1.2 Onest,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-align:left;letter-spacing:normal;text-transform:none;text-shadow:none}
 #morph-instrument :where(.mi-front,.mi-top,.mi-rail,.mi-row,.mi-status,.mi-tray,.mi-heading,.mi-detail,.mi-strip,.mi-readout,.mi-knob-group){padding:0;margin:0;border:0;box-shadow:none;background-color:transparent}
 #morph-instrument button{font:inherit;margin:0;border:0;border-radius:0;padding:0;box-shadow:none;appearance:none;color:inherit;text-transform:none;letter-spacing:normal;min-width:0;min-height:0}
 #morph-instrument button:not(:disabled),#morph-instrument [role=slider]{cursor:pointer}
@@ -106,9 +106,9 @@
 #morph-instrument [data-skin="save-wav"]:disabled{--art:url("./assets/cap-save-wav-disabled.webp")}
 #morph-instrument [data-skin="stretch"][aria-pressed=true]{--art:url("./assets/cap-stretch-selected.webp")}
 #morph-instrument [data-skin="loop"][aria-pressed=true]{--art:url("./assets/cap-loop-selected.webp")}
-/* Narrow hosts keep four dedicated CRTs and the same controls. The cabinet
-   has native edge slices, not a squeezed desktop render. */
-@container instrument (max-width:620px){
+/* Native 3:2 cabinet stays on narrow hosts. Cramped portrait widths ask to rotate
+   before interaction. The former stacked reflow is kept below unused queries. */
+@container instrument (max-width:0px){
   #morph-instrument .morph-unit{--u:1px;aspect-ratio:auto;min-height:452px;border-radius:9px;background:none;border:0}
   #morph-instrument .morph-unit::before{content:"";position:absolute;inset:0;pointer-events:none;border:solid transparent;border-width:48px 10px 38px;border-image:url('./assets/chassis-720.webp') 98 44 70 fill / 48px 10px 38px stretch}
   #morph-instrument .mi-front{position:relative;margin:0;display:grid;grid-template-rows:48px minmax(130px,1fr) 68px minmax(130px,1fr) minmax(34px,auto);gap:6px;min-height:452px}
@@ -143,7 +143,7 @@
 }
 /* Two adjacent tubes need about 230px each. Below that, keep the same
    hardware in signal-flow order and size the glass from its native 4:1 art. */
-@container instrument (max-width:500px){
+@container instrument (max-width:0px){
   #morph-instrument .morph-unit,#morph-instrument .mi-front{min-height:0}
   #morph-instrument .mi-front{grid-template-rows:48px auto auto auto minmax(38px,auto);gap:6px}
   #morph-instrument .mi-row{grid-template-columns:minmax(0,1fr);margin:0 12px;gap:4px}
@@ -192,7 +192,7 @@
   #morph-instrument .mi-rail:before,#morph-instrument .mi-rail:after{display:none}
   #morph-instrument .mi-status{font-size:11px}
 }
-@container instrument (max-width:365px){
+@container instrument (max-width:0px){
   #morph-instrument .mi-knob-group{flex-direction:column;gap:0}
   #morph-instrument .mi-readout{text-align:center}
 }
@@ -200,7 +200,7 @@
    full-size controls. Keep the two columns, native glass aspect ratio and
    the 44px key targets without changing pointer-driven desktop geometry. */
 @media (pointer:coarse){
-  @container instrument (width > 620px){
+  @container instrument (width > 100000px){
     #morph-instrument .morph-unit{--u:1px;aspect-ratio:auto;background:none;border-radius:9px}
     #morph-instrument .morph-unit::before{content:"";position:absolute;inset:0;pointer-events:none;border:solid transparent;border-width:48px 10px 38px;border-image:url('./assets/chassis-720.webp') 98 44 70 fill / 48px 10px 38px stretch}
     #morph-instrument .mi-front{position:relative;display:grid;grid-template-rows:48px auto 78px auto minmax(38px,auto);gap:8px}
@@ -317,7 +317,7 @@
 #morph-instrument .mi-dial[data-pose="78"]{background-position:75% 100%}
 #morph-instrument .mi-dial[data-pose="79"]{background-position:87.5% 100%}
 #morph-instrument .mi-dial[data-pose="80"]{background-position:100% 100%}
-@container instrument (max-width:620px){
+@container instrument (max-width:0px){
   #morph-instrument .mi-guide [data-action]{min-width:44px}
   #morph-instrument .mi-dial,#morph-instrument .mi-gain .mi-dial{min-width:44px}
 }
