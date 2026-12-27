@@ -54,20 +54,22 @@ class MetricsTest(unittest.TestCase):
         revision = build.fingerprint(files)
         self.assertIn(b'>Downloads</span>', build.rewrite_index(files, revision))
         stamp = "2026-12-26 22:50 UTC"
-        for downloads,stars,expected in [(1234,1,"1 GitHub star"), (1,0,"0 GitHub stars")]:
+        for downloads,stars in [(1234,1), (1,0)]:
             snapshot = dict(downloads=downloads, stars=stars, as_of=stamp)
             with tempfile.TemporaryDirectory() as temp:
                 pkg = Path(temp)/"site"
                 current,_,_ = build.build(ROOT/"website",pkg,metrics=snapshot)
                 self.assertEqual(current, revision)
                 html=(pkg/"index.html").read_text()
-                self.assertIn(expected,html)
-                self.assertIn(f"{downloads:,} download",html)
+                self.assertIn(f'<span data-metric="downloads">{downloads:,}</span>',html)
+                self.assertIn(f'<span data-metric="stars">{stars:,}</span>',html)
+                self.assertNotRegex(html, r'data-metric="downloads">[^<]*download')
+                self.assertNotRegex(html, r'data-metric="stars">[^<]*star')
                 self.assertIn(f'data-release-counts="{downloads}:{stars}"',html)
                 self.assertIn('href="https://qenterra.com/"',html)
                 self.assertNotIn('href="https://x.com/qenterra/"',html)
                 self.assertNotIn('product-social',html)
-                self.assertIn('href="https://github.com/qenterra/morph" title="View or star Morph on GitHub"',html)
+                self.assertIn('href="https://github.com/qenterra/morph" aria-label="GitHub stars" data-tip-en="GitHub stars"',html)
                 self.assertEqual(build.source_files(pkg/"revision"/revision),files)
         for key,value in [("stars",None),("downloads",-1),("as_of",'" onclick="')]:
             with self.assertRaises(ValueError):

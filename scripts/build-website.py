@@ -74,9 +74,9 @@ def metrics_index(markup, snapshot):
         'class="product-metrics"':
             f'class="product-metrics" data-release-counts="{downloads}:{stars}"',
         '<span data-metric="downloads">Downloads</span>':
-            f'<span data-metric="downloads" title="GitHub snapshot: {stamp}">{downloads:,} download{"s" if downloads != 1 else ""}</span>',
+            f'<span data-metric="downloads">{downloads:,}</span>',
         '<span data-metric="stars">GitHub stars</span>':
-            f'<span data-metric="stars" title="GitHub snapshot: {stamp}">{stars:,} GitHub star{"s" if stars != 1 else ""}</span>',
+            f'<span data-metric="stars">{stars:,}</span>',
     }
     for original, replacement in tokens.items():
         if markup.count(original) != 1:
