@@ -64,7 +64,9 @@ class MetricsTest(unittest.TestCase):
                 self.assertIn(expected,html)
                 self.assertIn(f"{downloads:,} download",html)
                 self.assertIn(f'data-release-counts="{downloads}:{stars}"',html)
-                self.assertIn('href="https://x.com/qenterra/"',html)
+                self.assertIn('href="https://qenterra.com/"',html)
+                self.assertNotIn('href="https://x.com/qenterra/"',html)
+                self.assertNotIn('product-social',html)
                 self.assertIn('href="https://github.com/qenterra/morph" title="View or star Morph on GitHub"',html)
                 self.assertEqual(build.source_files(pkg/"revision"/revision),files)
         for key,value in [("stars",None),("downloads",-1),("as_of",'" onclick="')]:
