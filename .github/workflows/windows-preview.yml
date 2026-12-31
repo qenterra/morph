@@ -47,7 +47,8 @@ jobs:
         shell: pwsh
         run: |
           $d = ("$env:RUNNER_TEMP/morph-1.0.0/dependencies" -replace '\\','/')
-          cmake -S "$env:RUNNER_TEMP/morph-1.0.0" -B build -G "Visual Studio 17 2022" -A x64 -DMORPH_BUILD_TESTS=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON "-DFETCHCONTENT_SOURCE_DIR_JUCE=$d/juce" "-DFETCHCONTENT_SOURCE_DIR_WAVPACK=$d/wavpack" "-DCMAKE_CXX_FLAGS=/utf-8 /EHsc" "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded" -DCMAKE_CONFIGURATION_TYPES=Release
+          # Use the optimized LLVM toolset with the Windows SDK and MSVC runtime.
+          cmake -S "$env:RUNNER_TEMP/morph-1.0.0" -B build -G "Visual Studio 17 2022" -A x64 -T ClangCL -DMORPH_BUILD_TESTS=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON "-DFETCHCONTENT_SOURCE_DIR_JUCE=$d/juce" "-DFETCHCONTENT_SOURCE_DIR_WAVPACK=$d/wavpack" "-DCMAKE_CXX_FLAGS=/utf-8 /EHsc" "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded" -DCMAKE_CONFIGURATION_TYPES=Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build --config Release --parallel 3
 
