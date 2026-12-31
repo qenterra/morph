@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/morph-icon.png" width="128" height="128" alt="Morph plug-in icon">
+</p>
+
 # Morph
 
 <p align="center">Turn two local recordings into a sound of your own.</p>

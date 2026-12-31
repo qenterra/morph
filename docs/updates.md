@@ -29,6 +29,16 @@ For a manual installation, close your host and copy the whole `Morph.vst3` direc
 
 The released packages above install **Morph 1.0.0**. The 1.1.0 build is also called **Morph**, but accepts MIDI and has its own plug-in identity; it will not open in place of the 1.0.0 effect in old sessions. To keep both on the same machine, preserve the original `Morph.vst3` or `Morph.component`. The development build’s separate `Morph 1.1.vst3` and `Morph 1.1.component` bundle filenames are for coexistence, not a second product name. For a development build, follow the [build guide](development.md#build-the-current-source). To archive a patch, [save a portable preset or embed its audio in the DAW project](instrument-manual.md#project-recall-and-portability) before removing the development build or its local cache.
 
+### Earlier 1.1 development builds
+
+An earlier private preview used `Morph Instrument.vst3` or `Morph Instrument.component`. It has the same 1.1 plug-in identity as the renamed build, so leaving both on the scan path can produce duplicate entries or unpredictable recall. Close your DAW and move **only** the superseded preview bundle to a backup outside all plug-in scan folders before installing the new 1.1 bundle. Do not remove the released `Morph.vst3` or `Morph.component`, your presets, or project cache.
+
+- macOS: check `/Library/Audio/Plug-Ins/VST3/` and `/Library/Audio/Plug-Ins/Components/`, and the corresponding folders under `~/Library/Audio/Plug-Ins/`.
+- Windows: check `%CommonProgramFiles%\VST3\` and `%LOCALAPPDATA%\Programs\Common\VST3\`.
+- Linux development builds: check the VST3 locations your host scans, including any manually configured folders.
+
+The macOS preview installer checks the standard system-level paths on its target volume; the Windows preview installer also checks the standard current-user VST3 path. They refuse a detected obsolete bundle instead of deleting it. Check any other users' or custom scan locations yourself, then reopen the host and rescan. Future maintenance of the 1.1 class should update its existing bundle location rather than creating further duplicate paths.
+
 Linux VST3 is planned for 1.1.0; there is no Linux installer for 1.0.0. Follow the [Linux development build instructions](development.md#linux-110-development-target) only for local testing.
 
 ## Protect existing projects

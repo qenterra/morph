@@ -30,3 +30,5 @@ In FL Studio, open **Options → Manage plugins**, enable **Verify plugins**, th
 4. Drag the lower waveform you want into your session when it says **Drag waveform**, or press **Save WAV** on that result. The two directions are separate files. Export both if you want both.
 
 Next: [Inputs and timing](inputs-and-timing.md) | [Controls and export](controls-and-export.md).
+
+If you used an earlier 1.1 preview, close your host and move only the superseded `Morph Instrument.vst3` or `Morph Instrument.component` outside all scan folders before installing the renamed build. Keep the original Morph 1.0 bundles and your presets. See the [preview update and migration guide](https://github.com/QenTerra/morph/blob/main/docs/updates.md#earlier-11-development-builds).

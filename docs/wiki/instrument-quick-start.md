@@ -16,4 +16,6 @@ In **Edit**, use **Attack** to adjust the extracted transient level or the sourc
 
 Each source can be mono or stereo WAV, AIFF, FLAC, MP3, Ogg Vorbis or WavPack, at 8–192 kHz, up to 120 seconds and 256 MiB encoded. The instrument analyzes decoded audio at 48 kHz. A chord, noisy note or changing phrase may not have one reliable root. If pitched sources were recorded at different notes, assigning each its true root lets them meet on the same MIDI key.
 
+If an earlier private preview is installed, [move only its old bundle outside your host’s scan paths first](https://github.com/QenTerra/morph/blob/main/docs/updates.md#earlier-11-development-builds). Keep Morph 1.0 and your preset library.
+
 Next: [Performance and WAV export](instrument-performance.md) or [save the sound as a preset](instrument-presets.md).
