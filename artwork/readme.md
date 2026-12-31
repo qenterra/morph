@@ -13,7 +13,7 @@ The UI doesn't use a flattened product screenshot. The [45 native PNG layers](..
 | [Cabinet](rigs/cabinet.blend) | Both chassis sizes, control rail, enamel mark and About plate. The compact chassis is modeled separately, not downscaled from the large one. |
 | [Keycaps](rigs/keycaps.blend) | Molded legends, key travel and disabled/selected states. Each collection is named for its sprite. The [layout](rigs/keycap-layout.json) stores logical width, height and pose count. |
 | [Encoders and indicators](rigs/encoders-and-indicators.blend) | Tilted Morph and Output shafts, fixed lighting and the three status lenses. An encoder sheet contains 81 poses in a 9 × 9 grid. |
-| [Left CRT](rigs/crt-left.blend) · [Right CRT](rigs/crt-right.blend) | Distinct modeled tubes, reflections and graticules. The left electrode also drives the 16-frame phosphor sheet. |
+| [Left CRT](rigs/crt-left.blend), [Right CRT](rigs/crt-right.blend) | Distinct modeled tubes, reflections and graticules. The left electrode also drives the 16-frame phosphor sheet. |
 
 All six scenes open independently. Materials and lighting are procedural, the QenTerra mark is packed where used, and text uses Blender's built-in font. No external texture, font, HDRI, audio, library, or plug-in is required. The source graphics are project-owned; see [third-party notices](../THIRD_PARTY_NOTICES.md).
 

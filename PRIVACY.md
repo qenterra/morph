@@ -8,6 +8,12 @@
 
 For a privacy question, contact [Nikita Melnychenko (QenTerra)](mailto:contact@qenterra.com). See [Security](SECURITY.md) for the disclosure route.
 
+## Morph Instrument (development version)
+
+The instrument analyzes and plays recordings on your computer. A portable preset or bank includes its decoded source audio and patch metadata, including any author, tags or notes you enter. Sharing a preset shares those recordings, not just the settings. Portable files do not include original source paths.
+
+The instrument embeds source audio in DAW state by default. Switching off **Embed source audio in DAW project** makes that state depend on a local audio cache. DAW state can also retain source relink information, so inspect projects before sharing them. Uninstalling the plug-in does not remove its user library or copies already stored in shared projects. See [preset and project recall](docs/instrument-manual.md#project-recall-and-portability).
+
 ## Product website and browser preview
 
 The [Morph website](https://qenterra.com/morph/) is served through Cloudflare from GitHub Pages. Cloudflare receives the network information needed to deliver and protect the site. Its router does not forward visitor cookies, authorization headers or query strings to GitHub. See [Cloudflare’s privacy policy](https://www.cloudflare.com/privacypolicy/) and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).

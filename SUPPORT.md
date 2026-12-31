@@ -9,7 +9,7 @@ These mailboxes are not vulnerability or conduct-reporting routes. Follow `SECUR
 
 ## Usage questions
 
-Read the [documentation](https://github.com/QenTerra/morph/tree/main/docs) and existing issues first. Use [support@qenterra.com](mailto:support@qenterra.com) for direct product help or technical questions. Use https://github.com/QenTerra/morph/issues for reproducible public questions that contain no sensitive data.
+For the released effect use the [1.0.0 manual](docs/user-manual.md); for the MIDI development target use the [Morph Instrument manual](docs/instrument-manual.md). Read the [documentation](https://github.com/QenTerra/morph/tree/main/docs) and existing issues first. Use [support@qenterra.com](mailto:support@qenterra.com) for direct product help or technical questions. Use https://github.com/QenTerra/morph/issues for reproducible public questions that contain no sensitive data.
 
 ## Proposals and commercial enquiries
 
