@@ -2,6 +2,7 @@
 #include "../src/instrument/parameters.h"
 #include <chrono>
 #include <cstdlib>
+#include <filesystem>
 #include <iostream>
 #include <thread>
 #include <stdexcept>
@@ -100,6 +101,7 @@ std::vector<float> phrase(InstrumentProcessor& p){
 }
 #include "pending-source-state-checks.h"
 #include "nonparameter-state-checks.h"
+#include "instrument-export-checks.h"
 void presetTransactions(const juce::File& dir){
  InstrumentProcessor p;auto a=dir.getChildFile("portable-a.wav"),b=dir.getChildFile("portable-b.wav");
  morph::writeWav(a.getFullPathName().toStdString(),tone(441,8000));morph::writeWav(b.getFullPathName().toStdString(),tone(709,9000));
@@ -173,7 +175,7 @@ void presetTransactions(const juce::File& dir){
 
 }
 int main(){try{
- juce::ScopedJuceInitialiser_GUI gui;hostPlaybackReset();editedParameterOwnership();oneShotHostTail();Scratch scratch;
+ juce::ScopedJuceInitialiser_GUI gui;Scratch scratch;queuedWavExports(scratch.dir);hostPlaybackReset();editedParameterOwnership();oneShotHostTail();
  #ifdef _WIN32
  _putenv_s("MORPH_PROJECT_CACHE_DIR",scratch.dir.getChildFile("Project Cache").getFullPathName().toRawUTF8());
  #else

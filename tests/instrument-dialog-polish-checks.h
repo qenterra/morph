@@ -46,7 +46,10 @@ void checkDialogPresentation(const File& output = {})
         require(!as<Component>(*editor,"source-contour").isEnabled(),"Empty source should not imply editable data");
         require(!as<Button>(*editor,"audition-original").isEnabled(),"Empty source should not audition");
         capture("empty-source");click(*editor,"dialog-close");h.s.names[1]="Room Tone.wav";h.s.sources[1].valid=true;
-        click(*editor,"export");require(reachable("export-confirm")&&reachable("export-listen"),"Export actions obscured");
+        h.s.exportMessage="Export queue full. Retry example.wav.";
+        click(*editor,"export");auto& exportStatus=as<Label>(*editor,"export-status");
+        require(exportStatus.isVisible()&&exportStatus.getParentComponent()->isVisible()&&exportStatus.getText()==h.s.exportMessage&&exportStatus.getTooltip()==h.s.exportMessage,"Export rejection hidden inside dialog");
+        require(reachable("export-confirm")&&reachable("export-listen"),"Export actions obscured");
         capture("export");click(*editor,"dialog-close");
         click(*editor,"about-trigger");capture("about");about.keyPressed(KeyPress(KeyPress::escapeKey));
         click(*editor,"envelope-mode");require(env.isVisible(),"Result envelope not visible");

@@ -133,10 +133,12 @@ public:
     }
 };
 class ExportControls final:public Component{
-    EditorHost& host;dialog::FormLook look; Slider note,velocity,gate;dialog::Button listen,save;bool sync_=false;
+    EditorHost& host;dialog::FormLook look; Slider note,velocity,gate;dialog::Button listen,save;Label notice;bool sync_=false;
 public:
     std::function<void()> browse;
     ExportControls(EditorHost& h):host(h){
+        notice.setComponentID("export-status");notice.setFont(font(13.f));notice.setColour(Label::textColourId,ink::sub);
+        notice.setBorderSize({});notice.setMinimumHorizontalScale(1.f);addAndMakeVisible(notice);
         configure(note,"export-note","Export MIDI note",0,127,1);note.textFromValueFunction=[](double n){return noteName((int)n)+" / "+String((int)n);};
         configure(velocity,"export-velocity","Export velocity",1,127,1);configure(gate,"export-gate","Time until key release",.015,30,.005);gate.setTextValueSuffix(" s");
         for(auto* slider : {&note,&velocity,&gate}) look.apply(*slider);
@@ -147,9 +149,11 @@ public:
         note.onValueChange=velocity.onValueChange=gate.onValueChange=[this]{if(!sync_)host.exportSettings((int)note.getValue(),(float)velocity.getValue()/127.f,(float)gate.getValue());};
         listen.onClick=[this]{host.audition(Audition::result);};save.onClick=[this]{if(browse)browse();};
     }
-    void sync(const UiState& s){sync_=true;setValue(note,s.note);setValue(velocity,std::max(1,roundToInt(s.velocity*127)));setValue(gate,s.gateSeconds);save.setEnabled(s.ready&&!s.busy);listen.setEnabled(s.ready&&!s.previewDirty&&!s.busy);sync_=false;}
-    void resized()override{note.setBounds(132,86,306,28);velocity.setBounds(132,129,306,28);gate.setBounds(132,172,306,28);listen.setBounds(20,235,102,34);save.setBounds(307,235,131,34);}
-    void paint(Graphics& g)override{words(g,"Export WAV",{20,15,350,34},24,ink::text,true);words(g,"Render one MIDI note, including its release.",{20,47,410,24},13,ink::sub);
+    void sync(const UiState& s){const String text=s.exportMessage.isEmpty()?"Render one MIDI note, including its release.":s.exportMessage;
+        if(notice.getText()!=text){notice.setText(text,dontSendNotification);notice.setTooltip(text);}
+        sync_=true;setValue(note,s.note);setValue(velocity,std::max(1,roundToInt(s.velocity*127)));setValue(gate,s.gateSeconds);save.setEnabled(s.ready&&!s.busy);listen.setEnabled(s.ready&&!s.previewDirty&&!s.busy);sync_=false;}
+    void resized()override{notice.setBounds(20,47,418,34);note.setBounds(132,86,306,28);velocity.setBounds(132,129,306,28);gate.setBounds(132,172,306,28);listen.setBounds(20,235,102,34);save.setBounds(307,235,131,34);}
+    void paint(Graphics& g)override{words(g,"Export WAV",{20,15,350,34},24,ink::text,true);
         for(int i=0;i<3;++i)words(g,std::array<String,3>{"MIDI note","Velocity","Gate length"}[(size_t)i],{20,86+i*43,108,28},14,ink::text,true);}
 };
 }

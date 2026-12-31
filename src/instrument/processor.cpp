@@ -7,6 +7,8 @@
 #include "../engine/preview-resampler.h"
 #include <chrono>
 #include <condition_variable>
+#include <deque>
+#include <filesystem>
 #include <mutex>
 #include <optional>
 #include <thread>
@@ -15,7 +17,7 @@ using namespace std::chrono_literals;
 namespace {
 struct Graph {std::uint64_t gen=0;PairModel pair;std::array<PairModel,2> solo;std::array<std::shared_ptr<const Audio>,2> original;};
 struct Preview {std::uint64_t gen=0,phraseRevision=0; Values config{};std::shared_ptr<const Audio> audio;};
-struct ExportJob {std::uint64_t gen=0;Values config{};Phrase phrase;juce::File dest;};
+struct ExportJob {PairModel pair;std::array<juce::File,2> sources;Values config{};Phrase phrase;juce::File dest;};
 struct SlotCache {std::uint64_t revision=0;Source source;ModelPtr model,edited;SourceEdit applied;SourceProfile profile;Wave wave;juce::String error;};
 struct Requests {std::array<juce::File,2> files;std::array<SourceEdit,2> edits{};std::array<std::uint64_t,2> revision{};Phrase phrase;};
 struct LoadJob {std::uint64_t ticket; preset::Document doc; std::shared_ptr<const juce::MemoryBlock> hostState;};
@@ -24,6 +26,15 @@ struct BrowserAudio {std::uint64_t ticket;int target;float gain;std::shared_ptr<
 juce::String portableLabel(const juce::String& name) {
  juce::String label;for(auto c:name){label+=juce::String::charToString(c<32||(c>=0x7f&&c<=0x9f)||c=='/'||c=='\\'?'_':c);}return label;
 }
+bool isSourceDestination(const juce::File& dest,const std::array<juce::File,2>& sources){
+ const auto fsPath=[](const juce::File& f){const auto s=f.getFullPathName().toStdString();return std::filesystem::path(std::u8string(s.begin(),s.end()));};
+ return std::any_of(sources.begin(),sources.end(),[&](const auto& source){
+   if(source==juce::File{})return false;
+   std::error_code ec;
+   return dest==source||std::filesystem::equivalent(fsPath(dest),fsPath(source),ec);
+ });
+}
+constexpr auto sourceOverwriteMessage="Choose a new file. Export will not overwrite a source.";
 bool validSlot(int s){return s==0||s==1;}
 bool convertMidi(const juce::MidiMessageMetadata& m,Event& e) noexcept {
  if(m.numBytes!=3||m.data==nullptr)return false;const int op=m.data[0]&0xf0;
@@ -57,7 +68,32 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
    if(begin){if(touches[i]++==0)params[i]->beginChangeGesture();}
    else if(touches[i]!=0 && --touches[i]==0)params[i]->endChangeGesture();
  }
- mutable std::mutex guard;std::condition_variable cv,offlineReady;std::atomic<std::uint64_t> preparedGeneration{};std::array<bool,2> failedSlots{};Requests req;UiState ui;std::optional<ExportJob> exportJob;
+ mutable std::mutex guard;std::condition_variable cv,offlineReady;std::atomic<std::uint64_t> preparedGeneration{};std::array<bool,2> failedSlots{};Requests req;UiState ui;
+ // All members below are protected by guard and are never touched by processBlock.
+ // A job owns an immutable model, not an index into the currently selected patch.
+ static constexpr size_t maxPendingExports=4;
+ PairModel exportPair;std::deque<ExportJob> exportJobs;size_t pendingExports=0;
+ juce::String exportMessage;bool exportFailed=false;
+ void exportNotice(const juce::String& text,bool failed){
+   exportMessage=text;exportFailed=failed;ui.status=text;
+ }
+ void performExport(const ExportJob& job){
+   const auto stop=[this]{return stopping.load();};
+   juce::String error;
+   try{
+     auto audio=renderPhrase(job.pair,unpack(job.config),job.phrase,stop);
+     writeWav(job.dest.getFullPathName().toStdString(),audio,stop,[&]{
+       std::array<juce::File,2> current;
+       {std::lock_guard lock(guard);current=req.files;}
+       if(isSourceDestination(job.dest,job.sources)||isSourceDestination(job.dest,current))
+          throw std::runtime_error(sourceOverwriteMessage);
+     });
+   }catch(const std::exception& e){error=juce::String::fromUTF8(e.what());}
+   std::lock_guard lock(guard);--pendingExports;
+   if(stopping.load())return;
+   if(error.isNotEmpty())exportNotice(job.dest.getFileName()+": "+error,true);
+   else if(!exportFailed)exportNotice("Saved "+job.dest.getFileName()+".",false);
+ }
  std::atomic<bool> stopping{};std::atomic<std::uint64_t> phraseRevision{};std::atomic<float> peakHold{};std::atomic<std::int64_t> overloadUntil{},meterTick{};std::atomic<std::uint64_t> gen{1},auditionToken{};std::atomic<int> audible{};
  preset::Metadata active; preset::Document saved; std::uint64_t captureContext=1;
  std::array<preset::Slot,2> actual{};
@@ -224,7 +260,7 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
         if(params[i]->get()!=doc.values[i])
           static_cast<juce::AudioProcessorParameter*>(params[i])->setValue(params[i]->convertTo0to1(doc.values[i]));
       }
-      pair=graph->pair;pub.publishPrepared(std::move(graph));
+      exportPair=pair=graph->pair;pub.publishPrepared(std::move(graph));
       for(int i=0;i<2;++i){next[i].revision=++req.revision[i];req.files[i]=refs[i];
         failedSlots[i]=loadErrors[i].isNotEmpty();hostSources[i]={req.revision[i],sourceSlots[i],failedSlots[i]};}
       req.edits=doc.edits;req.phrase=doc.phrase;++phraseRevision;
@@ -243,13 +279,14 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
    Values observed{};Phrase observedPhrase;auto lastEdit=std::chrono::steady_clock::now()-200ms;
    while(!stopping.load()){
      Requests r;std::optional<LoadJob> load;std::optional<BrowserJob> preview;std::optional<ExportJob> job;std::uint64_t g,pr;
-     {std::unique_lock lock(guard);cv.wait_for(lock,40ms);if(stopping)return;
+     {std::unique_lock lock(guard);if(!loadJob&&!browserJob&&exportJobs.empty())cv.wait_for(lock,40ms);if(stopping)return;
        if(loadJob){load=std::move(loadJob);loadJob.reset();}
        else if(browserJob){preview=std::move(browserJob);browserJob.reset();}
        r=req;g=gen.load();pr=phraseRevision.load();
-       if(!load&&!preview){job=std::move(exportJob);exportJob.reset();}}
+       if(!load&&!preview&&!exportJobs.empty()){job=std::move(exportJobs.front());exportJobs.pop_front();}}
      if(load){applyLoad(*load,slots,pair,prepared,validPreview);continue;}
      if(preview){browserPreview(*preview);continue;}
+     if(job){performExport(*job);continue;}
      auto stop=[&](){return stopping.load()||gen.load()!=g||loading.load();};
      try{
        if(prepared!=g){
@@ -267,7 +304,7 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
          for(int i=0;i<2;++i){graph->original[i]=slots[i].source.audio;
            if(slots[i].edited){graph->solo[i]=i==0?makePair(slots[i].edited,{},stop):makePair({},slots[i].edited,stop);}}
          if(stop())continue;pub.store(std::move(graph));prepared=g;preparedGeneration.store(g);offlineReady.notify_all();validPreview=false;
-         {std::lock_guard lock(guard);if(stop())continue;ui.ready=bool(pair.inputs[0]||pair.inputs[1]);ui.busy=false;ui.previewDirty=ui.ready;
+         {std::lock_guard lock(guard);if(stop())continue;exportPair=pair;ui.ready=bool(pair.inputs[0]||pair.inputs[1]);ui.busy=false;ui.previewDirty=ui.ready;
            bool error=false;for(int i=0;i<2;++i){auto& c=slots[i];actual[i]={c.source.audio?ui.names[i]:juce::String{},c.source.audio};
              hostSources[i]={r.revision[i],actual[i],c.error.isNotEmpty()};ui.sourceProfiles[i]=c.profile;ui.sources[i]=c.wave;ui.warnings[i]=c.error.isNotEmpty()?c.error:juce::String(c.source.warning);
              ui.detectedRoot[i]=c.model?c.model->detectedRoot:-1;ui.confidence[i]=c.model?c.model->rootConfidence:0;error|=c.error.isNotEmpty();failedSlots[i]=c.error.isNotEmpty();}
@@ -276,8 +313,6 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
        if(stop())continue;
        auto values=config();if(observed!=values||observedPhrase!=r.phrase){observed=values;observedPhrase=r.phrase;lastEdit=std::chrono::steady_clock::now();
            std::lock_guard lock(guard);ui.previewDirty=ui.ready;}
-       if(job&&job->gen==g&&(pair.inputs[0]||pair.inputs[1])){auto audio=renderPhrase(pair,unpack(job->config),job->phrase,stop);
-          if(!stop()){writeWav(job->dest.getFullPathName().toStdString(),audio,stop);std::lock_guard lock(guard);if(!stop())ui.status="Saved "+job->dest.getFileName()+".";}}
        if(!(pair.inputs[0]||pair.inputs[1])||stop()||std::chrono::steady_clock::now()-lastEdit<120ms)continue;
        if(!validPreview||shown!=values||shownPhrase!=r.phrase){
           auto auditionGeneration=browserTicket.load();auto cancelled=[&](){return stop()||browserTicket.load()!=auditionGeneration||config()!=values||phraseRevision.load()!=pr;};
@@ -384,7 +419,7 @@ void InstrumentProcessor::processBlock(juce::AudioBuffer<float>& out,juce::MidiB
  const float fall=float(std::exp(-double(len)/(p->sampleRate*.20)));p->peakHold.store(std::max(peak,p->peakHold.load(std::memory_order_relaxed)*fall),std::memory_order_relaxed);if(peak>1.0f)p->overloadUntil.store(ms+800,std::memory_order_relaxed);
  p->audible.store(int(p->playing),std::memory_order_relaxed);p->previews.release();p->pub.release();
 }
-UiState InstrumentProcessor::readUI()const{std::lock_guard lock(p->guard);auto s=p->ui;s.settings=unpack(p->config());s.activeAudition=Audition(p->audible.load());
+UiState InstrumentProcessor::readUI()const{std::lock_guard lock(p->guard);auto s=p->ui;s.exportMessage=p->exportMessage;s.settings=unpack(p->config());s.activeAudition=Audition(p->audible.load());
  for(int i=0;i<128;++i)s.held[i]=p->heldMask[i].load(std::memory_order_relaxed)!=0;
  const auto now=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();s.overload=now<p->overloadUntil.load(std::memory_order_relaxed);s.outputPeakDb=now-p->meterTick.load(std::memory_order_relaxed)<500?juce::Decibels::gainToDecibels(p->peakHold.load(std::memory_order_relaxed),-120.f):-120.f;
  s.note=p->req.phrase.note;s.velocity=p->req.phrase.velocity;s.gateSeconds=p->req.phrase.gate;return s;}
@@ -400,10 +435,21 @@ void InstrumentProcessor::removeSource(int s){p->requestSource(s,{},Impl::Origin
 void InstrumentProcessor::audition(Audition a){auto n=p->auditionToken.load();p->auditionToken.store((((n>>4)+1)<<4)|unsigned(a));}
 void InstrumentProcessor::keyboard(int k,bool on,float v){p->pushKey(k,on,v);}
 void InstrumentProcessor::exportSettings(int n,float v,float gate){p->changeExportSettings(n,v,gate,Impl::Origin::user);}
-void InstrumentProcessor::exportWav(const juce::File& f){std::lock_guard lock(p->guard);if(!p->ui.ready||f==juce::File{})return;
- if(std::any_of(p->req.files.begin(),p->req.files.end(),[&](const auto& source){return source!=juce::File{}&&source==f;})){
-    p->ui.status="Choose a new file. Export will not overwrite a source.";return;}
- p->exportJob=ExportJob{p->gen.load(),p->config(),p->req.phrase,f};p->ui.status="Rendering WAV…";p->cv.notify_one();}
+void InstrumentProcessor::exportWav(const juce::File& f){
+ std::lock_guard lock(p->guard);
+ if(f==juce::File{})return;
+ if(!p->ui.ready||p->loading.load()){
+    p->exportNotice("Load a source before exporting.",true);return;
+ }
+ if(isSourceDestination(f,p->req.files)){
+    p->exportNotice(sourceOverwriteMessage,true);return;
+ }
+ if(p->pendingExports>=Impl::maxPendingExports){
+    p->exportNotice("Export queue full. Retry "+f.getFileName()+".",true);return;
+ }
+ p->exportJobs.push_back({p->exportPair,p->req.files,p->config(),p->req.phrase,f});
+ ++p->pendingExports;p->exportNotice("Rendering WAV…",false);p->cv.notify_one();
+}
 juce::Result InstrumentProcessor::capturePreset(preset::Document& out)const {
  std::lock_guard lock(p->guard);
  if(p->ui.busy||p->failedSlots[0]||p->failedSlots[1])return juce::Result::fail("Finish loading or relink the missing source before saving.");

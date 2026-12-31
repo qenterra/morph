@@ -287,7 +287,7 @@ private:
         if(chooser)return;bool exporting=i<0;
         chooser=std::make_unique<FileChooser>(exporting?"Export a note from Morph":"Load source "+String(i?"B":"A"),exporting?File::getSpecialLocation(File::userDocumentsDirectory).getChildFile("morph-hybrid.wav"):File{},exporting?"*.wav":"*.wav;*.wave;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.wv");
         int flags=exporting?FileBrowserComponent::saveMode|FileBrowserComponent::canSelectFiles|FileBrowserComponent::warnAboutOverwriting:FileBrowserComponent::openMode|FileBrowserComponent::canSelectFiles;
-        chooser->launchAsync(flags,[safe=Component::SafePointer<Editor>(this),i](const FileChooser& fc){if(!safe)return;auto file=fc.getResult();if(file!=File{}){if(i<0){if(safe->host.readUI().ready)safe->host.exportWav(file);}else safe->host.openSource(i,file);}safe->chooser.reset();safe->refresh();});
+        chooser->launchAsync(flags,[safe=Component::SafePointer<Editor>(this),i](const FileChooser& fc){if(!safe)return;auto file=fc.getResult();if(file!=File{}){if(i<0){safe->host.exportWav(file);}else safe->host.openSource(i,file);}safe->chooser.reset();safe->refresh();});
     }
     void timerCallback()override{presetBrowser.tick();refresh();}
     void refresh(){
