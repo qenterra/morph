@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.24)
+project(MorphVst3HostCheck LANGUAGES C CXX VERSION 1.0.0)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT JUCE_SOURCE)
+    message(FATAL_ERROR "Pass -DJUCE_SOURCE=<verified JUCE 8.0.8 source>")
+endif()
+add_subdirectory("${JUCE_SOURCE}" juce EXCLUDE_FROM_ALL)
+juce_add_console_app(morph-vst3-host PRODUCT_NAME "Morph VST3 Host Check")
+target_sources(morph-vst3-host PRIVATE host.cpp)
+target_compile_definitions(morph-vst3-host PRIVATE
+    JUCE_PLUGINHOST_VST3=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_REPORT_APP_USAGE=0)
+target_link_libraries(morph-vst3-host PRIVATE juce::juce_audio_processors juce::juce_audio_formats)
