@@ -1,6 +1,8 @@
 // Load the packaged VST3 through JUCE's host API. Never install it or open a sound device.
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_audio_formats/juce_audio_formats.h>
+#include "../../../src/instrument/parameters.h"
+#include <map>
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
@@ -22,6 +24,22 @@ void writeTone(const juce::File& file, double hz) {
     check(writer != nullptr, "Cannot create WAV writer");
     stream.release(); // The format writer owns the stream on success.
     check(writer->writeFromAudioSampleBuffer(tone, 0, rate), "Writing test tone failed");
+}
+
+void checkParameters(const juce::AudioPluginInstance& plugin) {
+    // Mapped MIDI controllers may number in the thousands. Their mere presence
+    // must not conceal a missing or renamed Morph automation parameter.
+    static_assert(std::size(morph::instrument::paramSpecs) == 45);
+    std::map<juce::String, juce::String> actual;
+    for (int i = 0; i < plugin.getParameters().size(); ++i)
+        if (const auto* p = plugin.getHostedParameter(i))
+            actual.emplace(p->getParameterID(), p->getName(256));
+    for (const auto& spec : morph::instrument::paramSpecs) {
+        const auto id = juce::String(juce::VST3ClientExtensions::convertJuceParameterId(spec.id, true));
+        const auto it = actual.find(id);
+        if (it == actual.end() || it->second != spec.name)
+            throw std::runtime_error(std::string("Missing or renamed automation parameter: ") + spec.id);
+    }
 }
 
 juce::MemoryBlock initialState(const juce::File& a, const juce::File& b) {
@@ -61,7 +79,8 @@ int main(int argc, char** argv) {
             if (!p) throw std::runtime_error(error.toStdString());
             p->enableAllBuses();
             check(p->getTotalNumInputChannels() == 0 && p->getTotalNumOutputChannels() == 2 &&
-                  p->acceptsMidi() && p->getParameters().size() >= 43, "Unexpected host I/O or parameters");
+                  p->acceptsMidi(), "Unexpected host I/O");
+            checkParameters(*p);
             p->setNonRealtime(true);
             p->prepareToPlay(rate, frames);
             return p;

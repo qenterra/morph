@@ -1,6 +1,6 @@
 # Build the matching Linux source
 
-This archive contains the exact Morph source revision, JUCE 8.0.8 and WavPack 5.8.1. The revision is also recorded in the binary archive's build-info.json. No installed copy of JUCE, external plug-in or sample library is needed.
+This archive contains the exact Morph source revision, JUCE 8.0.8 and WavPack 5.8.1. For the licenses and notices specific to this instrument, read `packaging/linux/readme.md` and `docs/licenses/` in the source tree. Historical notices for previously released versions do not identify the source of this binary. The revision is also recorded in the binary archive's build-info.json. No installed copy of JUCE, external plug-in or sample library is needed.
 
 On Ubuntu 24.04 x86-64, use Clang 18, Ninja, CMake 3.24 or newer, the JUCE Linux development packages and Xvfb (the exact packages are listed in the included Linux workflow). From the extracted source package:
 
