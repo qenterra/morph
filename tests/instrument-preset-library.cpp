@@ -111,6 +111,7 @@ int main(int argc, char **argv) {
         REQUIRE(lib.batchEdit({a.id, "unknown"}, &category, nullptr).failed());
         ok(lib.scan(rows));
         REQUIRE(find(rows, a.id).metadata.revision == beforeRev);
+        REQUIRE(lib.exportBank({}, userBank).getErrorMessage() == String::fromUTF8("A bank must contain 1–256 presets."));
         ok(lib.exportPreset(a.id, portable));
         ok(lib.exportBank({a.id, b.id}, userBank));
         auto targetRoot = external.getChildFile("recipient"),

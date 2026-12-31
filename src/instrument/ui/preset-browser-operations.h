@@ -12,7 +12,7 @@ inline void Browser::preview(int target){
     auto* e=current();if(!e||e->problem.isNotEmpty()||target<0||target>2||busy||cached.loading)return;
     if(cached.previewTarget==target){stopAudition();setNotice({});return;}
     stopAudition();auto stamp=previewToken;auto id=e->metadata.id;auto lib=library;
-    setNotice("Preparing preview…");
+    setNotice(String::fromUTF8("Preparing preview…"));
     schedule(mailbox,[lib,id]{Data x;x.result=lib->load(id,x.doc);return x;},
         [this,id,target,stamp](Data x){
             if(!isVisible()||stamp!=previewToken||id!=selected)return;
@@ -35,12 +35,12 @@ inline void Browser::requestLoad(String id){
     auto* e=entry(id);if(!e||e->problem.isNotEmpty())return;guard([this,id]{loadNow(id);});
 }
 inline void Browser::loadNow(String id){
-    stopAudition();wait("Loading preset…");auto lib=library;
+    stopAudition();wait(String::fromUTF8("Loading preset…"));auto lib=library;
     schedule(mailbox,[lib,id]{Data x;x.result=lib->load(id,x.doc);return x;},[this,id](Data x){
         busy=false;if(x.result.failed()){if(!isVisible())open();setNotice(x.result.getErrorMessage(),true);return;}
         waitingId=id;waitingTicket=host.loadPreset(std::move(x.doc));
         if(!waitingTicket){if(!isVisible())open();setNotice("The instrument could not start loading this preset.",true);}
-        else setNotice("Preparing sound…");
+        else setNotice(String::fromUTF8("Preparing sound…"));
     });
 }
 inline void Browser::savePatch(bool as,Callback after){
@@ -58,7 +58,7 @@ inline void Browser::savePatch(bool as,Callback after){
             auto nextAction=next;hideSheet();saveCaptured(std::move(capture),std::move(nextAction));});
 }
 inline void Browser::saveCaptured(Document doc,Callback after){
-    wait("Saving preset…");auto lib=library;auto user=folder;auto acknowledge=host.presetWriteReceipt();
+    wait(String::fromUTF8("Saving preset…"));auto lib=library;auto user=folder;auto acknowledge=host.presetWriteReceipt();
     schedule(mailbox,[lib,doc=std::move(doc),user,acknowledge]()mutable{
         Data x;x.result=lib->save(doc,x.meta);if(x.result.wasOk()){
             x.acknowledged=acknowledge&&acknowledge(x.meta,&doc);
@@ -76,7 +76,7 @@ inline void Browser::saveCaptured(Document doc,Callback after){
     },true);
 }
 inline void Browser::mutate(std::function<Result()> operation,String success,Callback after){
-    wait("Updating library…");
+    wait(String::fromUTF8("Updating library…"));
     schedule(mailbox,std::move(operation),[this,success,after=std::move(after)](Result r){
         busy=false;if(r.failed()){if(!isVisible())open();setNotice(r.getErrorMessage(),true);return;}
         if(success.isNotEmpty())setNotice(success);else setNotice({});
@@ -91,7 +91,7 @@ inline void Browser::editMetadata(bool copy){
     auto* e=current();if(!e||e->problem.isNotEmpty()||(!copy&&e->factory)||busy)return;auto base=e->metadata;
     if(copy)base.name+=" Copy";showForm();
     sheet.openForm(copy?Sheet::duplicate:Sheet::edit,copy?"Duplicate preset":"Edit preset details",base,copy?"Duplicate":"Save",
-        [this,copy](Metadata m){hideSheet();wait(copy?"Duplicating preset…":"Saving details…");auto lib=library;
+        [this,copy](Metadata m){hideSheet();wait(copy?String::fromUTF8("Duplicating preset…"):String::fromUTF8("Saving details…"));auto lib=library;
             auto acknowledge=copy?EditorHost::PresetWriteReceipt{}:host.presetWriteReceipt();
             schedule(mailbox,[lib,m,copy,acknowledge]{Data x;
                 x.result=copy?lib->duplicate(m.id,m.name,x.meta):lib->editMetadata(m,x.meta);
@@ -109,7 +109,7 @@ inline void Browser::editBatch(){
         [this,selectedIds](Metadata m){hideSheet();auto lib=library;
             auto aid=host.presetState().active.id;
             auto acknowledge=selectedIds.contains(aid)?host.presetWriteReceipt():EditorHost::PresetWriteReceipt{};
-            wait("Updating preset details…");
+            wait(String::fromUTF8("Updating preset details…"));
             schedule(mailbox,[lib,m,selectedIds,acknowledge,aid]{
                 std::vector<Metadata> committed;
                 auto result=lib->batchEdit(selectedIds,m.category.isEmpty()?nullptr:&m.category,m.tags.isEmpty()?nullptr:&m.tags,acknowledge?&committed:nullptr);
@@ -123,10 +123,10 @@ inline void Browser::init(){
     if(busy||host.presetState().loading)return;
     guard([this]{stopAudition();Document d;d.metadata.name="Init";d.metadata.id=Library::newId();
         waitingId={};waitingTicket=host.loadPreset(std::move(d));if(!waitingTicket){open();setNotice("The instrument could not initialize the sound.",true);}
-        else setNotice("Initializing…");});
+        else setNotice(String::fromUTF8("Initializing…"));});
 }
 inline void Browser::importFile(File file,preset::ConflictPolicy policy){
-    if(busy)return;wait("Importing…");bool isBank=file.hasFileExtension("morphbank");auto lib=library;
+    if(busy)return;wait(String::fromUTF8("Importing…"));bool isBank=file.hasFileExtension("morphbank");auto lib=library;
     schedule(mailbox,[lib,file,isBank,policy]{Data x;x.result=isBank?lib->importBank(file,policy,x.report):lib->importPreset(file,policy,x.report);return x;},
         [this,file,policy](Data x){busy=false;
             if(policy==preset::ConflictPolicy::ask&&!x.report.conflicts.isEmpty()){
@@ -171,14 +171,14 @@ inline void Browser::menu(Component& anchor){
     auto* a=entry(cached.active.id);auto* e=hdr?a:current();String id=e?e->metadata.id:String{};
     auto chosen=ids();bool userSelected=!chosen.isEmpty();for(auto& i:chosen)if(auto*x=entry(i);!x||x->factory||x->problem.isNotEmpty())userSelected=false;
     PopupMenu m;m.setLookAndFeel(&theme);
-    if(hdr)m.addItem(1,"Browse presets…");
-    m.addItem(2,"Save",!busy&&!cached.loading);m.addItem(3,"Save as…",!busy&&!cached.loading);
+    if(hdr)m.addItem(1,String::fromUTF8("Browse presets…"));
+    m.addItem(2,"Save",!busy&&!cached.loading);m.addItem(3,String::fromUTF8("Save as…"),!busy&&!cached.loading);
     m.addItem(4,"Revert to saved",a&&a->problem.isEmpty()&&cached.dirty&&!busy);m.addItem(5,"Init sound",!busy);
-    if(e){m.addSeparator();m.addItem(6,"Edit details / Rename…",!e->factory&&e->problem.isEmpty());m.addItem(7,"Duplicate…",e->problem.isEmpty());if(!e->factory&&e->problem.isNotEmpty())m.addItem(15,"Restore previous revision…");if(!hdr&&chosen.size()>1)m.addItem(8,"Edit selected types and tags…",userSelected);
-        m.addItem(9,"Move to trash…",!e->factory);}
-    m.addSeparator();m.addItem(10,"Import preset or bank…");
-    m.addItem(11,"Export preset…",e&&e->problem.isEmpty());
-    if(!hdr)m.addItem(12,chosen.size()>1?"Export selected as bank…":"Export filtered list as bank…",getNumRows()>0);
+    if(e){m.addSeparator();m.addItem(6,String::fromUTF8("Edit details / Rename…"),!e->factory&&e->problem.isEmpty());m.addItem(7,String::fromUTF8("Duplicate…"),e->problem.isEmpty());if(!e->factory&&e->problem.isNotEmpty())m.addItem(15,String::fromUTF8("Restore previous revision…"));if(!hdr&&chosen.size()>1)m.addItem(8,String::fromUTF8("Edit selected types and tags…"),userSelected);
+        m.addItem(9,String::fromUTF8("Move to trash…"),!e->factory);}
+    m.addSeparator();m.addItem(10,String::fromUTF8("Import preset or bank…"));
+    m.addItem(11,String::fromUTF8("Export preset…"),e&&e->problem.isEmpty());
+    if(!hdr)m.addItem(12,chosen.size()>1?String::fromUTF8("Export selected as bank…"):String::fromUTF8("Export filtered list as bank…"),getNumRows()>0);
     m.addSeparator();if(!hdr)m.addItem(14,"Refresh library index",!busy);m.addItem(13,"Embed source audio in DAW project",true,cached.embedAudio);
     m.showMenuAsync(PopupMenu::Options().withTargetComponent(&anchor).withParentComponent(this->isShowing()?this:getParentComponent()),
         [safe=Component::SafePointer<Browser>(this),hdr,id](int k){

@@ -830,7 +830,7 @@ Result Library::exportBank(const StringArray &ids, const File &dest) const {
     if (auto r = exportPath(dest, root, factory); r.failed())
         return r;
     if (ids.isEmpty() || ids.size() > maxBankEntries)
-        return fail("A bank must contain 1–256 presets.");
+        return fail(String::fromUTF8("A bank must contain 1–256 presets."));
     struct Pinned {
         std::unique_ptr<juce::FileInputStream> input;
         String expectedId;

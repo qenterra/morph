@@ -325,7 +325,7 @@ private:
         String resultText;
         const bool gotA=u.sources[0].valid,gotB=u.sources[1].valid;
         if(u.busy) resultText="Preparing source models...";
-        else if(gotA&&gotB&&u.ready)resultText=u.previewDirty?"Updating preview…":String();
+        else if(gotA&&gotB&&u.ready)resultText=u.previewDirty?String::fromUTF8("Updating preview…"):String();
         else if(gotA||gotB)resultText=gotA?"A only / load B to blend":"B only / load A to blend";
         else if(u.warnings[0].isNotEmpty()||u.warnings[1].isNotEmpty())resultText="Source unavailable / choose a file to relink";
         else resultText="Load a source to begin";

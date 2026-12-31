@@ -132,7 +132,7 @@ private:
         if(!mouse.isDragging()||gesture==dragPress)return {};dragPress=gesture;
         StringArray requested;for(int idx=0;idx<rows.size();++idx)if(auto* e=row(rows[idx])){if(e->problem.isNotEmpty()){setNotice(e->problem,true);return {};}requested.add(e->metadata.id);}
         if(requested.isEmpty())return {};
-        auto lib=library;setNotice("Preparing portable drag…");
+        auto lib=library;setNotice(String::fromUTF8("Preparing portable drag…"));
         schedule(mailbox,[lib,requested]{std::pair<Result,StringArray> staged{Result::ok(),{}};
             for(auto& id:requested){File f;staged.first=lib->prepareDragExport(id,f);if(staged.first.failed())break;staged.second.add(f.getFullPathName());}return staged;
         },[this,gesture](std::pair<Result,StringArray> staged){

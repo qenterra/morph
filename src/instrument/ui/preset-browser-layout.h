@@ -66,7 +66,7 @@ inline void Browser::paint(Graphics& g){
                 auto sy=310+i*29;auto mark=Rectangle<int>(dx,sy,19,19);
                 g.setColour(field);g.fillRoundedRectangle(mark.toFloat(),3);
                 text(g,i?"B":"A",mark,12.5f,lavender,true,Justification::centred);
-                String label=e->problem.isNotEmpty()?"Unavailable":summaryId!=selected?"Reading…":summary.frames[i]>0?summary.names[i]:"No sample";
+                String label=e->problem.isNotEmpty()?"Unavailable":summaryId!=selected?String::fromUTF8("Reading…"):summary.frames[i]>0?summary.names[i]:"No sample";
                 String length=summaryId==selected&&summary.frames[i]>0?String(double(summary.frames[i])/rate,2)+" s":String{};
                 text(g,label,{dx+26,sy-2,dw-78,24},13.4f,sub);text(g,length,{w-78,sy-2,54,24},12,quiet,false,Justification::centredRight);
             }
@@ -81,7 +81,7 @@ inline void Browser::paint(Graphics& g){
     }
     String count=String(getNumRows())+(getNumRows()==1?" preset":" presets");
     text(g,count,{22,h-43,143,36},13,quiet);
-    auto feedback=notice.isNotEmpty()?notice:busy||cached.loading?"Preparing sound…":String{};
+    auto feedback=notice.isNotEmpty()?notice:busy||cached.loading?String::fromUTF8("Preparing sound…"):String{};
     text(g,feedback,{left+16,h-43,w-left-40,36},13.5f,problem?amber:sub,false,Justification::centredRight);
 }
 } // namespace morph::instrument::ui::patch

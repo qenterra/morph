@@ -154,11 +154,11 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
     changed=f!=juce::File{}||req.files[i]!=juce::File{}||req.edits[i]!=SourceEdit{}||
       (current.revision==req.revision[i]&&(current.slot.audio||current.failed||current.slot.name.isNotEmpty()));
     cancelLoadLocked();stopBrowserLocked();bool relink=replacing&&req.files[i]!=juce::File{}&&(failedSlots[i]||req.files[i]==f);req.files[i]=f;if(!relink){req.edits[i]={};ui.sourceEdits[i]={};}failedSlots[i]=false;ui.sourceProfiles[i]={};++req.revision[i];++gen;
-     ui.ready=false;ui.busy=true;ui.previewDirty=true;ui.sources[i]={};ui.result={};ui.names[i]=portableLabel(f.getFileName());ui.detectedRoot[i]=-1;ui.confidence[i]=0;ui.warnings[i]={};ui.status="Preparing source models…";}stopAudition();cv.notify_one();
+     ui.ready=false;ui.busy=true;ui.previewDirty=true;ui.sources[i]={};ui.result={};ui.names[i]=portableLabel(f.getFileName());ui.detectedRoot[i]=-1;ui.confidence[i]=0;ui.warnings[i]={};ui.status=juce::String::fromUTF8("Preparing source models…");}stopAudition();cv.notify_one();
    if(origin==Origin::user&&changed)stateNotification.triggerAsyncUpdate();
  }
  void changeSourceEdit(int i,const SourceEdit& edit,Origin origin){if(!validSlot(i))return;auto e=sanitizeEdit(edit);
-   {std::lock_guard lock(guard);if(req.edits[i]==e)return;cancelLoadLocked();req.edits[i]=e;ui.sourceEdits[i]=e;++gen;ui.previewDirty=true;ui.busy=true;ui.ready=false;ui.result={};ui.status="Updating source model…";}
+   {std::lock_guard lock(guard);if(req.edits[i]==e)return;cancelLoadLocked();req.edits[i]=e;ui.sourceEdits[i]=e;++gen;ui.previewDirty=true;ui.busy=true;ui.ready=false;ui.result={};ui.status=juce::String::fromUTF8("Updating source model…");}
    stopAudition();cv.notify_one();
    if(origin==Origin::user)stateNotification.triggerAsyncUpdate();
  }
@@ -448,7 +448,7 @@ void InstrumentProcessor::exportWav(const juce::File& f){
     p->exportNotice("Export queue full. Retry "+f.getFileName()+".",true);return;
  }
  p->exportJobs.push_back({p->exportPair,p->req.files,p->config(),p->req.phrase,f});
- ++p->pendingExports;p->exportNotice("Rendering WAV…",false);p->cv.notify_one();
+ ++p->pendingExports;p->exportNotice(juce::String::fromUTF8("Rendering WAV…"),false);p->cv.notify_one();
 }
 juce::Result InstrumentProcessor::capturePreset(preset::Document& out)const {
  std::lock_guard lock(p->guard);
