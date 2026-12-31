@@ -1,32 +1,45 @@
 # Morph
 
-Morph works with recordings on your computer. Which workflow you get depends on the plug-in you open:
+Morph turns recordings on your computer into new sounds. Choose the guide for the version you use:
 
-| Plug-in | What you do with it | Availability |
+| Version | Workflow | Availability |
 | --- | --- | --- |
-| **Morph 1.1.0** | Turn two samples into one playable patch. Choose how much each contributes to its pitch, attack, tone and other traits, then play the result with MIDI. | [Source on main](https://github.com/QenTerra/morph/tree/main/src/instrument). Not included in the 1.0.0 installers. Linux VST3 is planned for 1.1.0 alongside macOS and Windows. |
-| **Morph 1.0.0** | Borrow tone in two directions. Audition A → B or B → A and drag the result into your session as audio. | [Public downloads](https://github.com/QenTerra/morph/releases/tag/v1.0.0): macOS Apple silicon VST3/AU and Windows x64 VST3. |
+| **1.1.0** | One playable MIDI patch. Blend seven characteristics of two samples independently, shape the result and save it as a preset. | [Source on main](https://github.com/QenTerra/morph/tree/main/src/instrument). Verified native targets on macOS, Windows and Linux x86-64; no public 1.1.0 binary yet. |
+| **1.0.0** | Two directional WAV renders. Audition A → B or B → A and export either result. | [Public downloads](https://github.com/QenTerra/morph/releases/tag/v1.0.0): macOS Apple silicon VST3/AU and Windows x64 VST3. |
 
-The two plug-ins have different IDs. Both are named Morph. Opening a session made with Morph 1.0.0 does not convert it to the 1.1.0 MIDI instrument. Keep the 1.0.0 effect available for those sessions.
+Both versions are named Morph but have different plug-in identities. Keep the 1.0.0 effect installed for sessions that use it; the new instrument does not convert an old project.
 
-## Start here
+## User Guide
 
-| Goal | Page |
+The illustrated User Guide covers the 1.1.0 MIDI instrument:
+
+- [English (PDF)](https://github.com/QenTerra/morph/blob/main/docs/guides/morph-1-1-user-guide-en.pdf)
+- [Русский (PDF)](https://github.com/QenTerra/morph/blob/main/docs/guides/morph-1-1-user-guide-ru.pdf)
+
+Both languages show the English plug-in interface. For a searchable reference, follow the topic links below.
+
+## Morph 1.1.0
+
+| I want to… | Read |
 | --- | --- |
-| Play two samples from a MIDI keyboard | [Your first instrument patch](instrument-quick-start.md) |
+| Make a sound and play it from a MIDI keyboard | [Your first instrument patch](instrument-quick-start.md) |
 | Use the attack of one source and the tone of the other | [Blend controls](instrument-blend.md) |
 | Shape a note and export it as audio | [Performance and WAV export](instrument-performance.md) |
 | Move a playable sound to another computer | [Presets and project recall](instrument-presets.md) |
-| Install the released plug-in and make a pair of WAVs | [Getting started with 1.0.0](getting-started.md) |
-| Try a directional morph without installing anything | [Browser preview](browser-preview.md) |
-| Diagnose an unexpected result | [Troubleshooting](troubleshooting.md) |
 
-## Project links
+## Morph 1.0.0
 
-- [Morph website](https://qenterra.com/morph/)
-- [Morph 1.1.0 manual](https://github.com/QenTerra/morph/blob/main/docs/instrument-manual.md)
-- [Morph 1.0.0 manual](https://github.com/QenTerra/morph/blob/main/docs/user-manual.md)
-- [Source repository](https://github.com/QenTerra/morph)
-- [Product support](https://github.com/QenTerra/morph/blob/main/SUPPORT.md)
+- [Installation and first render](getting-started.md)
+- [Inputs and timing](inputs-and-timing.md)
+- [Controls and export](controls-and-export.md)
+- [Browser preview](browser-preview.md)
+- [Complete 1.0.0 manual](https://github.com/QenTerra/morph/blob/main/docs/user-manual.md)
+
+## Help and development
+
+- [Troubleshooting](troubleshooting.md) and [Product support](https://github.com/QenTerra/morph/blob/main/SUPPORT.md)
+- [Architecture](architecture.md), [Development](development.md) and [Release process](release-process.md)
+- [Privacy and licensing](privacy-and-licensing.md)
+- [Morph website](https://qenterra.com/morph/) | [Source repository](https://github.com/QenTerra/morph)
 
 Created and maintained by Nikita Melnychenko (QenTerra).

@@ -4,75 +4,87 @@
 
 # Morph
 
-<p align="center">Turn two local recordings into a sound of your own.</p>
+<p align="center">A free audio plug-in for creating new sounds from two samples.</p>
 
 <p align="center">
   <strong><a href="https://github.com/QenTerra/morph/releases/tag/v1.0.0">Download Morph 1.0.0</a></strong>
-  &nbsp; | &nbsp; <a href="https://qenterra.com/morph/">Try it in your browser</a>
-  &nbsp; | &nbsp; <a href="docs/readme.md">Documentation</a>
+  &nbsp; | &nbsp; <a href="https://qenterra.com/morph/">Try 1.0 in your browser</a>
   &nbsp; | &nbsp; <a href="https://github.com/QenTerra/morph/wiki">Wiki</a>
+</p>
+
+<p align="center">
+  User Guide 1.1.0: <a href="docs/guides/morph-1-1-user-guide-en.pdf">English (PDF)</a>
+  &nbsp; | &nbsp; <a href="docs/guides/morph-1-1-user-guide-ru.pdf">Русский (PDF)</a>
+  &nbsp; | &nbsp; <a href="docs/readme.md">All documentation</a>
 </p>
 
 ## Status
 
-| | What you get | Where to start |
-| --- | --- | --- |
-| **Morph 1.1.0** (in development) | One hybrid patch you can play over MIDI, edit and save with its samples. | [Instrument manual](docs/instrument-manual.md) or [build from source](docs/development.md#build-the-current-source) |
-| **Morph 1.0.0** (current download) | Two directional WAVs: one following A’s timing and the other following B’s. | [Effect manual](docs/user-manual.md) or [installation](#install) |
+Morph is a free, local audio plug-in by QenTerra. It started as a two-way spectral sample processor; the new version is a MIDI instrument built around one playable hybrid sound.
 
-Both versions use the name **Morph**, but the 1.1.0 MIDI instrument has a different plug-in identity from the 1.0.0 effect. Use the instrument track for new patches; keep the original effect available to reopen older sessions. The build uses versioned bundle filenames so it can coexist with the old effect. The public installers and the browser preview offer the original two-result workflow.
+> [!IMPORTANT]
+> **Morph 1.0.0 is the current public release.** Morph 1.1.0 is on the main branch and has not been released as a public binary. The new product renders and User Guides describe the 1.1.0 instrument. The downloads and browser preview still use the 1.0.0 workflow.
 
 ## Morph 1.1.0
 
-![Morph 1.1.0 showing a pluck and a bass feeding one playable result, with its amplitude envelope open](docs/assets/morph-instrument-envelope.webp)
+![Blender render of Morph 1.1.0, with two source displays, one result display, linked blend controls and a piano keyboard](docs/assets/morph-1-1-hero.webp)
 
-*Native 1.1.0 development interface with two synthetic test sounds, not a factory preset.*
+*The 1.1.0 interface, rendered in Blender with synthetic demonstration sounds.*
 
-Load a pluck into A and a sustained chord into B. Play a note and turn **Morph** to hear the rebuilt sound change between them. To keep the pluck’s attack while borrowing the chord’s texture, unlink **Attack** and **Texture**, turn one toward A and the other toward B. The remaining traits still follow the main knob.
+Morph analyzes two recordings and resynthesizes their characteristics into a single instrument. Load a pluck and a bass, for example. Use the main Morph control to move between them, or combine the pluck's attack with the bass's tone. Play the result on a MIDI keyboard without adding the two original recordings together.
 
-- **Shape the blend.** Control Pitch, Timbre, Texture, Timing, Attack, Dynamics and Stereo Blend separately. Compare the original with its reconstruction in either source editor before blending.
-- **Play the patch.** Use the on-screen keyboard or send MIDI notes from your host. Set the note envelope on the result display; use elapsed time, velocity or MIDI note number to move the morph. Choose mono with glide or polyphony up to 16 voices.
-- **Keep the sound.** A portable preset stores the source audio and settings together. Audition patches in the browser without replacing the current one. Export a bank to move several patches, or render one example note as a WAV.
+### Features
 
-Morph analyzes files locally; MIDI plays the resulting instrument in real time. Its sources are recordings you load, not live audio sends. No model download or cloud account is required.
+- **Seven blend controls:** pitch, timbre, texture, timing, attack, dynamics and stereo blend. Link them to the main Morph dial or set each independently.
+- **Source shaping:** compare the original recording with its reconstruction, correct the root note, edit pitch and dynamics, and adjust attacks.
+- **Performance:** play up to 16 voices or use mono with glide; shape the amplitude envelope (AHDSR) and modulate the morph over note time, velocity or MIDI note number.
+- **Portable presets:** save both sounds and their settings, audition them in the preset browser, and share patches or banks. Render a single note to WAV or bounce a MIDI performance in your DAW.
+
+![Close-up Blender render of the editable amplitude envelope over the result display and physical Morph controls](docs/assets/morph-1-1-envelope.webp)
+
+Everything runs locally. File analysis prepares the sound model; MIDI notes are synthesized in real time. There is no model download, cloud account or live audio-send input. See the [interface screenshots and control reference](docs/instrument-manual.md) or start with the [illustrated User Guide](docs/guides/readme.md).
 
 ## Morph 1.0.0
 
-![Blender front render of Morph 1.0.0 with two source screens above two result screens](docs/assets/morph-front.png)
+The released effect lets you borrow spectral character in either direction and export two separate WAVs. It has Stretch and Loop alignment, built-in playback and drag-to-DAW export.
 
-*The released Morph 1.0.0 interface, rendered in [Blender](artwork/readme.md).*
+[See the original interface](docs/assets/morph-front.png) | [Read the 1.0.0 manual](docs/user-manual.md) | [Try 1.0 in your browser](https://qenterra.com/morph/)
 
-Load A and B, choose **Stretch** or **Loop**, then audition either lower screen. A → B borrows B’s spectral character but keeps A’s duration; B → A does the reverse. At zero Morph each export is its own decoded source. Drag the chosen WAV into your session or use **Save WAV**.
+Both versions appear as **Morph** in the host, with distinct plug-in identities and bundle filenames. Keep the 1.0.0 effect installed for sessions that use it; installing the instrument does not convert an old project.
 
 ## Requirements
 
-These are the available **1.0.0** downloads:
+| Platform | Architecture | 1.0.0 download | 1.1.0 source target |
+| --- | --- | --- | --- |
+| macOS 12 or later | Apple silicon (arm64) | VST3, AU generator | VST3, AU Music Device |
+| Windows | x64 | VST3 | VST3 instrument |
+| Linux | x86-64 | Not available | VST3 instrument |
 
-| Platform | Architecture | Formats |
-| --- | --- | --- |
-| macOS 12 or later | Apple silicon (arm64) | VST3, AU generator |
-| Windows | x64 | VST3 |
+Use a host that supports the appropriate format and plug-in category. The Linux 1.1.0 build has been verified on Ubuntu 24.04 x86-64; see the [Linux development guide](docs/development.md#linux-110-development-target) for requirements and compatibility details.
 
-For **Morph 1.1.0**, VST3 on Linux is planned alongside the existing macOS VST3/AU and Windows VST3 targets. There is no public Linux installer in 1.0.0. See the [build guide](docs/development.md#build-the-current-source) for the development source and the [Linux preview packaging guide](packaging/linux/readme.md) for the x86-64 target.
-
-Select a host that supports your format. Native inputs can be mono or stereo WAV, AIFF, FLAC, MP3, Ogg Vorbis or WavPack, up to 120 seconds each. The native tools work with stereo 48 kHz audio internally.
+Native Morph inputs may be mono or stereo WAV, AIFF, FLAC, MP3, Ogg Vorbis or WavPack, up to 120 seconds per file. The native audio pipeline operates at 48 kHz internally.
 
 ## Install
 
-1. Close your DAW. Download the [macOS PKG](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-plugins-macos-arm64.pkg) or [Windows x64 installer](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64-setup.exe); there is also a [Windows portable ZIP](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64.zip).
+1. Close your DAW. From the [1.0.0 release](https://github.com/QenTerra/morph/releases/tag/v1.0.0), download the [macOS PKG](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-plugins-macos-arm64.pkg) or [Windows x64 installer](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64-setup.exe). A [Windows portable ZIP](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64.zip) is also available.
 2. Follow the [installation and verification guide](docs/updates.md). Both installers are unsigned; the macOS package is not notarized and its plug-in bundles are ad-hoc signed.
-3. Rescan the installed format in your DAW and look for **Morph** by **QenTerra**. The 1.1.0 MIDI instrument is a separate development target and is not included in those installers.
+3. Rescan the installed format in your DAW and look for **Morph** by **QenTerra**.
+
+To try the 1.1.0 instrument from source instead, see the [build guide](docs/development.md#build-the-current-source).
+
+## Documentation
+
+| For musicians | For developers |
+| --- | --- |
+| [User Guide: English / Русский](docs/guides/readme.md) | [Build from source](docs/development.md) |
+| [First MIDI patch](docs/instrument-manual.md#first-sound) | [Signal paths and architecture](docs/architecture.md) |
+| [Preset library and sharing](docs/instrument-manual.md#presets) | [Testing and host validation](docs/testing.md) |
+| [Installing and updating](docs/updates.md) | [Release process and corresponding sources](docs/releasing.md) |
+| [Troubleshooting](docs/troubleshooting.md) | [Changelog](CHANGELOG.md) |
 
 ## Privacy and security
 
-No audio is uploaded by either plug-in. The original effect saves source paths; the instrument embeds its source audio in DAW state by default. A portable instrument preset contains shareable audio, not just knob settings. See [Privacy](PRIVACY.md) before sharing projects or presets.
-
-## Development
-
-- [Build the effect and instrument](docs/development.md)
-- [Follow the signal paths](docs/architecture.md)
-- [Run tests and validate a host build](docs/testing.md)
-- [Read the changelog](CHANGELOG.md) or find [matching source for a released binary](docs/releasing.md#corresponding-source)
+Neither plug-in uploads audio. The 1.0.0 effect saves source paths; the instrument embeds its source audio in DAW state by default. A portable instrument preset includes shareable recordings, not just settings. Read [Privacy](PRIVACY.md) and [Terms of Use](TERMS_OF_USE.md) before sharing projects or presets.
 
 ## Contact
 

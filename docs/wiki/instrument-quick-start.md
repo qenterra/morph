@@ -1,6 +1,6 @@
 # Your first instrument patch
 
-This guide is for the **Morph 1.1.0** development source. If your plug-in has four displays and two directional outputs, use the [1.0.0 guide](getting-started.md). The 1.0.0 installer does not install the MIDI instrument.
+This guide is for the **Morph 1.1.0** development source. If your plug-in has four displays and two directional outputs, use the [1.0.0 guide](getting-started.md). The 1.0.0 installer does not install the MIDI instrument. Read the complete illustrated [User Guide (English)](https://github.com/QenTerra/morph/blob/main/docs/guides/morph-1-1-user-guide-en.pdf) or [Руководство на русском](https://github.com/QenTerra/morph/blob/main/docs/guides/morph-1-1-user-guide-ru.pdf) for screenshots and a reference to every control.
 
 1. Add **Morph** (version 1.1.0) to an instrument track. Drop a recording onto **A** and another onto **B**, or choose **Load** on each display. Start with two pitched one-shots whose notes you know. Neither slot is an audio input from another track.
 2. Open **Edit** beside a source. Listen to **Original**, then **Resynth**. Original is the file; Resynth is what the instrument rebuilt from it. Solo **Attack**, **Body** or **Noise** to hear individual parts.
