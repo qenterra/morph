@@ -11,12 +11,18 @@ cmake --build .build/native --config Release --target MorphInstrument_VST3
 
 | Target | Host role |
 | --- | --- |
-| `MorphInstrument_VST3` / `MorphInstrument_AU` | Development MIDI instrument, displayed as **Morph Instrument**. AU is a Music Device. |
-| `Morph_VST3` / `Morph_AU` | Original file processor, displayed as **Morph**. AU is a generator. |
+| `MorphInstrument_VST3` / `MorphInstrument_AU` | Morph 1.1.0 MIDI instrument. AU is a Music Device. |
+| `Morph_VST3` / `Morph_AU` | Morph 1.0.0 file processor. AU is a generator. |
 
-The AU targets exist only on macOS. For an Apple silicon macOS 12+ build, add `-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0` at configure time. The instrument bundles land beneath `.build/native/src/instrument/MorphInstrument_artefacts/`; the original bundles are under `.build/native/Morph_artefacts/`. The configuration/format subdirectories depend on the generator. Nothing is installed automatically. Keep local builds in the ignored `.build/` folder and distribution files in the ignored `dist/` folder.
+Both plug-ins are displayed as **Morph**. In the host, use the MIDI instrument category and version 1.1.0 for the new workflow. The legacy 1.0.0 effect retains its original plug-in identity. The AU targets exist only on macOS. For an Apple silicon macOS 12+ build, add `-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0` at configure time. The instrument bundles land beneath `.build/native/src/instrument/MorphInstrument_artefacts/`; the original bundles are under `.build/native/Morph_artefacts/`. The instrument uses the bundle filenames `Morph 1.1.vst3` and `Morph 1.1.component` so they can coexist with the original `Morph.vst3` and `Morph.component`. Both versions still appear as Morph in the host. The configuration/format subdirectories depend on the generator. Nothing is installed automatically. Keep local builds in the ignored `.build/` folder and distribution files in the ignored `dist/` folder.
 
 The first configure retrieves the [pinned dependencies](dependencies.md) unless you supply local checkouts. Run the [test suite](testing.md) before loading a development bundle in a real project.
+
+## Linux (1.1.0 development target)
+
+Linux VST3 is planned for 1.1.0. There is no Linux release package for 1.0.0. To build the development source on Linux, use a C++20 toolchain, CMake 3.24 or newer, and the system libraries listed in the [pinned JUCE 8.0.8 Linux build requirements](https://github.com/juce-framework/JUCE/blob/8.0.8/docs/Linux%20Dependencies.md). Run the `MorphInstrument_VST3` build above; AU is macOS-only. Build for the same architecture as the host and verify a local build in that host before relying on it.
+
+For a manual local test, close your host, copy the complete instrument VST3 bundle (including all subdirectories) into a directory your host scans, such as `~/.vst3/`, and rescan. Do not copy only the inner shared object. The planned Linux release will have its own download, platform requirements and checksum; no compatibility or installer is promised by this source-build procedure.
 
 ## Reproduce a 1.0.0 download
 
@@ -40,7 +46,7 @@ Follow each archive’s exact offline-build instructions; point CMake’s `FETCH
 
 ## Product website
 
-The website demonstrates the original two-result processor, not Morph Instrument. The static site and browser-local processor live in `website/`. The `website/instrument/` component recreates the native Morph interface using the released cabinet, screen and control artwork, with real browser controls. No build tool or application server is needed. Serve that directory over HTTP (see [Testing](testing.md)); a filesystem URL cannot reliably start the module worker. The `website/dsp/` implementation is a JavaScript port of the regular Morph DSP. Browser codecs replace the native decoder, and the website deliberately caps inputs at 60 seconds and 32 MiB. WAV and MP3 are recommended in the browser; WavPack is supported by the native plug-in only. The native plug-in remains a separate release artifact with its 120-second input limit.
+The website demonstrates the released 1.0.0 two-result processor, not the 1.1.0 MIDI instrument. The static site and browser-local processor live in `website/`. The `website/instrument/` component recreates the native Morph interface using the released cabinet, screen and control artwork, with real browser controls. No build tool or application server is needed. Serve that directory over HTTP (see [Testing](testing.md)); a filesystem URL cannot reliably start the module worker. The `website/dsp/` implementation is a JavaScript port of the regular Morph DSP. Browser codecs replace the native decoder, and the website deliberately caps inputs at 60 seconds and 32 MiB. WAV and MP3 are recommended in the browser; WavPack is supported by the native plug-in only. The native plug-in remains a separate release artifact with its 120-second input limit.
 
 GitHub Pages packages only `website/` from protected `main` after the website checks pass. `python3 scripts/build-website.py --output /tmp/morph-website` produces the deployment artifact: its root HTML refers to one immutable content-addressed `revision/<sha256>/` directory. Every asset, nested module, worker and CSS-relative URL stays in that directory, so an older browser cache cannot mix files from different revisions. The deployment retains up to three prior versioned snapshots for in-flight cached pages without exposing unversioned asset aliases. The `v1.0.0` tag and native downloads remain independent of website updates.
 

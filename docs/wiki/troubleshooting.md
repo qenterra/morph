@@ -1,10 +1,10 @@
 # Troubleshooting
 
-## Morph Instrument 1.1.0
+## Morph 1.1.0
 
 | Symptom | Check |
 | --- | --- |
-| My DAW shows two lower waveform displays instead of a keyboard | You opened **Morph 1.0.0**, not **Morph Instrument**. The 1.0.0 installers do not contain the instrument. A build of the instrument appears separately in the host’s instrument list. |
+| My DAW shows two lower waveform displays instead of a keyboard | You opened **Morph 1.0.0**, not the **Morph 1.1.0** MIDI instrument. The 1.0.0 installers do not contain the instrument. Look for Morph 1.1.0 in the host’s instrument category. |
 | No sound from MIDI | Load at least one source, wait for analysis, and try the on-screen keyboard. If that works, check the DAW instrument track, incoming MIDI and its monitor settings. |
 | The pitch is wrong; the ends do not sound like the files | Compare each source’s **Original** and **Resynth**. Check **Root** in both slots and compare with all traits linked, **Morph Mod** set to **Manual**, at the same MIDI note. Chords and noise may not have a meaningful single root. |
 | Turning Morph does not move a trait | Close that trait’s chain to link it. If the main dial is not active, select **Manual** in **Morph Mod**. |

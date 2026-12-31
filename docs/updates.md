@@ -25,9 +25,11 @@ Run the [installer](https://github.com/QenTerra/morph/releases/download/v1.0.0/m
 
 For a manual installation, close your host and copy the whole `Morph.vst3` directory from the ZIP into the common VST3 directory. Do not copy only its inner binary. Keep the included licenses and notices. To remove an installer-managed copy, use Windows **Settings → Apps → Installed apps → Morph (VST3 x64)**, then rescan. For a manually copied bundle, remove only that bundle and rescan.
 
-## Morph Instrument development builds
+## Morph 1.1.0 development builds
 
-The released packages above install only **Morph**. The separately named **Morph Instrument** target accepts MIDI and has its own plug-in identity; it will not open in place of Morph in old sessions. For a development build, follow the [build guide](development.md#build-the-current-source). To archive a patch, [save a portable preset or embed its audio in the DAW project](instrument-manual.md#project-recall-and-portability) before removing the development build or its local cache.
+The released packages above install **Morph 1.0.0**. The 1.1.0 build is also called **Morph**, but accepts MIDI and has its own plug-in identity; it will not open in place of the 1.0.0 effect in old sessions. To keep both on the same machine, preserve the original `Morph.vst3` or `Morph.component`. The development build’s separate `Morph 1.1.vst3` and `Morph 1.1.component` bundle filenames are for coexistence, not a second product name. For a development build, follow the [build guide](development.md#build-the-current-source). To archive a patch, [save a portable preset or embed its audio in the DAW project](instrument-manual.md#project-recall-and-portability) before removing the development build or its local cache.
+
+Linux VST3 is planned for 1.1.0; there is no Linux installer for 1.0.0. Follow the [Linux development build instructions](development.md#linux-110-development-target) only for local testing.
 
 ## Protect existing projects
 

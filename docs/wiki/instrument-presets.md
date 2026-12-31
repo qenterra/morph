@@ -1,6 +1,6 @@
 # Presets and project recall
 
-A **Morph Instrument 1.1.0** preset is a playable patch. It stores the source audio that was loaded, the blend and performance settings, source edits, preview note settings and the patch's metadata. A WAV export is audio from one note; it cannot reopen the patch.
+A **Morph 1.1.0** preset is a playable patch. It stores the source audio that was loaded, the blend and performance settings, source edits, preview note settings and the patch's metadata. A WAV export is audio from one note; it cannot reopen the patch.
 
 ## Browse and save
 

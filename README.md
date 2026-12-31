@@ -13,14 +13,14 @@
 
 | | What you get | Where to start |
 | --- | --- | --- |
-| **Morph Instrument 1.1.0** (in development) | One hybrid patch you can play over MIDI, edit and save with its samples. | [Instrument manual](docs/instrument-manual.md) or [build from source](docs/development.md#build-the-current-source) |
+| **Morph 1.1.0** (in development) | One hybrid patch you can play over MIDI, edit and save with its samples. | [Instrument manual](docs/instrument-manual.md) or [build from source](docs/development.md#build-the-current-source) |
 | **Morph 1.0.0** (current download) | Two directional WAVs: one following A’s timing and the other following B’s. | [Effect manual](docs/user-manual.md) or [installation](#install) |
 
-The two plug-ins have different host identities. Building the instrument does not replace the original Morph in an existing session. The public installers and the browser preview offer the original two-result workflow.
+Both versions use the name **Morph**, but the 1.1.0 MIDI instrument has a different plug-in identity from the 1.0.0 effect. Use the instrument track for new patches; keep the original effect available to reopen older sessions. The build uses versioned bundle filenames so it can coexist with the old effect. The public installers and the browser preview offer the original two-result workflow.
 
-## Morph Instrument
+## Morph 1.1.0
 
-![Morph Instrument showing a pluck and a bass feeding one playable result, with its amplitude envelope open](docs/assets/morph-instrument-envelope.webp)
+![Morph 1.1.0 showing a pluck and a bass feeding one playable result, with its amplitude envelope open](docs/assets/morph-instrument-envelope.webp)
 
 *Native 1.1.0 development interface with two synthetic test sounds, not a factory preset.*
 
@@ -49,13 +49,15 @@ These are the available **1.0.0** downloads:
 | macOS 12 or later | Apple silicon (arm64) | VST3, AU generator |
 | Windows | x64 | VST3 |
 
+For **Morph 1.1.0**, VST3 on Linux is planned alongside the existing macOS VST3/AU and Windows VST3 targets. There is no public Linux installer in 1.0.0. See the [build guide](docs/development.md#build-the-current-source) for the development source.
+
 Select a host that supports your format. Native inputs can be mono or stereo WAV, AIFF, FLAC, MP3, Ogg Vorbis or WavPack, up to 120 seconds each. The native tools work with stereo 48 kHz audio internally.
 
 ## Install
 
 1. Close your DAW. Download the [macOS PKG](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-plugins-macos-arm64.pkg) or [Windows x64 installer](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64-setup.exe); there is also a [Windows portable ZIP](https://github.com/QenTerra/morph/releases/download/v1.0.0/morph-1.0.0-windows-x64.zip).
 2. Follow the [installation and verification guide](docs/updates.md). Both installers are unsigned; the macOS package is not notarized and its plug-in bundles are ad-hoc signed.
-3. Rescan the installed format in your DAW and look for **Morph** by **QenTerra**. **Morph Instrument** is a separate development target and is not included in those installers.
+3. Rescan the installed format in your DAW and look for **Morph** by **QenTerra**. The 1.1.0 MIDI instrument is a separate development target and is not included in those installers.
 
 ## Privacy and security
 

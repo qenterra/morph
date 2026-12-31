@@ -1,6 +1,6 @@
 # Morph 1.0.0 user manual
 
-Looking for the keyboard and presets? Those belong to the separate [Morph Instrument development target](instrument-manual.md), not the released 1.0.0 plug-in.
+Looking for the keyboard and presets? Those belong to the [MIDI instrument in Morph 1.1.0](instrument-manual.md), not the released 1.0.0 plug-in.
 
 Morph uses one recording to shape the tone of another. Load two files and it renders the pair in both directions. You choose which result to bring back to your session.
 

@@ -3,7 +3,7 @@
 - [Home](Home.md)
 - [Troubleshooting](troubleshooting.md)
 
-## Morph Instrument 1.1.0
+## Morph 1.1.0
 
 - [Quick start and root notes](instrument-quick-start.md)
 - [Blend controls](instrument-blend.md)

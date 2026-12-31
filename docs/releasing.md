@@ -1,6 +1,6 @@
 # Release process
 
-The public release is Morph 1.0.0. The separate Morph Instrument 1.1.0 target on the development branch is not included in the installers below.
+The public release is Morph 1.0.0. The 1.1.0 MIDI instrument target on the development branch is not included in the installers below. Linux VST3 is planned for 1.1.0, not a released 1.0.0 binary.
 
 ## Corresponding source
 

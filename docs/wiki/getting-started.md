@@ -1,6 +1,6 @@
 # Getting started
 
-This page installs **Morph 1.0.0**, the released plug-in with two directional renders. To play a hybrid patch with MIDI, see [Morph Instrument quick start](instrument-quick-start.md); that instrument is not included in the installers below.
+This page installs **Morph 1.0.0**, the released plug-in with two directional renders. To play a hybrid patch with MIDI, see [Morph 1.1.0 quick start](instrument-quick-start.md); that instrument is not included in the installers below.
 
 ## Install on macOS
 

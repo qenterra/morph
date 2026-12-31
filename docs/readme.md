@@ -1,12 +1,12 @@
 # Morph documentation
 
-Choose the guide for the name shown in your DAW. The [public downloads](https://github.com/QenTerra/morph/releases/tag/v1.0.0) install **Morph 1.0.0**. **Morph Instrument 1.1.0** is a separate instrument built from the development source.
+Choose the guide for the version and plug-in category shown in your DAW. Both are named Morph. The [public downloads](https://github.com/QenTerra/morph/releases/tag/v1.0.0) install **Morph 1.0.0**. **Morph 1.1.0** is the MIDI instrument built from the development source.
 
 ## For musicians
 
 | I want to… | Guide |
 | --- | --- |
-| Make a playable patch from two samples | [Morph Instrument: first sound](instrument-manual.md#first-sound) |
+| Make a playable patch from two samples | [Morph 1.1.0: first sound](instrument-manual.md#first-sound) |
 | Shape individual traits, notes or attacks | [Control a hybrid](instrument-manual.md#control-a-hybrid) |
 | Save sounds with their samples or share a bank | [Instrument presets](instrument-manual.md#presets) |
 | Export both A → B and B → A from the released plug-in | [Morph 1.0.0 manual](user-manual.md) |

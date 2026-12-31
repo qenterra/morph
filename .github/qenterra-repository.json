@@ -20,7 +20,7 @@
   "current_version": "1.0.0",
   "default_branch": "main",
   "dependabot_ecosystem": "none",
-  "description": "Hybrid sample resynthesis and sound morphing. Morph Instrument 1.1 is in development; Morph 1.0 is available.",
+  "description": "Hybrid sample resynthesis and sound morphing. Morph 1.1 is in development; Morph 1.0 is available.",
   "documentation_root": "docs",
   "ecosystem": "cpp-cmake",
   "exceptions": [

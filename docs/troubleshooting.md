@@ -2,9 +2,9 @@
 
 ## Which plug-in is open?
 
-**I installed the release but cannot find the keyboard or presets.** The 1.0.0 download is **Morph**, the original two-result processor. The separate **Morph Instrument** development target has the keyboard, editable envelope and preset browser. See [building from source](development.md#build-the-current-source).
+**I installed the release but cannot find the keyboard or presets.** The 1.0.0 download is **Morph**, the original two-result processor. The **Morph 1.1.0** MIDI instrument has the keyboard, editable envelope and preset browser. See [building from source](development.md#build-the-current-source).
 
-**The instrument is silent.** Load a source, wait for analysis and press the on-screen keyboard. If that works but the DAW track stays silent, put Morph Instrument in an instrument slot, route MIDI to that track and check monitoring. Audio sidechain sends are not sources. A patch selected for browser preview is not loaded until you choose **Load**.
+**The instrument is silent.** Load a source, wait for analysis and press the on-screen keyboard. If that works but the DAW track stays silent, put Morph 1.1.0 in an instrument slot, route MIDI to that track and check monitoring. Audio sidechain sends are not sources. A patch selected for browser preview is not loaded until you choose **Load**.
 
 **The instrument does not sound identical to the recording at 0% or 100%.** Compare Original and Resynth in the source editor. With traits linked and the same playback settings, the ends select the source reconstructions. Check Root on each source when a blend sounds unexpectedly transposed; noise and chords may not have a single detectable root.
 

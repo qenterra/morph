@@ -2,7 +2,7 @@
 
 Both plug-ins read audio files locally and decode at 48 kHz. Their outputs serve different purposes.
 
-## Morph Instrument 1.1.0
+## Morph 1.1.0
 
 A source is analyzed into tracked tonal components, short attack residues and stereo noise bands. The instrument prepares the source pair outside the audio callback. MIDI notes then drive voices that synthesize one hybrid using the selected [blend traits](instrument-blend.md), timing, root assignments and [note envelope](instrument-performance.md).
 
