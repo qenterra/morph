@@ -311,8 +311,17 @@ InstrumentProcessor::~InstrumentProcessor(){
 }
 bool InstrumentProcessor::isBusesLayoutSupported(const BusesLayout& l)const{return l.getMainInputChannelSet().isDisabled()&&l.getMainOutputChannelSet()==juce::AudioChannelSet::stereo();}
 void InstrumentProcessor::prepareToPlay(double sr,int block){p->sampleRate=std::clamp(sr,8000.,384000.);p->voices.prepare(p->sampleRate,block);
- p->resampler.prepare(p->sampleRate);p->soloVoice.prepare(p->sampleRate);p->playing=Audition::stop;p->lastGen=0;p->lastToken=p->auditionToken.load();p->resetKeys();}
-void InstrumentProcessor::releaseResources(){p->voices.panic();p->resetKeys();p->playing=Audition::stop;p->audible=0;}
+ p->resampler.prepare(p->sampleRate);p->soloVoice.prepare(p->sampleRate);p->lastGen=0;reset();}
+void InstrumentProcessor::reset(){
+ // Hosts can request silence without re-preparing the device. Discard only
+ // already-published keyboard and audition requests; subsequent input is live.
+ p->voices.panic();p->resetKeys();p->rd.store(p->wr.load(std::memory_order_acquire),std::memory_order_release);
+ p->overflow.store(false,std::memory_order_release);
+ p->playing=Audition::stop;p->lastToken=p->auditionToken.load();p->audible.store(0);
+ p->finishedPreview.store(p->browserTicket.load());
+ p->peakHold.store(0.f);p->overloadUntil.store(0);
+}
+void InstrumentProcessor::releaseResources(){reset();}
 void InstrumentProcessor::processBlock(juce::AudioBuffer<float>& out,juce::MidiBuffer& midi){
  juce::ScopedNoDenormals denorm;if(out.getNumChannels()<2){out.clear();midi.clear();return;}for(int c=2;c<out.getNumChannels();++c)out.clear(c,0,out.getNumSamples());
  // Only offline DAW rendering may wait for asynchronous restore. The realtime path never takes this lock.

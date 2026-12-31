@@ -13,7 +13,7 @@ public:
  void previewPreset(preset::Document,int) override; void stopPresetPreview() override;
  PresetState presetState() const override; PresetWriteReceipt presetWriteReceipt() override;
  void setEmbedProjectAudio(bool) override;
- void prepareToPlay(double,int) override; void releaseResources() override; void processBlock(juce::AudioBuffer<float>&,juce::MidiBuffer&) override;
+ void prepareToPlay(double,int) override; void releaseResources() override; void reset() override; void processBlock(juce::AudioBuffer<float>&,juce::MidiBuffer&) override;
  bool isBusesLayoutSupported(const BusesLayout&) const override;
  bool acceptsMidi()const override{return true;} bool producesMidi()const override{return false;} bool isMidiEffect()const override{return false;}
  const juce::String getName()const override{return "Morph Instrument";} bool hasEditor()const override{return true;}
