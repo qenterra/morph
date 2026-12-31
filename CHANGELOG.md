@@ -12,6 +12,7 @@
 ### Fixed
 
 - A host reset now stops audition playback instead of leaving sound running.
+- Correctly display punctuation in status messages, preset actions and library validation errors.
 - Restoring a project handles source names containing control characters.
 - Confirmed WAV saves no longer replace earlier pending saves. Attempts to export onto a source recording, including through a file alias, are rejected.
 
