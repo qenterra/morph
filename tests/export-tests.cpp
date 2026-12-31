@@ -77,6 +77,23 @@ int main() {
                 else require(peakDelta > 0.0001f, "Morph did not change the source");
             }
         }
+        // A transport reset can arrive between a UI request and its first
+        // callback, or during an audition. Both must be silent afterwards.
+        juce::AudioBuffer<float> block(2, 256);
+        juce::MidiBuffer midi;
+        auto peak = [&] { p.processBlock(block, midi); return block.getMagnitude(0, 256); };
+        p.audition(0);
+        require(peak() > .001f, "Source audition did not start");
+        static_cast<juce::AudioProcessor&>(p).reset();
+        require(peak() == 0.f && p.snapshot().previewId == -1, "Host reset left source audition playing");
+        p.audition(2);
+        p.reset();
+        require(peak() == 0.f, "Host reset replayed a pending result audition");
+        p.audition(1);
+        p.releaseResources(); p.prepareToPlay(44100, 256);
+        require(peak() == 0.f, "Device restart replayed an old audition");
+        p.audition(0);
+        require(peak() > .001f, "Host reset swallowed a new audition");
         p.enableDragPreparation(false);
         std::cout << "WAV save/drag agreement, dry and wet directions, replacement, Unicode paths verified.\n";
         return 0;
