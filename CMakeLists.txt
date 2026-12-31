@@ -72,3 +72,6 @@ if(APPLE)
             VERBATIM)
     endforeach()
 endif()
+
+# The instrument is a separate plug-in class; old sessions keep the original effect.
+add_subdirectory(src/instrument)

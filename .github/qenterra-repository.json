@@ -31,6 +31,14 @@
       "reason": "CMake requires this exact filename at the project entry point.",
       "review_trigger": "Review when changing the build system.",
       "rule": "path-naming"
+    },
+    {
+      "approval_source": "Morph project uses the CMake build system.",
+      "owner": "@qenterra",
+      "path_or_setting": "src/instrument/CMakeLists.txt",
+      "reason": "CMake requires this exact filename at an add_subdirectory entry point.",
+      "review_trigger": "Review when changing the build system.",
+      "rule": "path-naming"
     }
   ],
   "github_features": {

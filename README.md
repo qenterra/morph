@@ -10,6 +10,12 @@ Morph lends the spectral character of one file to the other without mixing their
 
 Version **1.0.0** is a local, file-based plug-in available as VST3 and Audio Unit (AU) on macOS and VST3 on Windows. The regular Morph algorithm is the only signal path. There is no model download, MIDI mapping or live audio input. Both installers are unsigned; the macOS package is not notarized and its plug-in bundles are ad-hoc signed. Check the [release notes](https://github.com/QenTerra/morph/releases/tag/v1.0.0) before installing.
 
+### Morph Instrument 1.1.0 (in development)
+
+This branch also builds **Morph Instrument**, a MIDI instrument with a separate plug-in ID. Load two recordings, blend their sound into one playable patch and save it with its sources. Existing sessions continue to use the original Morph effect. The downloads above are still version 1.0.0.
+
+Read the [instrument manual](docs/instrument-manual.md) for MIDI, source editing and portable presets. After the usual CMake configuration, build `MorphInstrument_VST3` or, on macOS, `MorphInstrument_AU`. The binaries are written under `src/instrument/MorphInstrument_artefacts/` in your build directory; nothing is installed automatically.
+
 ## Use Morph
 
 1. **Load A and B.** Drop one file on each upper display, or press its load button. Preview the originals to hear what each one brings.

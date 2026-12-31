@@ -17,11 +17,11 @@ UPSTREAM_SBOM = "ea0221d70f62b0e96cf0dcb81fa5d6f253cf24fc77e4edf62f6079ebfef699b
 UPSTREAM_VALIDATOR = "c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab"
 PREFIX = "morph-1.0.0/"
 BUILD = """Morph 1.0.0 Windows x64, offline build from this directory
-Requirements: Windows x64, Visual Studio 2022 C++ tools and Windows SDK, CMake 3.24+, PowerShell.
+Requirements: Windows x64, Visual Studio 2022 C++ tools, its LLVM (clang-cl) toolset and Windows SDK, CMake 3.24+, PowerShell.
 In PowerShell:
 $d=(Resolve-Path dependencies).Path.Replace('\\','/')
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DMORPH_BUILD_TESTS=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON "-DFETCHCONTENT_SOURCE_DIR_JUCE=$d/juce" "-DFETCHCONTENT_SOURCE_DIR_WAVPACK=$d/wavpack" "-DCMAKE_CXX_FLAGS=/utf-8 /EHsc" -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_CONFIGURATION_TYPES=Release
-cmake --build build --config Release --target Morph_VST3 morph-codec-tests morph-signal-tests morph-interface-tests morph-export-tests
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -T ClangCL -DMORPH_BUILD_TESTS=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON "-DFETCHCONTENT_SOURCE_DIR_JUCE=$d/juce" "-DFETCHCONTENT_SOURCE_DIR_WAVPACK=$d/wavpack" "-DCMAKE_CXX_FLAGS=/utf-8 /EHsc" -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_CONFIGURATION_TYPES=Release
+cmake --build build --config Release --parallel 3
 ctest --test-dir build -C Release --output-on-failure --timeout 120
 For package assembly, see .github/workflows/windows-preview.yml and packaging/windows/.
 Official NSIS 3.10 builder source: https://github.com/nsis-dev/nsis/tree/dcc3cbce29f380c1883cbae7b2fb78b78132ee3c

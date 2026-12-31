@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>Morph Instrument</title>
+  <options customize="always" require-scripts="false" hostArchitectures="arm64"/>
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <volume-check><allowed-os-versions><os-version min="12.0"/></allowed-os-versions></volume-check>
+  <choices-outline><line choice="vst3"/><line choice="au"/></choices-outline>
+  <choice id="vst3" title="VST3 instrument" description="Install Morph Instrument for FL Studio and other VST3 hosts. Your original Morph plug-in is kept." start_selected="true"><pkg-ref id="com.qenterra.morph.instrument.vst3"/></choice>
+  <choice id="au" title="Audio Unit instrument" description="Install Morph Instrument for Logic Pro and other Audio Unit instrument hosts." start_selected="true"><pkg-ref id="com.qenterra.morph.instrument.au"/></choice>
+  <pkg-ref id="com.qenterra.morph.instrument.vst3" version="1.1.0" onConclusion="none">vst3.pkg</pkg-ref>
+  <pkg-ref id="com.qenterra.morph.instrument.au" version="1.1.0" onConclusion="none">au.pkg</pkg-ref>
+</installer-gui-script>
