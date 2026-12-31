@@ -58,19 +58,18 @@ inline void Browser::savePatch(bool as,Callback after){
             auto nextAction=next;hideSheet();saveCaptured(std::move(capture),std::move(nextAction));});
 }
 inline void Browser::saveCaptured(Document doc,Callback after){
-    wait("Saving preset…");auto lib=library;auto user=folder;auto base=host.presetState().active.id;
-    schedule(mailbox,[lib,doc=std::move(doc),user]()mutable{
+    wait("Saving preset…");auto lib=library;auto user=folder;auto acknowledge=host.presetWriteReceipt();
+    schedule(mailbox,[lib,doc=std::move(doc),user,acknowledge]()mutable{
         Data x;x.result=lib->save(doc,x.meta);if(x.result.wasOk()){
-            doc.metadata=x.meta;x.doc=std::move(doc);
+            x.acknowledged=acknowledge&&acknowledge(x.meta,&doc);
             if(x.meta.author.isNotEmpty()){
                 // A failed convenience preference must not undo a committed sound.
                 (void)user.getChildFile("browser-author.txt").replaceWithText(x.meta.author);
             }
         }return x;
-    },[this,base,after=std::move(after)](Data x){
+    },[this,after=std::move(after)](Data x){
         busy=false;if(x.result.failed()){if(!isVisible())open();setNotice(x.result.getErrorMessage(),true);return;}
-        const bool same=host.presetState().active.id==base;
-        if(same)host.presetSaved(x.doc);
+        const bool same=x.acknowledged&&host.presetState().active.id==x.meta.id;
         if(x.meta.author.isNotEmpty())rememberedAuthor=x.meta.author;
         selected=x.meta.id;summaryId={};scan();setNotice("Saved "+x.meta.name);
         if(same&&after)after();
@@ -93,13 +92,12 @@ inline void Browser::editMetadata(bool copy){
     if(copy)base.name+=" Copy";showForm();
     sheet.openForm(copy?Sheet::duplicate:Sheet::edit,copy?"Duplicate preset":"Edit preset details",base,copy?"Duplicate":"Save",
         [this,copy](Metadata m){hideSheet();wait(copy?"Duplicating preset…":"Saving details…");auto lib=library;
-            Document before;bool updatingActive=!copy&&host.presetState().active.id==m.id&&host.capturePreset(before).wasOk();auto context=before.captureContext;
-            schedule(mailbox,[lib,m,copy,updatingActive,context]{Data x;
+            auto acknowledge=copy?EditorHost::PresetWriteReceipt{}:host.presetWriteReceipt();
+            schedule(mailbox,[lib,m,copy,acknowledge]{Data x;
                 x.result=copy?lib->duplicate(m.id,m.name,x.meta):lib->editMetadata(m,x.meta);
-                if(x.result.wasOk()&&updatingActive){x.result=lib->load(x.meta.id,x.doc);x.doc.captureContext=context;}
-                return x;},[this,copy,updatingActive](Data x){
+                if(x.result.wasOk()&&acknowledge)acknowledge(x.meta,nullptr);
+                return x;},[this,copy](Data x){
                     busy=false;if(x.result.failed()){setNotice(x.result.getErrorMessage(),true);scan();return;}
-                    if(updatingActive&&host.presetState().active.id==x.meta.id)host.presetSaved(x.doc);
                     selected=x.meta.id;summaryId={};scan();setNotice(copy?"Preset duplicated":"Details saved");
                 },true);
         });
@@ -109,11 +107,16 @@ inline void Browser::editBatch(){
     for(auto& id:selectedIds)if(auto* e=entry(id);!e||e->factory||e->problem.isNotEmpty())return;
     showForm();sheet.openForm(Sheet::batch,"Edit "+String(selectedIds.size())+" presets",{},"Apply",
         [this,selectedIds](Metadata m){hideSheet();auto lib=library;
-            Document before;auto aid=host.presetState().active.id;bool contains=selectedIds.contains(aid)&&host.capturePreset(before).wasOk();auto context=before.captureContext;
+            auto aid=host.presetState().active.id;
+            auto acknowledge=selectedIds.contains(aid)?host.presetWriteReceipt():EditorHost::PresetWriteReceipt{};
             wait("Updating preset details…");
-            schedule(mailbox,[lib,m,selectedIds,contains,context,aid]{Data d;d.result=lib->batchEdit(selectedIds,m.category.isEmpty()?nullptr:&m.category,m.tags.isEmpty()?nullptr:&m.tags);
-                if(d.result.wasOk()&&contains){d.result=lib->load(aid,d.doc);d.doc.captureContext=context;}return d;},[this,contains,aid](Data d){
-                busy=false;if(d.result.failed())setNotice(d.result.getErrorMessage(),true);else{if(contains&&aid==host.presetState().active.id)host.presetSaved(d.doc);setNotice("Preset details updated");}scan();
+            schedule(mailbox,[lib,m,selectedIds,acknowledge,aid]{
+                std::vector<Metadata> committed;
+                auto result=lib->batchEdit(selectedIds,m.category.isEmpty()?nullptr:&m.category,m.tags.isEmpty()?nullptr:&m.tags,acknowledge?&committed:nullptr);
+                if(result.wasOk()&&acknowledge)
+                    for(auto& entry:committed)if(entry.id==aid){acknowledge(entry,nullptr);break;}
+                return result;},[this](Result result){
+                busy=false;if(result.failed())setNotice(result.getErrorMessage(),true);else setNotice("Preset details updated");scan();
             },true);});
 }
 inline void Browser::init(){

@@ -36,6 +36,17 @@ bool convertMidi(const juce::MidiMessageMetadata& m,Event& e) noexcept {
 }
 struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
  InstrumentProcessor& owner;
+ // A confirmed filesystem write can outlive its editor, but never dereferences
+ // the processor after teardown. No audio callback acquires this gate.
+ struct SaveGate {std::mutex mutex;Impl* target=nullptr;};
+ std::shared_ptr<SaveGate> saveGate=std::make_shared<SaveGate>();
+ struct SaveNotification final:juce::AsyncUpdater {
+   InstrumentProcessor& owner;
+   explicit SaveNotification(InstrumentProcessor& o):owner(o){}
+   void handleAsyncUpdate() override {
+     owner.updateHostDisplay(juce::AudioProcessorListener::ChangeDetails{}.withNonParameterStateChanged(true));
+   }
+ } saveNotification;
  std::array<juce::AudioParameterFloat*,std::size(paramSpecs)> params{};
  mutable std::mutex guard;std::condition_variable cv,offlineReady;std::atomic<std::uint64_t> preparedGeneration{};std::array<bool,2> failedSlots{};Requests req;UiState ui;std::optional<ExportJob> exportJob;
  std::atomic<bool> stopping{};std::atomic<std::uint64_t> phraseRevision{};std::atomic<float> peakHold{};std::atomic<std::int64_t> overloadUntil{},meterTick{};std::atomic<std::uint64_t> gen{1},auditionToken{};std::atomic<int> audible{};
@@ -60,13 +71,14 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
  std::uint64_t lastGen=0,lastToken=0;Audition playing=Audition::stop;
  std::array<std::atomic<unsigned>,128> heldMask{};std::array<std::array<unsigned short,128>,16> held{};
  std::array<Event,128> uiEvents{};std::atomic<unsigned> rd{},wr{};std::atomic<bool> overflow{};
- explicit Impl(InstrumentProcessor& o):owner(o) {
+ explicit Impl(InstrumentProcessor& o):owner(o),saveNotification(o) {
+   saveGate->target=this;
    auto defaults=pack(Settings{});for(size_t i=0;i<params.size();++i){auto s=paramSpecs[i];auto p=std::make_unique<juce::AudioParameterFloat>(
         juce::ParameterID{s.id,1},s.name,juce::NormalisableRange<float>(s.lo,s.hi,s.step),defaults[i]);params[i]=p.get();o.addParameter(p.release());}
    active.id=juce::Uuid{}.toString();active.name="Init";saved.metadata=active;saved.values=config();
    ui.status="Load a source to begin."; worker=std::thread([this]{run();});
  }
- ~Impl(){stopping=true;cv.notify_one();offlineReady.notify_all();if(worker.joinable())worker.join();cancelPendingUpdate();}
+ ~Impl(){stopping=true;cv.notify_one();offlineReady.notify_all();if(worker.joinable())worker.join();cancelPendingUpdate();saveNotification.cancelPendingUpdate();}
  void handleAsyncUpdate() override {
     // JUCE's VST3 controller owns its UI/host-side normalized value cache.
     // Notify only on the message thread, never holding the transaction lock.
@@ -261,7 +273,9 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
  }
 };
 InstrumentProcessor::InstrumentProcessor():AudioProcessor(BusesProperties().withOutput("Output",juce::AudioChannelSet::stereo(),true)),p(std::make_unique<Impl>(*this)){}
-InstrumentProcessor::~InstrumentProcessor()=default;
+InstrumentProcessor::~InstrumentProcessor(){
+ std::lock_guard lock(p->saveGate->mutex);p->saveGate->target=nullptr;
+}
 bool InstrumentProcessor::isBusesLayoutSupported(const BusesLayout& l)const{return l.getMainInputChannelSet().isDisabled()&&l.getMainOutputChannelSet()==juce::AudioChannelSet::stereo();}
 void InstrumentProcessor::prepareToPlay(double sr,int block){p->sampleRate=std::clamp(sr,8000.,384000.);p->voices.prepare(p->sampleRate,block);
  p->resampler.prepare(p->sampleRate);p->soloVoice.prepare(p->sampleRate);p->playing=Audition::stop;p->lastGen=0;p->lastToken=p->auditionToken.load();p->resetKeys();}
@@ -364,10 +378,27 @@ PresetState InstrumentProcessor::presetState()const {
  s.loading=p->loading.load();s.embedAudio=p->embedAudio;s.ticket=p->requestTicket.load();s.completed=p->completedTicket.load();
  s.previewTarget=p->finishedPreview.load()==p->browserTicket.load()?-1:p->browserTarget.load();return s;
 }
-void InstrumentProcessor::presetSaved(const preset::Document& captured){
- {std::lock_guard lock(p->guard);if(captured.captureContext!=p->captureContext)return;
-  p->active=captured.metadata;p->saved=captured;p->forceDirty=false;}
- updateHostDisplay(ChangeDetails{}.withNonParameterStateChanged(true));
+EditorHost::PresetWriteReceipt InstrumentProcessor::presetWriteReceipt(){
+ std::lock_guard lock(p->guard);
+ return [weak=std::weak_ptr<Impl::SaveGate>(p->saveGate),context=p->captureContext,
+         id=p->active.id,revision=p->active.revision](const preset::Metadata& metadata,const preset::Document* sound){
+   auto gate=weak.lock();if(!gate)return false;
+   std::lock_guard lifetime(gate->mutex);auto* impl=gate->target;if(!impl)return false;
+   {
+     std::lock_guard state(impl->guard);
+     if(impl->captureContext!=context||impl->active.id!=id||impl->active.revision!=revision)return false;
+     if(sound){
+       if(sound->captureContext!=context)return false;
+       impl->saved=*sound;impl->forceDirty=false;
+     }else{
+       // A batch can edit another instance's newer revision. Do not silently
+       // adopt that sound as our baseline or defeat a later Save conflict.
+       if(metadata.id!=id||metadata.revision==0||metadata.revision-1!=revision)return false;
+     }
+     impl->saved.metadata=metadata;impl->active=metadata;
+   }
+   impl->saveNotification.triggerAsyncUpdate();return true;
+ };
 }
 void InstrumentProcessor::setEmbedProjectAudio(bool enabled){
  {std::lock_guard lock(p->guard);if(enabled==p->embedAudio)return;p->embedAudio=enabled;}

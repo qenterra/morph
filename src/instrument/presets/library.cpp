@@ -754,11 +754,13 @@ Result Library::restorePrevious(const String &id, Metadata &saved) {
         return Result::ok();
     });
 }
-Result Library::batchEdit(const StringArray &ids, const String *category, const StringArray *tags) {
+Result Library::batchEdit(const StringArray &ids, const String *category, const StringArray *tags,
+                          std::vector<Metadata> *committed) {
     if (ids.isEmpty() || ids.size() > maxBankEntries || (!category && !tags))
         return fail("Invalid batch edit.");
     return work(root, factory, [&](Tx &tx) {
         std::set<String> seen;
+        std::vector<Metadata> changes;
         for (auto &id : ids) {
             auto k = key(id);
             if (!seen.insert(k).second)
@@ -777,8 +779,11 @@ Result Library::batchEdit(const StringArray &ids, const String *category, const 
                 d.metadata.tags = *tags;
             if (auto r = tx.saveDoc(d); r.failed())
                 return r;
+            if (committed) changes.push_back(std::move(d.metadata));
         }
-        return tx.publish();
+        auto result = tx.publish();
+        if (result.wasOk() && committed) *committed = std::move(changes);
+        return result;
     });
 }
 namespace {

@@ -10,7 +10,7 @@ public:
  juce::Result capturePreset(preset::Document&) const override;
  std::uint64_t loadPreset(preset::Document) override;
  void previewPreset(preset::Document,int) override; void stopPresetPreview() override;
- PresetState presetState() const override; void presetSaved(const preset::Document&) override;
+ PresetState presetState() const override; PresetWriteReceipt presetWriteReceipt() override;
  void setEmbedProjectAudio(bool) override;
  void prepareToPlay(double,int) override; void releaseResources() override; void processBlock(juce::AudioBuffer<float>&,juce::MidiBuffer&) override;
  bool isBusesLayoutSupported(const BusesLayout&) const override;

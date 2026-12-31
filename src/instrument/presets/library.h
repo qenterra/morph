@@ -39,8 +39,9 @@ public:
     juce::Result remove(const juce::String& id);  // recoverable trash, no physical purge
     juce::Result restoreDeleted(const juce::String& id);
     juce::Result restorePrevious(const juce::String& id, Metadata& saved);
+    // Optional receipts describe the exact transaction, not a later filesystem scan.
     juce::Result batchEdit(const juce::StringArray& ids, const juce::String* category,
-                           const juce::StringArray* tags);
+                           const juce::StringArray* tags, std::vector<Metadata>* committed = nullptr);
     juce::Result setFavorite(const juce::String& id, bool);
     juce::Result markUsed(const juce::String& id);
     juce::Result importPreset(const juce::File&, ConflictPolicy, ImportReport&);

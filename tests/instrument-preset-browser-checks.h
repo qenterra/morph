@@ -21,10 +21,22 @@ struct PresetUiHost final:Host{
     PresetUiHost(){current.metadata.id=pb::Library::newId();current.metadata.name="Init";current.captureContext=1;status.active=current.metadata;}
     Result capturePreset(pb::Document& out)const override{out=current;return Result::ok();}
     uint64_t loadPreset(pb::Document d)override{++loads;d.captureContext=current.captureContext+1;current=std::move(d);status.active=current.metadata;status.dirty=false;status.completed=++status.ticket;return status.ticket;}
-    void presetSaved(const pb::Document& d)override{require(d.captureContext==current.captureContext,"save lost captured patch identity");++saves;current=d;status.active=d.metadata;status.dirty=false;}
+    std::shared_ptr<ui::patch::Mailbox> receipts=std::make_shared<ui::patch::Mailbox>();
+    PresetWriteReceipt presetWriteReceipt()override{
+        return [this,weak=std::weak_ptr(receipts)](const pb::Metadata& m,const pb::Document* doc){
+            auto box=weak.lock();if(!box)return false;
+            std::optional<pb::Document> sound;if(doc)sound=*doc;
+            std::lock_guard lock(box->mutex);
+            box->results.emplace_back([this,m,sound=std::move(sound)]{
+                if(sound){require(sound->captureContext==current.captureContext,"save lost captured patch identity");++saves;current=*sound;status.dirty=false;}
+                current.metadata=m;status.active=m;
+            });
+            return true;
+        };
+    }
     void previewPreset(pb::Document d,int target)override{require(d.slots[0].audio!=nullptr,"preview missing input");++previews;status.previewTarget=target;}
     void stopPresetPreview()override{++stops;status.previewTarget=-1;}
-    mi::PresetState presetState()const override{return status;}
+    mi::PresetState presetState()const override{ui::patch::deliver(receipts);return status;}
     void setEmbedProjectAudio(bool v)override{status.embedAudio=v;}
 };
 inline pb::Document presetUiFixture(String name,String type,String bank,String author,int index){
@@ -36,7 +48,9 @@ inline pb::Document presetUiFixture(String name,String type,String bank,String a
         d.slots[k].name=k?"impulse.wav":"test-tone.wav";d.slots[k].audio=std::move(a);}
     return d;
 }
+#include "instrument-preset-write-checks.h"
 void presetUiChecks(const File& output={}){
+    if(output==File{})presetWriteChecks();
     PresetUiScratch scope;
     pb::Library lib(scope.dir.getChildFile("User"),scope.dir.getChildFile("Factory"));
     StringArray names={"Amber Wire","Chalk Lines","Folded Glass","Midnight Brass","Paper Keys","Soft Relay","Velvet Current","Violet Circuit"};

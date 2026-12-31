@@ -3,7 +3,7 @@
 
 namespace morph::instrument::ui::patch {
 class Browser final:public Component,private ListBoxModel,public FileDragAndDropTarget,public DragAndDropContainer{
-    struct Data {Result result=Result::ok();preset::Document doc;preset::Metadata meta;preset::ImportReport report;};
+    struct Data {Result result=Result::ok();preset::Document doc;preset::Metadata meta;preset::ImportReport report;bool acknowledged=false;};
     struct Inventory {Result result=Result::ok();std::vector<preset::Entry> entries;String author;};
     struct Probe {Result result=Result::ok();preset::Summary summary;};
     using Entry=preset::Entry;using Metadata=preset::Metadata;using Library=preset::Library;using Document=preset::Document;
@@ -108,6 +108,8 @@ public:
         if(k.getModifiers().isCommandDown()&&k.getKeyCode()=='F'){if(getPeer())search.grabKeyboardFocus();return true;}
         if(k==KeyPress::returnKey&&current()){requestLoad(selected);return true;}return false;
     }
+    void editMetadata(bool copy);
+    void editBatch();
     void saveFromShortcut(bool as){savePatch(as);}
     bool isInterestedInFileDrag(const StringArray& f)override{return f.size()==1&&(f[0].endsWithIgnoreCase(".morphpreset")||f[0].endsWithIgnoreCase(".morphbank"));}
     void fileDragEnter(const StringArray& f,int,int)override{dragOver=isInterestedInFileDrag(f);repaint();}
@@ -252,8 +254,6 @@ private:
     void saveCaptured(Document doc,Callback after);
     void favorite(String id);
     void mutate(std::function<Result()> operation,String success,Callback after={});
-    void editMetadata(bool copy);
-    void editBatch();
     void init();
     void importFile(File f,preset::ConflictPolicy policy);
     void chooseImport();

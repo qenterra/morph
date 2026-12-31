@@ -2,6 +2,7 @@
 #include "contract.h"
 #include "presets/preset.h"
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <functional>
 namespace morph::instrument {
 struct Wave { static constexpr size_t bins=256; std::array<float,bins> lo{},hi{}; bool valid=false; };
 enum class Audition : unsigned { stop, originalA, rebuiltA, originalB, rebuiltB, result, attackA, bodyA, noiseA, attackB, bodyB, noiseB };
@@ -37,9 +38,13 @@ public:
     virtual void stopPresetPreview() {}
     virtual PresetState presetState() const {return {};}
     virtual void setEmbedProjectAudio(bool) {}
-    // After a successful save, use the captured document with committed metadata.
-    // Edits made after capture remain dirty.
-    virtual void presetSaved(const preset::Document&) {}
+    // Capture while the editor is alive, call on the worker only after the
+    // transaction commits. Null sound means metadata changed, not the sound.
+    using PresetWriteReceipt=std::function<bool(const preset::Metadata&,const preset::Document* sound)>;
+    virtual PresetWriteReceipt presetWriteReceipt() { return {}; }
+    void presetSaved(const preset::Document& sound) {
+        if(auto receipt=presetWriteReceipt())receipt(sound.metadata,&sound);
+    }
     virtual void exportWav(const juce::File&)=0;
 };
 juce::AudioProcessorEditor* makeInstrumentEditor(juce::AudioProcessor&,EditorHost&);
