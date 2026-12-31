@@ -9,7 +9,7 @@ namespace morph::instrument::ui {
 class Source final:public Component,public FileDragAndDropTarget{
     const int id;
 public:
-    DigitalButton load,edit,root;Key preview;Scope wave;String name;std::function<void(const File&)> drop;
+    DigitalButton load,edit,root;TransportKey preview{skin::Cap::playSource,skin::Cap::stopSource};Scope wave;String name;std::function<void(const File&)> drop;
     explicit Source(int i):id(i),wave(i!=0,false){
         const auto suffix=String(i),letter=String(i?"B":"A");
         identify(wave,"source-wave-"+suffix,"Choose or drop source "+letter);wave.setTooltip("Drop an audio file or click to browse");
@@ -140,7 +140,7 @@ class Editor final:public AudioProcessorEditor,private Timer,public FileDragAndD
     static constexpr int mainWidth=900,mainHeight=908;
     EditorHost& host;AutomationTouches touches;Surface surface;patch::Header presetHeader;patch::Browser presetBrowser;
     Source a{0},b{1};Scope result{false,true};Envelope env;Keybed piano;
-    ChoiceStrip alignment,scopeView;DigitalButton save;Key play,stop;
+    ChoiceStrip alignment,scopeView;DigitalButton save;TransportKey play{skin::Cap::playResult,skin::Cap::stopResult},stop{skin::Cap::stopResult,skin::Cap::stopResult};
     LabelHit lower{"Piano octave down"},upper{"Piano octave up"},logo{"About Morph"};
     InstrumentAbout about{JucePlugin_VersionString};
     morphui::Dial morph{morphui::DialRole::morph},out{morphui::DialRole::output};
