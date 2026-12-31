@@ -5,6 +5,7 @@ class InstrumentProcessor final : public juce::AudioProcessor,public EditorHost 
 public:
  InstrumentProcessor(); ~InstrumentProcessor() override;
  UiState readUI() const override; void changeSettings(const Settings&) override; void editSettings(const Settings&,const Settings&) override; void editSource(int,const SourceEdit&) override;
+ void parameterTouch(std::string_view,bool) override;
  void openSource(int,const juce::File&) override; void removeSource(int) override; void audition(Audition) override;
  void keyboard(int,bool,float) override; void exportSettings(int,float,float) override; void exportWav(const juce::File&) override;
  juce::Result capturePreset(preset::Document&) const override;

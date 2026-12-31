@@ -53,6 +53,7 @@ struct Host:mi::EditorHost{
         const auto old=mi::pack(before),next=mi::pack(after);auto live=mi::pack(s.settings);
         for(size_t i=0;i<live.size();++i)if(old[i]!=next[i])live[i]=next[i];s.settings=mi::unpack(live);
     }
+    void parameterTouch(std::string_view,bool)override{}
     void editSource(int i,const mi::SourceEdit& e)override{s.sourceEdits[(size_t)i]=e;}
     void openSource(int i,const File& f)override{s.names[i]=f.getFileName();s.sources[i].valid=true;}
     void removeSource(int i)override{s.names[i]={};s.sources[i].valid=false;}
@@ -64,6 +65,7 @@ struct Host:mi::EditorHost{
 Component* find(Component& parent,const String& id){if(parent.getComponentID()==id)return &parent;for(auto*c:parent.getChildren())if(auto* match=find(*c,id))return match;return nullptr;}
 template<class T> T& as(Component& p,String id){auto* c=dynamic_cast<T*>(find(p,id));require(c!=nullptr,"Missing required control");return *c;}
 void click(Component& p,String id){auto& b=as<Button>(p,id);if(!b.isEnabled())throw std::runtime_error(("Disabled action: "+id).toStdString());b.onClick();}
+#include "instrument-gesture-checks.h"
 void shot(Component& c,const File& path,float scale=1.f){
     auto image=c.createComponentSnapshot(c.getLocalBounds(),true,scale);auto stream=path.createOutputStream();
     require(stream!=nullptr,"Screenshot permission");stream->setPosition(0);stream->truncate();require(PNGImageFormat().writeImageToStream(image,*stream),"Screenshot encoding");}
@@ -266,4 +268,4 @@ void captureRealSources(const File& a,const File& b,const File& output){
 #include "instrument-preset-browser-checks.h"
 #include "instrument-dialog-polish-checks.h"
 }
-int main(int argc,char** argv){try{ScopedJuceInitialiser_GUI gui;morphOpticsChecks();envelopeDragOwnership();StringArray paths;for(int i=1;i<argc;++i)paths.add(String::fromUTF8(argv[i]));if(paths.size()==2&&paths[0]=="--dialog-shots"){checkDialogPresentation(File(paths[1]));return 0;}if(paths.isEmpty())checkDialogPresentation();if(paths.size()>=1&&paths[0]=="--preset-browser"){presetUiChecks(paths.size()>1?File(paths[1]):File{});return 0;} PresetUiScratch isolation;if(paths.size()==4&&paths[0]=="--capture-sources")captureRealSources(File(paths[1]),File(paths[2]),File(paths[3]));else {exercise(paths);if(paths.isEmpty())presetUiChecks();}std::cout<<"Instrument editor: control wiring, geometry, MIDI lifecycle and envelope checks passed.\n";return 0;}catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}
+int main(int argc,char** argv){try{ScopedJuceInitialiser_GUI gui;nativeAutomationGestures();morphOpticsChecks();envelopeDragOwnership();StringArray paths;for(int i=1;i<argc;++i)paths.add(String::fromUTF8(argv[i]));if(paths.size()==2&&paths[0]=="--dialog-shots"){checkDialogPresentation(File(paths[1]));return 0;}if(paths.isEmpty())checkDialogPresentation();if(paths.size()>=1&&paths[0]=="--preset-browser"){presetUiChecks(paths.size()>1?File(paths[1]):File{});return 0;} PresetUiScratch isolation;if(paths.size()==4&&paths[0]=="--capture-sources")captureRealSources(File(paths[1]),File(paths[2]),File(paths[3]));else {exercise(paths);if(paths.isEmpty())presetUiChecks();}std::cout<<"Instrument editor: control wiring, geometry, MIDI lifecycle and envelope checks passed.\n";return 0;}catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}

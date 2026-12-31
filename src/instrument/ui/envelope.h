@@ -7,6 +7,8 @@ namespace morph::instrument::ui {
 class Envelope final:public Component,public SettableTooltipClient{
 public:
     AHDSR values; std::function<void(AHDSR,AHDSR)> changed;
+    std::function<void()> dragEnded;
+    bool dragging=false;
     int selected=0;
     Envelope(){
         identify(*this,"amplitude-envelope","Result amplitude envelope");
@@ -80,8 +82,9 @@ public:
         // and the envelope. Scope deliberately omits this layer in envelope mode.
         skin::draw(gr,skin::Part::crtGlass,getLocalBounds().toFloat(),.47f);
     }
-    void mouseDown(const MouseEvent& e)override{if(!e.mods.isLeftButtonDown())return;grabKeyboardFocus();selected=nearest(e.position);origin=values;anchor=lens().unproject(e.position);describe();}
+    void mouseDown(const MouseEvent& e)override{if(!e.mods.isLeftButtonDown())return;dragging=true;grabKeyboardFocus();selected=nearest(e.position);origin=values;anchor=lens().unproject(e.position);describe();}
     void mouseDrag(const MouseEvent& e)override{
+        if(!dragging)return;
         const auto delta=lens().unproject(e.position)-anchor;
         const auto previous=values;const auto scale=e.mods.isShiftDown()?.2f:1.f;
         if(selected>=4){
@@ -107,6 +110,10 @@ public:
             if(selected==2)values.sustain=jlimit(0.f,1.f,origin.sustain-delta.y*scale/(graphBottom-graphTop));
         }emit(previous);
     }
+    void cancelDrag(){if(!dragging)return;dragging=false;if(dragEnded)dragEnded();}
+    void mouseUp(const MouseEvent&)override{cancelDrag();}
+    void visibilityChanged()override{if(!isVisible())cancelDrag();}
+    void enablementChanged()override{if(!isEnabled())cancelDrag();}
     void mouseMove(const MouseEvent& e)override{if(!hasKeyboardFocus(false)){selected=nearest(e.position);describe();}}
     bool keyPressed(const KeyPress& k)override{
         auto c=k.getKeyCode();auto ch=k.getTextCharacter();

@@ -1,8 +1,10 @@
 #pragma once
 #include "digital-controls.h"
+#include "automation-touch.h"
 namespace morph::instrument::ui {
 class Mapping:public Component,public SettableTooltipClient{
 public:
+    std::function<void()> dragEnded;bool dragging=false;
     Modulation m; std::function<void(Modulation,Modulation)> change;
     Mapping(){identify(*this,"mod-plot","Morph mapping curve");setTooltip("Drag the left / right point to set A-B limits or the middle point to shape. [ and ] select points; arrows adjust.");setDescription(getTooltip());}
     Rectangle<float> box()const{return getLocalBounds().toFloat().reduced(12,10);}
@@ -18,8 +20,12 @@ public:
         if(!isEnabled())return;
         for(int i=0;i<3;++i){auto dot=Rectangle<float>(7,7).withCentre(at(i*.5f,y(i*.5f)));if(i==1)g.drawEllipse(dot,1.3f);else g.fillEllipse(dot);if(hasKeyboardFocus(false)&&i==picked)g.drawEllipse(dot.expanded(2),1);}
     }
-    void mouseDown(const MouseEvent&e)override{grabKeyboardFocus();auto b=box();float x=(e.position.x-b.getX())/b.getWidth();picked=x<.25?0:(x>.75?2:1);mouseDrag(e);}
-    void mouseDrag(const MouseEvent&e)override{auto previous=m;auto b=box();float v=jlimit(0.f,1.f,(b.getBottom()-e.position.y)/b.getHeight());if(picked==0)m.low=v;else if(picked==2)m.high=v;else if(std::abs(m.high-m.low)>.01f)m.curve=jlimit(.1f,8.f,std::log(jlimit(.003f,.997f,(v-m.low)/(m.high-m.low)))/std::log(.5f));send(previous);}
+    void mouseDown(const MouseEvent&e)override{if(!e.mods.isLeftButtonDown())return;dragging=true;grabKeyboardFocus();auto b=box();float x=(e.position.x-b.getX())/b.getWidth();picked=x<.25?0:(x>.75?2:1);mouseDrag(e);}
+    void mouseDrag(const MouseEvent&e)override{if(!dragging)return;auto previous=m;auto b=box();float v=jlimit(0.f,1.f,(b.getBottom()-e.position.y)/b.getHeight());if(picked==0)m.low=v;else if(picked==2)m.high=v;else if(std::abs(m.high-m.low)>.01f)m.curve=jlimit(.1f,8.f,std::log(jlimit(.003f,.997f,(v-m.low)/(m.high-m.low)))/std::log(.5f));send(previous);}
+    void cancelDrag(){if(!dragging)return;dragging=false;if(dragEnded)dragEnded();}
+    void mouseUp(const MouseEvent&)override{cancelDrag();}
+    void visibilityChanged()override{if(!isVisible())cancelDrag();}
+    void enablementChanged()override{if(!isEnabled())cancelDrag();}
     bool keyPressed(const KeyPress& k)override{
         if(k.getTextCharacter()=='['||k.getTextCharacter()==']'){picked=(picked+(k.getTextCharacter()==']'?1:2))%3;repaint();return true;}
         if(k!=KeyPress::upKey&&k!=KeyPress::downKey)return false;auto previous=m;float d=k==KeyPress::upKey?.02f:-.02f;
@@ -28,7 +34,7 @@ public:
 private:int picked=1;void send(Modulation previous){if(change)change(previous,m);repaint();}
 };
 class Performance final:public Component{
-    EditorHost& host;
+    EditorHost& host;AutomationTouches& touches;
     ChoiceStrip driver,playback,voices,headroom; Mapping plot;
     NumberField seconds,start,end,loNote,hiNote,bend,sensitivity,glide;
     bool syncing=false;
@@ -41,7 +47,7 @@ class Performance final:public Component{
     }
 public:
     std::function<void()> onSettingsEdited;
-    explicit Performance(EditorHost& h):host(h){
+    Performance(EditorHost& h,AutomationTouches& t):host(h),touches(t){
         setComponentID("performance-strip");setName("Morph modulation, playback and performance");
         setFocusContainerType(FocusContainerType::keyboardFocusContainer);
         driver.setup("mod-source","Morph modulation",{{"Manual",59},{"Time",49},{"Velocity",66},{"Note",48}});
@@ -66,8 +72,13 @@ public:
         playback.onChoice=[this](int i){edit([&](auto& s){s.playback=Playback(i);});};
         voices.onChoice=[this](int i){edit([&](auto& s){s.mono=i==0;});};
         headroom.onChoice=[this](int i){edit([&](auto& s){s.polyHeadroom=i!=0;});};
+        touches.bind(glide,"glide");touches.bind(bend,"bend");touches.bind(sensitivity,"velocitySensitivity");
+        touches.bind(seconds,"modSeconds");touches.bind(start,"loopStart");touches.bind(end,"loopEnd");
+        touches.bind(loNote,"modLowNote");touches.bind(hiNote,"modHighNote");
+        plot.dragEnded=[this]{touches.end(plot);};
         plot.change=[this](Modulation old,Modulation next){if(syncing)return;auto before=host.readUI().settings;
             before.modulation=old;auto after=before;after.modulation=next;
+            if(plot.dragging)touches.beginChanged(plot,before,after);
             host.editSettings(before,after);if(onSettingsEdited)onSettingsEdited();};
         glide.onValueChange=[this]{edit([&](auto& s){s.glideSeconds=(float)glide.getValue();});};
         bend.onValueChange=[this]{edit([&](auto& s){s.bendSemitones=(float)bend.getValue();});};
@@ -78,6 +89,7 @@ public:
         loNote.onValueChange=[this]{edit([&](auto& s){s.modulation.lowNote=std::min(s.modulation.highNote-1,(int)loNote.getValue());});};
         hiNote.onValueChange=[this]{edit([&](auto& s){s.modulation.highNote=std::max(s.modulation.lowNote+1,(int)hiNote.getValue());});};
     }
+    void cancelDrag(){plot.cancelDrag();}
     void sync(const Settings& s){
         syncing=true;driver.select(int(s.modulation.source));playback.select(int(s.playback));voices.select(s.mono?0:1);headroom.select(s.polyHeadroom?1:0);
         const bool automatic=s.modulation.source!=ModSource::manual;

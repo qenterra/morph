@@ -1,5 +1,6 @@
 #pragma once
 #include "contract.h"
+#include <string_view>
 #include "presets/preset.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <functional>
@@ -27,6 +28,8 @@ public:
     // UI deltas own only the parameters they actually edited, not every
     // value read into an earlier snapshot of concurrent host automation.
     virtual void editSettings(const Settings& before,const Settings& after)=0;
+    // Human control contact, not a bulk recall or incoming DAW automation.
+    virtual void parameterTouch(std::string_view id,bool begin)=0;
     virtual void editSource(int,const SourceEdit&)=0;
     virtual void openSource(int, const juce::File&)=0; virtual void removeSource(int)=0;
     virtual void audition(Audition)=0; virtual void keyboard(int note,bool down,float velocity)=0;

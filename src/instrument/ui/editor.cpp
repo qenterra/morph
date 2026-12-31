@@ -138,7 +138,7 @@ public:
 };
 class Editor final:public AudioProcessorEditor,private Timer,public FileDragAndDropTarget{
     static constexpr int mainWidth=900,mainHeight=908;
-    EditorHost& host;Surface surface;patch::Header presetHeader;patch::Browser presetBrowser;
+    EditorHost& host;AutomationTouches touches;Surface surface;patch::Header presetHeader;patch::Browser presetBrowser;
     Source a{0},b{1};Scope result{false,true};Envelope env;Keybed piano;
     ChoiceStrip alignment,scopeView;DigitalButton save;Key play,stop;
     LabelHit lower{"Piano octave down"},upper{"Piano octave up"},logo{"About Morph"};
@@ -157,7 +157,7 @@ class Editor final:public AudioProcessorEditor,private Timer,public FileDragAndD
     void label(Label& l,String title,float size,bool bold=false){surface.addAndMakeVisible(l);l.setText(title,dontSendNotification);l.setFont(font(size,bold));l.setColour(Label::textColourId,ink::text);l.setBorderSize({});l.setMinimumHorizontalScale(1.f);l.setInterceptsMouseClicks(false,false);}
     template<class F> void change(F f){if(updating)return;const auto before=host.readUI().settings;auto s=before;f(s);host.editSettings(before,s);refresh();}
 public:
-    Editor(AudioProcessor& processor,EditorHost& h):AudioProcessorEditor(processor),host(h),presetBrowser(h,presetHeader),sourcePage(h),exportPage(h),performance(h),tooltip(this,420){
+    Editor(AudioProcessor& processor,EditorHost& h):AudioProcessorEditor(processor),host(h),touches(h),presetBrowser(h,presetHeader),sourcePage(h),exportPage(h),performance(h,touches),tooltip(this,420){
         setName("QenTerra Morph Instrument");setOpaque(true);addAndMakeVisible(surface);surface.setSize(mainWidth,mainHeight);
         surface.setFocusContainerType(FocusContainerType::keyboardFocusContainer);
         surface.addAndMakeVisible(presetHeader);presetHeader.setBounds(227,15,452,34);
@@ -181,20 +181,27 @@ public:
             surface.addAndMakeVisible(q);
             const auto idx=q.index;
             q.link.onClick=[this,idx]{change([&](auto& s){auto& d=s.detail[idx];if(d.linked)d.value=s.morph;d.linked=!d.linked;});};
+            static constexpr const char* blendParams[]{"timbre","pitch","attackMix","dynamics","texture","timing","stereo"};
+            q.dial.hostGesture=[this,&q,idx](bool down){if(down)touches.begin(q.dial,blendParams[idx]);else touches.end(q.dial);};
             q.dial.onValueChange=[this,idx,&q]{change([&](auto& s){if(!s.detail[idx].linked)s.detail[idx].value=float(q.dial.getValue())*.01f;});};
         }
         out.setRange(-60,6,.01);morph.setTooltip("0%: source A. 100%: source B. Shift-drag for precision.");out.setTooltip("Instrument output gain");
+        morph.hostGesture=[this](bool down){if(down)touches.begin(morph,"morph");else touches.end(morph);};
+        out.hostGesture=[this](bool down){if(down)touches.begin(out,"output");else touches.end(out);};
         morph.onValueChange=[this]{change([&](auto& s){s.morph=(float)morph.getValue()*.01f;});};
         out.onValueChange=[this]{change([&](auto& s){s.outputDb=(float)out.getValue();});};
         result.underEnvelope=overlay;identify(result,"result-wave","Result C waveform");result.setWantsKeyboardFocus(false);
+        env.dragEnded=[this]{touches.end(env);};
         env.changed=[this](AHDSR previous,AHDSR next){if(updating)return;
-            auto before=host.readUI().settings;before.envelope=previous;auto after=before;after.envelope=next;host.editSettings(before,after);refresh();};
+            auto before=host.readUI().settings;before.envelope=previous;auto after=before;after.envelope=next;
+            if(env.dragging)touches.beginChanged(env,before,after);
+            host.editSettings(before,after);refresh();};
         play.setup("result-play","Play C","Audition C at the chosen export note, velocity and gate");play.onClick=[this]{host.audition(host.readUI().activeAudition==Audition::result?Audition::stop:Audition::result);};
         stop.setup("stop-audition","Stop","Stop source or result audition");stop.onClick=[this]{host.audition(Audition::stop);};
         save.setup("export","Export WAV","Choose MIDI note, velocity and gate, then save WAV");save.onClick=[this]{open(exportPage,477,305,save);};
         scopeView.setup("scope-view","Result view",{{"Wave",49},{"Envelope",79}});
         scopeView.option(0).setComponentID("wave-mode");scopeView.option(1).setComponentID("envelope-mode");
-        scopeView.onChoice=[this](int i){overlay=i==1;env.setVisible(overlay);scopeView.select(i);result.underEnvelope=overlay;result.repaint();};
+        scopeView.onChoice=[this](int i){overlay=i==1;env.setVisible(overlay);if(!overlay)touches.end(env);scopeView.select(i);result.underEnvelope=overlay;result.repaint();};
         piano.play=[this](int n,bool on,float v){host.keyboard(n,on,v);};lower.onClick=[this]{piano.octave(-1);};upper.onClick=[this]{piano.octave(1);};
         auto keyboardTitle=[this](int n){keysTitle.setText("Keyboard        "+noteName(n)+String::fromUTF8(" – ")+noteName(n+36),dontSendNotification);};
         piano.octaveChanged=keyboardTitle;
@@ -231,7 +238,8 @@ public:
         setResizable(true,true);updateResizeLimits();setSize(mainWidth,mainHeight);
         refresh();startTimerHz(12);
     }
-    ~Editor()override{stopTimer();piano.release();chooser.reset();}
+    ~Editor()override{stopTimer();cancelTouches();piano.release();chooser.reset();}
+    void visibilityChanged()override{if(!isVisible())cancelTouches();}
     void resized()override{
         const int logicalWidth=mainWidth;const float k=displayScale();
         const float padX=(getWidth()-logicalWidth*k)*.5f,padY=(getHeight()-mainHeight*k)*.5f;
@@ -251,8 +259,9 @@ private:
         if(auto*c=getConstrainer())c->setFixedAspectRatio(double(mainWidth)/mainHeight);
         setResizeLimits(roundToInt(mainWidth*.75),roundToInt(mainHeight*.75),roundToInt(mainWidth*1.75),roundToInt(mainHeight*1.75));
     }
+    void cancelTouches(){env.cancelDrag();performance.cancelDrag();touches.endAll();}
     void suspendSurface(Component& trigger){
-        piano.release();returnTo=&trigger;priorControls.clear();
+        cancelTouches();piano.release();returnTo=&trigger;priorControls.clear();
         for(auto* c:surface.getChildren()){
             if(c==&shade||c==&pocket||c==&about||c==&presetBrowser)continue;
             priorControls.push_back({c,c->isEnabled(),c->isAccessible()});
@@ -331,7 +340,7 @@ private:
         status.setText(notice,dontSendNotification);status.setVisible(notice.isNotEmpty());
         performance.sync(s);
         if(pocket.isVisible()){if(pocket.page==&sourcePage)sourcePage.sync(u);if(pocket.page==&exportPage)exportPage.sync(u);}
-        last=std::move(u);updating=false;
+        last=std::move(u);touches.endInactive();updating=false;
     }
 };
 }

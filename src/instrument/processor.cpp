@@ -48,6 +48,12 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
    }
  } saveNotification;
  std::array<juce::AudioParameterFloat*,std::size(paramSpecs)> params{};
+ // Message-thread only. Distinct GUI controls can share an exposed parameter.
+ std::array<unsigned,std::size(paramSpecs)> touches{};
+ void touch(size_t i,bool begin){
+   if(begin){if(touches[i]++==0)params[i]->beginChangeGesture();}
+   else if(touches[i]!=0 && --touches[i]==0)params[i]->endChangeGesture();
+ }
  mutable std::mutex guard;std::condition_variable cv,offlineReady;std::atomic<std::uint64_t> preparedGeneration{};std::array<bool,2> failedSlots{};Requests req;UiState ui;std::optional<ExportJob> exportJob;
  std::atomic<bool> stopping{};std::atomic<std::uint64_t> phraseRevision{};std::atomic<float> peakHold{};std::atomic<std::int64_t> overloadUntil{},meterTick{};std::atomic<std::uint64_t> gen{1},auditionToken{};std::atomic<int> audible{};
  preset::Metadata active; preset::Document saved; std::uint64_t captureContext=1;
@@ -94,7 +100,13 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
    for(size_t i=0;i<valid.size();++i){
      auto*p=params[i];const auto normal=p->convertTo0to1(valid[i]);
      if(previous && std::abs(normal-p->convertTo0to1(before[i]))<=1e-7f)continue;
-     if(std::abs(normal-p->convertTo0to1(p->get()))>1e-7f)p->setValueNotifyingHost(normal);
+     if(std::abs(normal-p->convertTo0to1(p->get()))<=1e-7f)continue;
+     // Typed values, toggle clicks and accessibility edits may not drag.
+     // Explicit full-state clients are not user touches.
+     const bool singleEdit=previous!=nullptr && touches[i]==0;
+     if(singleEdit)touch(i,true);
+     p->setValueNotifyingHost(normal);
+     if(singleEdit)touch(i,false);
    }cv.notify_one();
  }
  void requestSource(int i,const juce::File& f,bool replacing=false){if(!validSlot(i))return;{std::lock_guard lock(guard);cancelLoadLocked();stopBrowserLocked();bool relink=replacing&&req.files[i]!=juce::File{}&&(failedSlots[i]||req.files[i]==f);req.files[i]=f;if(!relink){req.edits[i]={};ui.sourceEdits[i]={};}failedSlots[i]=false;ui.sourceProfiles[i]={};++req.revision[i];++gen;
@@ -348,6 +360,10 @@ UiState InstrumentProcessor::readUI()const{std::lock_guard lock(p->guard);auto s
  s.note=p->req.phrase.note;s.velocity=p->req.phrase.velocity;s.gateSeconds=p->req.phrase.gate;return s;}
 void InstrumentProcessor::changeSettings(const Settings& s){{std::lock_guard lock(p->guard);p->cancelLoadLocked();}p->setParams(pack(s));}
 void InstrumentProcessor::editSettings(const Settings& before,const Settings& after){{std::lock_guard lock(p->guard);p->cancelLoadLocked();}const auto previous=pack(before);p->setParams(pack(after),&previous);}
+void InstrumentProcessor::parameterTouch(std::string_view id,bool begin){
+ for(size_t i=0;i<std::size(paramSpecs);++i)if(id==paramSpecs[i].id){p->touch(i,begin);return;}
+ jassertfalse;
+}
 void InstrumentProcessor::editSource(int i,const SourceEdit& edit){if(!validSlot(i))return;auto e=sanitizeEdit(edit);
  {std::lock_guard lock(p->guard);if(p->req.edits[i]==e)return;p->cancelLoadLocked();p->req.edits[i]=e;p->ui.sourceEdits[i]=e;++p->gen;p->ui.previewDirty=true;p->ui.busy=true;p->ui.ready=false;p->ui.result={};p->ui.status="Updating source model…";}p->stopAudition();p->cv.notify_one();}
 void InstrumentProcessor::openSource(int s,const juce::File& f){if(f!=juce::File{})p->requestSource(s,f,true);}
