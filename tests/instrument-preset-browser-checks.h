@@ -49,8 +49,9 @@ inline pb::Document presetUiFixture(String name,String type,String bank,String a
     return d;
 }
 #include "instrument-preset-write-checks.h"
+#include "instrument-preset-audition-checks.h"
 void presetUiChecks(const File& output={}){
-    if(output==File{})presetWriteChecks();
+    if(output==File{}){presetWriteChecks();presetAuditionChecks();}
     PresetUiScratch scope;
     pb::Library lib(scope.dir.getChildFile("User"),scope.dir.getChildFile("Factory"));
     StringArray names={"Amber Wire","Chalk Lines","Folded Glass","Midnight Brass","Paper Keys","Soft Relay","Velvet Current","Violet Circuit"};

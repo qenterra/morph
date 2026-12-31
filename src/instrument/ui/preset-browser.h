@@ -220,7 +220,7 @@ private:
         auto ready=e&&e->problem.isEmpty()&&!busy&&!cached.loading;
         load.setEnabled(ready);details.setEnabled(e!=nullptr||detailOpen);clear.setEnabled(search.getText().isNotEmpty()||categoryFilter.isNotEmpty()||bankFilter.isNotEmpty()||tagFilter.isNotEmpty());
         star.setEnabled(e&&e->problem.isEmpty()&&!busy);star.mark(e&&e->favorite);
-        for(int i=0;i<3;++i){bool present=i==2?(summary.frames[0]&&summary.frames[1]):summary.frames[(size_t)i]>0;
+        for(int i=0;i<3;++i){bool present=i==2?(summary.frames[0]>0||summary.frames[1]>0):summary.frames[(size_t)i]>0;
             audition[i].setEnabled(ready&&summaryId==selected&&present);audition[i].mark(cached.previewTarget==i);}
         stop.setEnabled(cached.previewTarget>=0);importButton.setEnabled(!busy);more.setEnabled(!busy);
     }
