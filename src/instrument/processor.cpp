@@ -14,7 +14,7 @@ namespace morph::instrument {
 using namespace std::chrono_literals;
 namespace {
 struct Graph {std::uint64_t gen=0;PairModel pair;std::array<PairModel,2> solo;std::array<std::shared_ptr<const Audio>,2> original;};
-struct Preview {std::uint64_t gen=0,phraseRevision=0; Values config{};Phrase phrase;std::shared_ptr<const Audio> audio;};
+struct Preview {std::uint64_t gen=0,phraseRevision=0; Values config{};std::shared_ptr<const Audio> audio;};
 struct ExportJob {std::uint64_t gen=0;Values config{};Phrase phrase;juce::File dest;};
 struct SlotCache {std::uint64_t revision=0;Source source;ModelPtr model,edited;SourceEdit applied;SourceProfile profile;Wave wave;juce::String error;};
 struct Requests {std::array<juce::File,2> files;std::array<SourceEdit,2> edits{};std::array<std::uint64_t,2> revision{};Phrase phrase;};
@@ -282,7 +282,7 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
        if(!validPreview||shown!=values||shownPhrase!=r.phrase){
           auto auditionGeneration=browserTicket.load();auto cancelled=[&](){return stop()||browserTicket.load()!=auditionGeneration||config()!=values||phraseRevision.load()!=pr;};
           auto a=std::make_shared<Audio>(renderPhrase(pair,unpack(values),r.phrase,cancelled));auto wave=makeWave(*a);
-          auto pv=std::make_unique<Preview>();pv->gen=g;pv->phraseRevision=pr;pv->config=values;pv->phrase=r.phrase;pv->audio=a;
+          auto pv=std::make_unique<Preview>();pv->gen=g;pv->phraseRevision=pr;pv->config=values;pv->audio=a;
           {std::lock_guard lock(guard);if(cancelled()||req.phrase!=r.phrase)continue;
             previews.store(std::move(pv));ui.result=wave;ui.previewDirty=false;}
           shown=values;shownPhrase=r.phrase;validPreview=true;

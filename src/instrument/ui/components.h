@@ -16,7 +16,6 @@ using morphui::words;
 inline String noteName(int n){return MidiMessage::getMidiNoteName(jlimit(0,127,n),true,true,4);}
 inline String durationText(float s){return s<1?String(s*1000,s<.01f?1:0)+" ms":String(s,2)+" s";}
 inline String signedDb(float db){return (db>0?"+":"")+String(db,1)+" dB";}
-inline String mixText(float v){return String(roundToInt(100.f*(1-v)))+"% A : "+String(roundToInt(100.f*v))+"% B";}
 inline const char* data(const char* name,int& size){
     for(int i=0;i<MorphSkinData::namedResourceListSize;++i)
         if(std::strcmp(MorphSkinData::originalFilenames[i],name)==0)
@@ -107,7 +106,7 @@ public:
 class Scope final: public Component, public SettableTooltipClient {
 public:
     using Loader=std::function<void()>;
-    Scope(bool right,bool result):right_(right),result_(result){setWantsKeyboardFocus(!result);}
+    Scope(bool right,bool result):right_(right){setWantsKeyboardFocus(!result);}
     Loader load;
     Wave wave; String message; bool stale=false,underEnvelope=false;
     void paint(Graphics& g) override{
@@ -123,7 +122,7 @@ public:
     }
     void mouseUp(const MouseEvent& e) override{if(load&&getLocalBounds().contains(e.getPosition())&&!e.mouseWasDraggedSinceMouseDown())load();}
     bool keyPressed(const KeyPress& k)override{if(load&&(k==KeyPress::returnKey||k==KeyPress::spaceKey)){load();return true;}return false;}
-private: bool right_,result_;
+private: bool right_;
 };
 inline void panel(Graphics& g,Rectangle<int> r){skin::plate(g,r);}
 inline void setValue(Slider& s,double value){if(!s.isMouseButtonDown()) s.setValue(value,dontSendNotification);}

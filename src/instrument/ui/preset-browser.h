@@ -22,7 +22,7 @@ class Browser final:public Component,private ListBoxModel,public FileDragAndDrop
     String selected,rememberedAuthor,notice,oldError,categoryFilter,bankFilter,tagFilter;
     preset::Summary summary;String summaryId;std::uint64_t selectionToken=0,previewToken=0,waitingTicket=0;
     juce::int64 dragPress=-1;String waitingId;int scope=0,order=0;bool asc=true,complexSelection=false,scanning=false,busy=false,rescan=false,initialized=false,dragOver=false,narrow=false,detailOpen=false,problem=false;
-    double nextScan=0;PresetState cached;std::uint64_t completionLatch=0;
+    double nextScan=0;PresetState cached;
     static StringArray scopesText(){return {"All presets","Factory","User","Favorites","Recent"};}
     static File selectedRoot(String var,File fallback){auto value=SystemStats::getEnvironmentVariable(var,{});return File::isAbsolutePath(value)?File(value):fallback;}
 public:

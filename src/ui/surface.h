@@ -223,17 +223,11 @@ public:
             repaint(lockBand().getSmallestIntegerContainer().expanded(2));
         }
     }
-    Activity displayedActivity() const noexcept {return activityKind;}
-    int displayedActivityFrame() const noexcept {return activityFrame;}
     void setRenderCue(float amount){
         amount=jlimit(0.f,1.f,amount);
         if(amount==cue)return;
         cue=amount;repaint();
     }
-    float displayedRenderCue() const noexcept {return cue;}
-    int displayedPlayheadX() const noexcept {return cursorPixel;}
-    int displayedInterferenceY()const noexcept{return interferencePixel;}
-    int displayedPhosphorFrame()const noexcept{return grain;}
     void resized() override{
         scopeCaches={};
         cursorPixel=scopeX(progress);interferencePixel=rollY(progress);
