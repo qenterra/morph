@@ -22,7 +22,7 @@ The first configure retrieves the [pinned dependencies](dependencies.md) unless 
 
 Linux VST3 is planned for 1.1.0. There is no Linux release package for 1.0.0. To build the development source on Linux, use a C++20 toolchain, CMake 3.24 or newer, and the system libraries listed in the [pinned JUCE 8.0.8 Linux build requirements](https://github.com/juce-framework/JUCE/blob/8.0.8/docs/Linux%20Dependencies.md). Run the `MorphInstrument_VST3` build above; AU is macOS-only. Build for the same architecture as the host and verify a local build in that host before relying on it.
 
-For a manual local test, close your host, copy the complete instrument VST3 bundle (including all subdirectories) into a directory your host scans, such as `~/.vst3/`, and rescan. Do not copy only the inner shared object. The planned Linux release will have its own download, platform requirements and checksum; no compatibility or installer is promised by this source-build procedure.
+For a manual local test, close your host, copy the complete instrument VST3 bundle (including all subdirectories) into a directory your host scans, such as `~/.vst3/`, and rescan. Do not copy only the inner shared object. The [Linux x86-64 preview packaging and host-validation procedure](../packaging/linux/readme.md) builds a separate archive with link-time ABI requirements and matching source. The public release will have its own download, platform requirements and checksum; no DAW compatibility or public installer is promised by the source-build procedure.
 
 ## Reproduce a 1.0.0 download
 

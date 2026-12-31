@@ -53,7 +53,7 @@ These are the available **1.0.0** downloads:
 | macOS 12 or later | Apple silicon (arm64) | VST3, AU generator |
 | Windows | x64 | VST3 |
 
-For **Morph 1.1.0**, VST3 on Linux is planned alongside the existing macOS VST3/AU and Windows VST3 targets. There is no public Linux installer in 1.0.0. See the [build guide](docs/development.md#build-the-current-source) for the development source.
+For **Morph 1.1.0**, VST3 on Linux is planned alongside the existing macOS VST3/AU and Windows VST3 targets. There is no public Linux installer in 1.0.0. See the [build guide](docs/development.md#build-the-current-source) for the development source and the [Linux preview packaging guide](packaging/linux/readme.md) for the x86-64 target.
 
 Select a host that supports your format. Native inputs can be mono or stereo WAV, AIFF, FLAC, MP3, Ogg Vorbis or WavPack, up to 120 seconds each. The native tools work with stereo 48 kHz audio internally.
 

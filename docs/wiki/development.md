@@ -19,3 +19,5 @@ The [test guide](https://github.com/QenTerra/morph/blob/main/docs/testing.md) co
 - [Dependency notices](https://github.com/QenTerra/morph/blob/main/THIRD_PARTY_NOTICES.md)
 - [Public website source](https://github.com/QenTerra/morph/tree/main/website)
 - [Release process](release-process.md)
+
+For the Linux x86-64 preview, see the [packaging and host verification guide](https://github.com/QenTerra/morph/blob/main/packaging/linux/readme.md). The public Linux release is not yet available.
