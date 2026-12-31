@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a script-free, independently receipted local AU/VST3 installer, never install it."""
+"""Build a local AU/VST3 installer with non-mutating conflict checks, never install it."""
 import argparse
 import hashlib
 import json
@@ -12,7 +12,8 @@ import subprocess as sp
 import tempfile
 from xml.etree import ElementTree as ET
 
-NAME = "Morph Instrument"
+NAME = "Morph"
+BUNDLE_NAME = "Morph 1.1"
 ID = "com.qenterra.morph.instrument"
 VERSION = "1.1.0"
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,14 +37,15 @@ def inventory(root):
 
 
 def validate(bundle, kind):
-    check(not bundle.is_symlink() and bundle.is_dir() and bundle.name == NAME + KINDS[kind][1],
+    check(not bundle.is_symlink() and bundle.is_dir() and bundle.name == BUNDLE_NAME + KINDS[kind][1],
           "Expected an instrument bundle, not the legacy effect: " + str(bundle))
     files = inventory(bundle)
     d = plistlib.loads((bundle/"Contents/Info.plist").read_bytes())
-    for key, value in {"CFBundleIdentifier": ID, "CFBundleExecutable": NAME,
+    for key, value in {"CFBundleIdentifier": ID, "CFBundleExecutable": BUNDLE_NAME,
+                       "CFBundleName": NAME, "CFBundleDisplayName": NAME,
                        "CFBundleVersion": VERSION, "CFBundleShortVersionString": VERSION}.items():
         check(d.get(key) == value, f"Wrong {key}")
-    exe = bundle/"Contents/MacOS"/NAME
+    exe = bundle/"Contents/MacOS"/BUNDLE_NAME
     check(os.access(exe, os.X_OK), "Not executable")
     run("/usr/bin/codesign", "--verify", "--strict", bundle)
     check(run("/usr/bin/lipo","-archs",exe).strip()=="arm64", "Not arm64")
@@ -54,13 +56,19 @@ def validate(bundle, kind):
     if kind == "au":
         entries=d.get("AudioComponents",[])
         check(len(entries)==1 and [entries[0].get(k) for k in ("type","subtype","manufacturer","factoryFunction","version")]
-              == ["aumu","QmI1","Qent","Morph_InstrumentAUFactory",65792], "Wrong Audio Unit identity")
+              == ["aumu","QmI1","Qent","Morph_InstrumentAUFactory",65792] and
+              entries[0].get("name") == "QenTerra: Morph", "Wrong Audio Unit identity or display name")
         expected={"_Morph_InstrumentAUFactory","_JuceAUFactory"}
     else:
         raw=(bundle/"Contents/Resources/moduleinfo.json").read_text()
         meta=json.loads(re.sub(r",\s*(?=[}\]])", "", raw))
         classes=[c for c in meta["Classes"] if c.get("Category")=="Audio Module Class"]
-        check(meta["Name"]==NAME and meta["Version"]==VERSION and len(classes)==1 and
+        check(meta["Name"]==BUNDLE_NAME and meta["Version"]==VERSION and len(classes)==1 and
+              all(c.get("Name")==NAME for c in meta["Classes"]) and
+              {c.get("CID") for c in meta["Classes"]}=={
+                  "ABCDEF019182FAEB51656E74516D4931",
+                  "ABCDEF011234ABCD51656E74516D4931",
+                  "ABCDEF01C0DEF00D51656E74516D4931"} and
               classes[0]["CID"]=="ABCDEF019182FAEB51656E74516D4931" and
               classes[0]["Sub Categories"]==["Instrument","Synth"], "Wrong VST3 class or categories")
         expected={"_GetPluginFactory","_bundleEntry","_bundleExit"}
@@ -75,7 +83,7 @@ def main():
     bundles={"vst3":args.vst3,"au":args.au}
     for kind,bundle in bundles.items(): validate(bundle,kind)
     args.destination.mkdir(parents=True, exist_ok=True)
-    target=args.destination/f"morph-instrument-{VERSION}-macos-arm64.pkg"
+    target=args.destination/f"morph-{VERSION}-macos-arm64.pkg"
     check(not target.exists(), f"Refusing overwrite: {target}")
     with tempfile.TemporaryDirectory(dir=args.destination) as tmp:
         tmp=Path(tmp).resolve()
@@ -85,7 +93,7 @@ def main():
             stage=tmp/kind
             (stage/dest).parent.mkdir(parents=True)
             run("ditto","--norsrc","--noextattr",bundle,stage/dest)
-            docs=stage/"Library/Documentation/QenTerra/Morph Instrument"/kind
+            docs=stage/"Library/Documentation/QenTerra/Morph 1.1"/kind
             docs.mkdir(parents=True)
             for path in ["LICENSE","THIRD_PARTY_NOTICES.md","docs/instrument-manual.md"]:
                 shutil.copyfile(ROOT/path,docs/Path(path).name)

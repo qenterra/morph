@@ -21,7 +21,10 @@ int main(int argc, const char** argv) { @autoreleasepool {
     NSArray* registrations=info[@"AudioComponents"];
     NSNumber* version=registrations.firstObject[@"version"];
     require(version!=nil && version.unsignedIntValue==0x00010100,"bundle version 1.1.0");
-    auto component=AudioComponentRegister(&d,CFSTR("QenTerra: Morph Instrument"),version.unsignedIntValue,factory);
+    require([registrations.firstObject[@"name"] isEqualToString:@"QenTerra: Morph"],"Audio Unit display name");
+    require([info[@"CFBundleIdentifier"] isEqualToString:@"com.qenterra.morph.instrument"],"stable bundle ID");
+    require([info[@"CFBundleName"] isEqualToString:@"Morph"] && [info[@"CFBundleDisplayName"] isEqualToString:@"Morph"],"bundle display name");
+    auto component=AudioComponentRegister(&d,CFSTR("QenTerra: Morph"),version.unsignedIntValue,factory);
     require(component!=nullptr,"process-local component registration");
     UInt32 ver=0; check(AudioComponentGetVersion(component,&ver),"component version"); require(ver==version.unsignedIntValue,"registered bundle version");
     for (Float64 rate : {44100.,48000.,96000.}) { @autoreleasepool {

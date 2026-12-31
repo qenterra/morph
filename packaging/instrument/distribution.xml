@@ -1,12 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
-  <title>Morph Instrument</title>
+  <title>Morph</title>
   <options customize="always" require-scripts="false" hostArchitectures="arm64"/>
   <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
-  <volume-check><allowed-os-versions><os-version min="12.0"/></allowed-os-versions></volume-check>
+  <volume-check script="checkPreviousPreview()"><allowed-os-versions><os-version min="12.0"/></allowed-os-versions></volume-check>
+  <script><![CDATA[
+    function checkPreviousPreview() {
+      var base = my.target.mountpoint.replace(/\/$/, "") + "/Library/Audio/Plug-Ins/";
+      var previous = ["VST3/Morph Instrument.vst3", "Components/Morph Instrument.component"];
+      var current = ["VST3/Morph 1.1.vst3", "Components/Morph 1.1.component"];
+      for (var i = 0; i < previous.length; ++i) {
+        if (system.files.fileExistsAtPath(base + previous[i])) {
+          var oldPath = base + previous[i];
+          var oldMetadata = system.files.plistAtPath(oldPath + "/Contents/Info.plist");
+          my.result.type = "Fatal";
+          my.result.message = oldMetadata && oldMetadata.CFBundleIdentifier === "com.qenterra.morph.instrument"
+            ? "A previous Morph 1.1 development bundle is present at " + oldPath + ". Close your DAW and move only that bundle outside all plug-in scan folders, then retry. Keep the original Morph 1.0 plug-in and your presets."
+            : "A file at the previous Morph development path could not be recognized: " + oldPath + ". Verify its identity and move it only if appropriate before retrying.";
+          return false;
+        }
+      }
+      for (var j = 0; j < current.length; ++j) {
+        var path = base + current[j];
+        if (system.files.fileExistsAtPath(path)) {
+          var metadata = system.files.plistAtPath(path + "/Contents/Info.plist");
+          if (!metadata || metadata.CFBundleIdentifier !== "com.qenterra.morph.instrument") {
+            my.result.type = "Fatal";
+            my.result.message = "Morph will not replace an unrecognized plug-in at " + path + ". Choose a safe location for the existing file before retrying.";
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+  ]]></script>
   <choices-outline><line choice="vst3"/><line choice="au"/></choices-outline>
-  <choice id="vst3" title="VST3 instrument" description="Install Morph Instrument for FL Studio and other VST3 hosts. Your original Morph plug-in is kept." start_selected="true"><pkg-ref id="com.qenterra.morph.instrument.vst3"/></choice>
-  <choice id="au" title="Audio Unit instrument" description="Install Morph Instrument for Logic Pro and other Audio Unit instrument hosts." start_selected="true"><pkg-ref id="com.qenterra.morph.instrument.au"/></choice>
+  <choice id="vst3" title="VST3" description="Install Morph 1.1 for FL Studio and other VST3 instrument hosts. Your original Morph 1.0 plug-in is kept." start_selected="true"><pkg-ref id="com.qenterra.morph.instrument.vst3"/></choice>
+  <choice id="au" title="Audio Unit" description="Install Morph 1.1 for Logic Pro and other Audio Unit instrument hosts. Your original Morph 1.0 plug-in is kept." start_selected="true"><pkg-ref id="com.qenterra.morph.instrument.au"/></choice>
   <pkg-ref id="com.qenterra.morph.instrument.vst3" version="1.1.0" onConclusion="none">vst3.pkg</pkg-ref>
   <pkg-ref id="com.qenterra.morph.instrument.au" version="1.1.0" onConclusion="none">au.pkg</pkg-ref>
 </installer-gui-script>
