@@ -94,6 +94,9 @@ void exercise(const StringArray& cli){
         require(e->getLocalBounds().contains(box("piano")),"Keyboard clipped");
     }e->setSize(900,908);
     require(!as<Label>(*e,"instrument-status").isVisible(),"Idle text must not occupy the chassis");
+    h.s.previewDirty=true;click(*e,"stretch");
+    require(as<Label>(*e,"instrument-status").getText()==String::fromUTF8("Updating preview…"),"Preview status must decode as UTF-8");
+    h.s.previewDirty=false;click(*e,"stretch");
     // Interacting with the display is presentation-only, including repeated clicks on its selected tab.
     auto hostValues=mi::pack(h.s.settings);
     for(auto scale:{.75,1.,1.75}){
@@ -117,7 +120,7 @@ void exercise(const StringArray& cli){
         require(!as<Component>(*e,"amplitude-envelope").isVisible()&&as<Button>(*e,"wave-mode").getToggleState(),"Wave tab must stay selected");
         click(*e,"envelope-mode");require(as<Component>(*e,"amplitude-envelope").isVisible(),"Envelope tab must explicitly select its view");
     }e->setSize(900,908);require(mi::pack(h.s.settings)==hostValues,"Scope selection changed an audio parameter");
-    auto originalName=h.s.names[0];h.s.names[0]=String::repeatedString("long-unicode-α-",20)+".wav";click(*e,"stretch");
+    auto originalName=h.s.names[0];h.s.names[0]=String::repeatedString(String::fromUTF8("long-unicode-α-"),20)+".wav";click(*e,"stretch");
     require(as<ui::Scope>(*e,"source-wave-0").getTooltip()==h.s.names[0],"Truncated filenames must remain available");
     click(*e,"source-root-0");require(as<Component>(*e,"root-mode").isEnabled(),"Root shortcut did not activate import settings");click(*e,"dialog-close");
     h.s.names[0]=originalName;click(*e,"stretch");

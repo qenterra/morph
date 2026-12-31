@@ -36,7 +36,7 @@ public:
     juce::File acquireDragFile(int result,const std::shared_ptr<const Wave>& expected);
     // Forward knob mouse-drag begin/end to host automation; IDs "morph" and "output".
     void gesture(const juce::String& parameterID, bool begin);
-    void prepareToPlay(double, int) override; void releaseResources() override;
+    void prepareToPlay(double, int) override; void releaseResources() override; void reset() override;
     void processBlock(juce::AudioBuffer<float>&,juce::MidiBuffer&) override;
     bool isBusesLayoutSupported(const BusesLayout&) const override;
     bool acceptsMidi() const override { return false; }

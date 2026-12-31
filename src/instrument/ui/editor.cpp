@@ -9,7 +9,7 @@ namespace morph::instrument::ui {
 class Source final:public Component,public FileDragAndDropTarget{
     const int id;
 public:
-    DigitalButton load,edit,root;Key preview;Scope wave;String name;std::function<void(const File&)> drop;
+    DigitalButton load,edit,root;TransportKey preview{skin::Cap::playSource,skin::Cap::stopSource};Scope wave;String name;std::function<void(const File&)> drop;
     explicit Source(int i):id(i),wave(i!=0,false){
         const auto suffix=String(i),letter=String(i?"B":"A");
         identify(wave,"source-wave-"+suffix,"Choose or drop source "+letter);wave.setTooltip("Drop an audio file or click to browse");
@@ -140,7 +140,7 @@ class Editor final:public AudioProcessorEditor,private Timer,public FileDragAndD
     static constexpr int mainWidth=900,mainHeight=908;
     EditorHost& host;AutomationTouches touches;Surface surface;patch::Header presetHeader;patch::Browser presetBrowser;
     Source a{0},b{1};Scope result{false,true};Envelope env;Keybed piano;
-    ChoiceStrip alignment,scopeView;DigitalButton save;Key play,stop;
+    ChoiceStrip alignment,scopeView;DigitalButton save;TransportKey play{skin::Cap::playResult,skin::Cap::stopResult},stop{skin::Cap::stopResult,skin::Cap::stopResult};
     LabelHit lower{"Piano octave down"},upper{"Piano octave up"},logo{"About Morph"};
     InstrumentAbout about{JucePlugin_VersionString};
     morphui::Dial morph{morphui::DialRole::morph},out{morphui::DialRole::output};
@@ -287,7 +287,7 @@ private:
         if(chooser)return;bool exporting=i<0;
         chooser=std::make_unique<FileChooser>(exporting?"Export a note from Morph":"Load source "+String(i?"B":"A"),exporting?File::getSpecialLocation(File::userDocumentsDirectory).getChildFile("morph-hybrid.wav"):File{},exporting?"*.wav":"*.wav;*.wave;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.wv");
         int flags=exporting?FileBrowserComponent::saveMode|FileBrowserComponent::canSelectFiles|FileBrowserComponent::warnAboutOverwriting:FileBrowserComponent::openMode|FileBrowserComponent::canSelectFiles;
-        chooser->launchAsync(flags,[safe=Component::SafePointer<Editor>(this),i](const FileChooser& fc){if(!safe)return;auto file=fc.getResult();if(file!=File{}){if(i<0){if(safe->host.readUI().ready)safe->host.exportWav(file);}else safe->host.openSource(i,file);}safe->chooser.reset();safe->refresh();});
+        chooser->launchAsync(flags,[safe=Component::SafePointer<Editor>(this),i](const FileChooser& fc){if(!safe)return;auto file=fc.getResult();if(file!=File{}){if(i<0){safe->host.exportWav(file);}else safe->host.openSource(i,file);}safe->chooser.reset();safe->refresh();});
     }
     void timerCallback()override{presetBrowser.tick();refresh();}
     void refresh(){
@@ -325,7 +325,7 @@ private:
         String resultText;
         const bool gotA=u.sources[0].valid,gotB=u.sources[1].valid;
         if(u.busy) resultText="Preparing source models...";
-        else if(gotA&&gotB&&u.ready)resultText=u.previewDirty?"Updating preview…":String();
+        else if(gotA&&gotB&&u.ready)resultText=u.previewDirty?String::fromUTF8("Updating preview…"):String();
         else if(gotA||gotB)resultText=gotA?"A only / load B to blend":"B only / load A to blend";
         else if(u.warnings[0].isNotEmpty()||u.warnings[1].isNotEmpty())resultText="Source unavailable / choose a file to relink";
         else resultText="Load a source to begin";

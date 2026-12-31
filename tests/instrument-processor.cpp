@@ -2,6 +2,7 @@
 #include "../src/instrument/parameters.h"
 #include <chrono>
 #include <cstdlib>
+#include <filesystem>
 #include <iostream>
 #include <thread>
 #include <stdexcept>
@@ -41,6 +42,29 @@ void commit(InstrumentProcessor& p,preset::Document doc){
  wait([&]{return !p.presetState().loading;},"preset load timed out");
  require(p.presetState().completed==n,"preset transaction rejected");
 }
+// Host transport panic and device restarts must clear both sounding and
+// queued input, without unloading the instrument or swallowing the next note.
+void hostPlaybackReset(){
+ InstrumentProcessor p;
+ p.prepareToPlay(48000,128);
+ preset::Document doc;doc.metadata.id=juce::Uuid{}.toString();doc.metadata.name="Reset fixture";
+ Settings settings;settings.envelope.attack=0;settings.envelope.sustain=1;settings.envelope.release=2;
+ doc.values=pack(settings);doc.slots[0]={"Test tone",std::make_shared<morph::Audio>(tone(220,24000))};
+ commit(p,doc);
+ juce::AudioBuffer<float> out(2,128);juce::MidiBuffer midi;
+ auto block=[&](){p.processBlock(out,midi);return out.getMagnitude(0,out.getNumSamples());};
+ auto note=[&](){midi.addEvent(juce::MidiMessage::noteOn(1,60,juce::uint8(110)),0);float peak=0;for(int n=0;n<8;++n)peak=std::max(peak,block());require(peak>.005f,"reset fixture must play");};
+ note();p.keyboard(67,true,.9f);
+ static_cast<juce::AudioProcessor&>(p).reset();
+ require(block()==0 && !p.readUI().held[60] && !p.readUI().held[67],"host reset left a voice or queued key sounding");
+ note();p.keyboard(72,true,.9f);p.releaseResources();p.prepareToPlay(44100,128);
+ require(block()==0 && !p.readUI().held[72],"device restart replayed a stale queued note");
+ note();p.audition(Audition::originalA);p.reset();require(block()==0,"host reset replayed a queued source audition");
+ p.previewPreset(doc,0);wait([&]{return p.presetState().previewTarget==0;},"prepare browser audition for reset");
+ require(block()>.005f,"browser reset fixture must play");p.reset();
+ require(block()==0 && p.presetState().previewTarget==-1,"preset audition continued after host reset");
+ note();
+}
 // A host can cache the tail before the user loads a patch. An early key-up
 // cannot shorten One Shot; a late transient must survive that cached bound.
 void oneShotHostTail(){
@@ -77,6 +101,7 @@ std::vector<float> phrase(InstrumentProcessor& p){
 }
 #include "pending-source-state-checks.h"
 #include "nonparameter-state-checks.h"
+#include "instrument-export-checks.h"
 void presetTransactions(const juce::File& dir){
  InstrumentProcessor p;auto a=dir.getChildFile("portable-a.wav"),b=dir.getChildFile("portable-b.wav");
  morph::writeWav(a.getFullPathName().toStdString(),tone(441,8000));morph::writeWav(b.getFullPathName().toStdString(),tone(709,9000));
@@ -150,7 +175,7 @@ void presetTransactions(const juce::File& dir){
 
 }
 int main(){try{
- juce::ScopedJuceInitialiser_GUI gui;editedParameterOwnership();oneShotHostTail();Scratch scratch;
+ juce::ScopedJuceInitialiser_GUI gui;Scratch scratch;queuedWavExports(scratch.dir);hostPlaybackReset();editedParameterOwnership();oneShotHostTail();
  #ifdef _WIN32
  _putenv_s("MORPH_PROJECT_CACHE_DIR",scratch.dir.getChildFile("Project Cache").getFullPathName().toRawUTF8());
  #else

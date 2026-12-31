@@ -1,8 +1,10 @@
 # Morph 1.0.0 user manual
 
+Looking for the keyboard and presets? Those belong to the separate [Morph Instrument development target](instrument-manual.md), not the released 1.0.0 plug-in.
+
 Morph uses one recording to shape the tone of another. Load two files and it renders the pair in both directions. You choose which result to bring back to your session.
 
-[macOS](#install-on-macos) · [Windows](#install-on-windows) · [First morph](#make-your-first-morph) · [Timing](#choose-a-direction-and-timing) · [Export](#save-a-result-and-reopen-a-project) · [Browser](#try-it-in-the-browser) · [Troubleshooting](#troubleshooting)
+[macOS](#install-on-macos), [Windows](#install-on-windows), [First morph](#make-your-first-morph), [Timing](#choose-a-direction-and-timing), [Export](#save-a-result-and-reopen-a-project), [Browser](#try-it-in-the-browser), [Troubleshooting](#troubleshooting)
 
 ![Blender front render of the Morph enclosure with four waveform screens and two knobs](assets/morph-front.png)
 
@@ -117,4 +119,4 @@ The [MIT license](https://github.com/QenTerra/morph/blob/main/LICENSE) applies t
 
 Quit the host first. To update, run the new installer, reopen the host and rescan. To uninstall, remove the selected macOS plug-in bundle or use Windows’ installed-apps removal. Then rescan. Keep any source files and exported WAVs your projects still reference. See [installation paths and removal](updates.md).
 
-[Browse the GitHub Wiki](https://github.com/QenTerra/morph/wiki) · [Project documentation](readme.md) · [Release notes](https://github.com/QenTerra/morph/releases/tag/v1.0.0)
+[Browse the GitHub Wiki](https://github.com/QenTerra/morph/wiki), [Project documentation](readme.md), [Release notes](https://github.com/QenTerra/morph/releases/tag/v1.0.0)

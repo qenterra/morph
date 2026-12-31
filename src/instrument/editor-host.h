@@ -10,7 +10,7 @@ enum class Audition : unsigned { stop, originalA, rebuiltA, originalB, rebuiltB,
 struct UiState {
     Settings settings; std::array<SourceEdit,2> sourceEdits; std::array<SourceProfile,2> sourceProfiles; std::array<juce::String,2> names{},warnings{}; std::array<Wave,2> sources{}; Wave result;
     std::array<int,2> detectedRoot{-1,-1}; std::array<float,2> confidence{};
-    juce::String status; bool ready=false,busy=false; std::array<bool,128> held{};
+    juce::String status,exportMessage; bool ready=false,busy=false; std::array<bool,128> held{};
     int note=60; float velocity=.8f,gateSeconds=1; Audition activeAudition=Audition::stop; bool previewDirty=false; float outputPeakDb=-120; bool overload=false;
 };
 struct PresetState {

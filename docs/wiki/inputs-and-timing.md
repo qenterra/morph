@@ -1,5 +1,7 @@
 # Inputs and timing
 
+This page describes the two-direction engine in **Morph 1.0.0**. For the MIDI instrument’s three alignment modes and one result, see [Blend controls](instrument-blend.md).
+
 The top displays are source files, not live audio or sidechain inputs. Open one file per slot. **Replace** changes the file in that slot; **Clear** removes it from Morph without deleting it from disk.
 
 | Native input | Supported |

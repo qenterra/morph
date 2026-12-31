@@ -15,7 +15,6 @@ template<class Audio, std::size_t liveCount, std::size_t voiceCount>
 class AudioBank {
 public:
     using Owner = std::shared_ptr<const Audio>;
-    static constexpr std::size_t maxRetired = voiceCount;
     static_assert(std::atomic<const Audio*>::is_always_lock_free);
 
     // Non-RT, under the publisher lock.
@@ -53,10 +52,6 @@ public:
                 || std::any_of(first, it, sameAddress))
                 it->reset();
         }
-    }
-
-    std::size_t retainedCount() const noexcept {
-        return std::count_if(retired.begin(), retired.end(), [] (const Owner& old) { return bool(old); });
     }
 
     // Audio only. peek() is only for comparing addresses, not dereferencing.

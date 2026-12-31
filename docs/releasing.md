@@ -1,5 +1,7 @@
 # Release process
 
+The public release is Morph 1.0.0. The separate Morph Instrument 1.1.0 target on the development branch is not included in the installers below.
+
 ## Corresponding source
 
 The original 1.0.0 tag and VST3-only installer remain immutable. Additional 1.0.0 format builds have dedicated complete corresponding-source archives. The supplemental archives contain their actual build recipe, exact source revision and pinned dependency sources; GitHub's automatically generated source snapshots are not substitutes. The original VST3 corresponds to `56ee48170105b4431d0337b119a2c102cf264883`; the AU and combined installer source corresponds to `3ccc831a9a583ac08a151a5f9dca1469f8fcd15a`; the Windows build corresponds to `00818925ddfc7187621ab845d81064696d23beb6`. Later integration on `main` does not change those artifact identities.
@@ -26,4 +28,4 @@ The original 1.0.0 macOS VST3 packaging scripts remain in the tagged source:
 ./scripts/build-source-archive.py . "$JUCE_TAG_ARCHIVE" "$WAVPACK_TAG_ARCHIVE" "$RELEASE_OUTPUT"
 ```
 
-For supplemental formats, use the exact packaging/build instructions included in their corresponding-source archives. The historical AU source archive generator `scripts/build-au-source-archive.py` expects the reviewed AU source revision via `--ref 3ccc831a9a583ac08a151a5f9dca1469f8fcd15a`, not a later `HEAD`. Keep build and release output outside the checkout.
+For supplemental formats, use the exact packaging/build instructions included in their corresponding-source archives. The historical AU source archive generator `scripts/build-au-source-archive.py` expects the reviewed AU source revision via `--ref 3ccc831a9a583ac08a151a5f9dca1469f8fcd15a`, not a later `HEAD`. In a working checkout, keep build output under ignored `.build/` and distribution bundles under ignored `dist/`, never in the tracked source tree.

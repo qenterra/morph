@@ -4,9 +4,17 @@
 
 ### Added
 
-- Morph Instrument resynthesizes two samples as one polyphonic MIDI sound. Seven linkable blend controls, a note envelope and morph modulation shape the result.
-- Browse, edit and export portable presets and banks with the source audio. DAW state embeds source audio by default.
-- Load the instrument alongside the original Morph effect. Existing version 1.0.0 sessions and downloads are unchanged.
+- **Morph Instrument** is a separate MIDI instrument: blend two recordings into one playable patch, with independent control of pitch, timbre, texture, timing, attack, dynamics and stereo blend. Existing sessions still load the original Morph.
+- Compare each source recording with its reconstruction, correct its root note or mark it unpitched, and edit attack, pitch and dynamics. Choose Stretch, Loop or Free to align the sources.
+- Shape each note with a five-stage AHDSR envelope. Play in mono with glide or with up to 16 voices, and drive the blend from note time, velocity or MIDI note number.
+- Audition presets without replacing the current sound. Save, import or drag out a single patch or a bank, including its source audio. Instrument projects embed the sources by default.
+
+### Fixed
+
+- A host reset now stops audition playback instead of leaving sound running.
+- Correctly display punctuation in status messages, preset actions and library validation errors.
+- Restoring a project handles source names containing control characters.
+- Confirmed WAV saves no longer replace earlier pending saves. Attempts to export onto a source recording, including through a file alias, are rejected.
 
 ## [1.0.0] - 2026-12-24
 

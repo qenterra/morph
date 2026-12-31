@@ -25,6 +25,10 @@ Run the [installer](https://github.com/QenTerra/morph/releases/download/v1.0.0/m
 
 For a manual installation, close your host and copy the whole `Morph.vst3` directory from the ZIP into the common VST3 directory. Do not copy only its inner binary. Keep the included licenses and notices. To remove an installer-managed copy, use Windows **Settings → Apps → Installed apps → Morph (VST3 x64)**, then rescan. For a manually copied bundle, remove only that bundle and rescan.
 
+## Morph Instrument development builds
+
+The released packages above install only **Morph**. The separately named **Morph Instrument** target accepts MIDI and has its own plug-in identity; it will not open in place of Morph in old sessions. For a development build, follow the [build guide](development.md#build-the-current-source). To archive a patch, [save a portable preset or embed its audio in the DAW project](instrument-manual.md#project-recall-and-portability) before removing the development build or its local cache.
+
 ## Protect existing projects
 
 Reopen your host and rescan the relevant format after any install or update; an open instance can otherwise keep old code in memory. An AU and a VST3 instance have different format identities. Do not assume one can replace the other in an existing session.

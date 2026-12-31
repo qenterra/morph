@@ -2,6 +2,9 @@
 set(instrumentSharedArt ${motionArt})
 list(FILTER instrumentSharedArt EXCLUDE REGEX "/dial-[^/]+-poses[.]png$")
 file(GLOB instrumentArt CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/*.png")
+# Source artwork is retained, but all four physical keys now use the shared
+# transport strips. Alignment, Link and file actions are digital controls.
+list(FILTER instrumentArt EXCLUDE REGEX "/cap-[^/]+[.]png$")
 juce_add_binary_data(MorphInstrumentSkinData HEADER_NAME MorphSkinData.h NAMESPACE MorphSkinData
     SOURCES ${skinArt} ${instrumentSharedArt} ${instrumentArt})
 

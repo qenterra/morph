@@ -241,6 +241,7 @@ struct MorphProcessor::Impl final : juce::AudioProcessorParameter::Listener {
         }
     }
     void resetVoice(){
+        seenCommand=auditionCommand.load();
         voice=Voice{};audioBank.unpin(0);
         playback.store(0,std::memory_order_relaxed);
     }
@@ -318,7 +319,8 @@ void MorphProcessor::prepareToPlay(double sr,int){
     p->gain=juce::Decibels::decibelsToGain(p->level->get(),-72.f);
     p->gainCoeff=float(std::exp(-1./(.004*p->sr)));p->resetVoice();
 }
-void MorphProcessor::releaseResources(){p->resetVoice();}
+void MorphProcessor::releaseResources(){reset();}
+void MorphProcessor::reset(){p->resetVoice();}
 bool MorphProcessor::isBusesLayoutSupported(const BusesLayout& b) const {
     return b.inputBuses.isEmpty() && b.getMainOutputChannelSet()==juce::AudioChannelSet::stereo();
 }

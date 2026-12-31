@@ -366,7 +366,7 @@ int to24(float x) {
 }
 }
 
-void writeWav(const std::string& path,const Audio& audio,const Cancel& stop) {
+void writeWav(const std::string& path,const Audio& audio,const Cancel& stop,const std::function<void()>& beforeReplace) {
     checkCancel(stop);
     if(audio.ch[0].empty() || audio.ch[0].size()!=audio.ch[1].size() || audio.ch[0].size()>size_t(rate*maxSeconds))
         fail("No valid stereo result to export.");
@@ -417,6 +417,8 @@ void writeWav(const std::string& path,const Audio& audio,const Cancel& stop) {
             fail("Export verification failed: unexpected sample values. The destination was not replaced.");
     }
     checkCancel(stop);
+    // A queued export may have become a loaded source while encoding.
+    if (beforeReplace) beforeReplace();
     if (!stage.overwriteTargetFileWithTemporary()) fail("Could not save the export. Check permissions and available space.");
 }
 } // namespace morph

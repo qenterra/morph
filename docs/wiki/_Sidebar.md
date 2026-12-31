@@ -1,24 +1,27 @@
 # Morph
 
 - [Home](Home.md)
-- [Getting started](getting-started.md)
-- [Continuous user manual](https://github.com/QenTerra/morph/blob/main/docs/user-manual.md)
+- [Troubleshooting](troubleshooting.md)
 
-## Make a morph
+## Morph Instrument 1.1.0
 
+- [Quick start and root notes](instrument-quick-start.md)
+- [Blend controls](instrument-blend.md)
+- [Performance and WAV export](instrument-performance.md)
+- [Presets and project recall](instrument-presets.md)
+
+## Morph 1.0.0
+
+- [Installation and first render](getting-started.md)
 - [Inputs and timing](inputs-and-timing.md)
 - [Controls and export](controls-and-export.md)
 - [Browser preview](browser-preview.md)
-- [Troubleshooting](troubleshooting.md)
 
-## Build and maintain
+## Project
 
 - [Architecture](architecture.md)
 - [Development](development.md)
 - [Release process](release-process.md)
-
-## Policies
-
 - [Privacy and licensing](privacy-and-licensing.md)
+- [Product support](https://github.com/QenTerra/morph/blob/main/SUPPORT.md)
 - [Security policy](https://github.com/QenTerra/morph/blob/main/SECURITY.md)
-- [Code license](https://github.com/QenTerra/morph/blob/main/LICENSE)

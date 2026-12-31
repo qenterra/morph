@@ -1,5 +1,7 @@
 # Controls and export
 
+These are the controls of **Morph 1.0.0**. For the MIDI instrument, see [Performance and WAV export](instrument-performance.md): there the waveform represents one result and Output also affects the export.
+
 **Morph** sets how much of the guide’s spectral character the primary borrows. At **0%** each result is its own decoded source, not a byte-for-byte copy of the input file. At **100%** transfer is strongest; A does not turn into a copy of B. Similar-sounding files may yield a small difference. For comparison, listen to the original and the result with the same first letter.
 
 **Output** is your monitor level. It affects previews of both originals and results but does not change the sample values in an exported WAV. Set final clip gain in your DAW.

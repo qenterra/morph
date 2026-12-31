@@ -23,5 +23,6 @@ using Cancel = std::function<bool()>;
 struct Pair { std::shared_ptr<const Audio> ab, ba; };
 Pair render(const Audio& a, const Audio& b, float amount01, Timing timing, const Cancel& cancel);
 Source decode(const std::string& path, const Cancel& cancel = {});
-void writeWav(const std::string& path, const Audio& audio, const Cancel& cancel = {});
+void writeWav(const std::string& path, const Audio& audio, const Cancel& cancel = {},
+              const std::function<void()>& beforeReplace = {});
 } // namespace morph
