@@ -64,3 +64,7 @@ The MIT license covers the original Morph source. Built plug-ins also contain de
 ## About Morph
 
 Click the Morph logo at the top left to see the creator, project website, version and license over the dimmed instrument. Press Escape, click the close icon, or click outside the information to return. Editing and audition controls below the overlay do not respond until it closes. The website link opens in your browser.
+
+## Offline tail length
+
+One Shot plays to the end of the source even after note-off. Morph reports a fixed, finite maximum tail of 120.003 seconds so hosts that cache this value before loading a preset do not cut off longer sounds. This does not lengthen individual notes. If your DAW appends the full tail as silence during a bounce, set the export range manually or trim the silence.

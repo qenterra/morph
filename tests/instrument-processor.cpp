@@ -38,6 +38,32 @@ void commit(InstrumentProcessor& p,preset::Document doc){
  wait([&]{return !p.presetState().loading;},"preset load timed out");
  require(p.presetState().completed==n,"preset transaction rejected");
 }
+// A host can cache the tail before the user loads a patch. An early key-up
+// cannot shorten One Shot; a late transient must survive that cached bound.
+void oneShotHostTail(){
+ InstrumentProcessor p;
+ const double cached=p.getTailLengthSeconds();
+ auto source=std::make_shared<morph::Audio>();constexpr int seconds=32;
+ for(auto& channel:source->ch){
+    channel.resize(seconds*morph::rate);
+    for(int start:{0,31*morph::rate})for(int i=0;i<morph::rate/3;++i)
+       channel[size_t(start+i)]=.25f*std::sin(float(2*juce::MathConstants<double>::pi*220*i/morph::rate));
+ }
+ preset::Document doc;doc.metadata.id=juce::Uuid{}.toString();doc.metadata.name="Late hit";
+ Settings s;s.playback=Playback::oneShot;s.outputDb=0;s.envelope.sustain=1;doc.values=pack(s);
+ doc.slots[0]={"Synthetic late hit",std::move(source)};commit(p,std::move(doc));
+ constexpr int sr=16000,block=512;p.prepareToPlay(sr,block);
+ juce::AudioBuffer<float> out(2,block);juce::MidiBuffer midi;
+ midi.addEvent(juce::MidiMessage::noteOn(1,60,juce::uint8(110)),0);
+ midi.addEvent(juce::MidiMessage::noteOff(1,60),32);
+ float latePeak=0;for(int f=0;f<seconds*sr;f+=block){
+    p.processBlock(out,midi);
+    if(f>=31*sr)latePeak=std::max(latePeak,out.getMagnitude(0,block));
+ }
+ require(latePeak>.005f,"one-shot fixture must still sound beyond 31 seconds after key-up");
+ require(cached>=seconds && std::isfinite(cached) && cached<=morph::maxSeconds+.003,
+         "cached host tail truncates the long one-shot after key-up or is unbounded");
+}
 std::vector<float> phrase(InstrumentProcessor& p){
  p.prepareToPlay(48000,64);std::vector<float> out;juce::AudioBuffer<float> block(2,64);juce::MidiBuffer midi;
  midi.addEvent(juce::MidiMessage::noteOn(1,63,juce::uint8(103)),0);
@@ -120,7 +146,7 @@ void presetTransactions(const juce::File& dir){
 
 }
 int main(){try{
- juce::ScopedJuceInitialiser_GUI gui;editedParameterOwnership();Scratch scratch;
+ juce::ScopedJuceInitialiser_GUI gui;editedParameterOwnership();oneShotHostTail();Scratch scratch;
  #ifdef _WIN32
  _putenv_s("MORPH_PROJECT_CACHE_DIR",scratch.dir.getChildFile("Project Cache").getFullPathName().toRawUTF8());
  #else
