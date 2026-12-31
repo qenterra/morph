@@ -40,13 +40,16 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
  // the processor after teardown. No audio callback acquires this gate.
  struct SaveGate {std::mutex mutex;Impl* target=nullptr;};
  std::shared_ptr<SaveGate> saveGate=std::make_shared<SaveGate>();
- struct SaveNotification final:juce::AsyncUpdater {
+ // One coalescing message-thread notification for accepted user changes to
+ // serialized state outside the host parameter list. A host may synchronously
+ // ask for a project snapshot in this callback.
+ struct StateNotification final:juce::AsyncUpdater {
    InstrumentProcessor& owner;
-   explicit SaveNotification(InstrumentProcessor& o):owner(o){}
+   explicit StateNotification(InstrumentProcessor& o):owner(o){}
    void handleAsyncUpdate() override {
      owner.updateHostDisplay(juce::AudioProcessorListener::ChangeDetails{}.withNonParameterStateChanged(true));
    }
- } saveNotification;
+ } stateNotification;
  std::array<juce::AudioParameterFloat*,std::size(paramSpecs)> params{};
  // Message-thread only. Distinct GUI controls can share an exposed parameter.
  std::array<unsigned,std::size(paramSpecs)> touches{};
@@ -77,14 +80,14 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
  std::uint64_t lastGen=0,lastToken=0;Audition playing=Audition::stop;
  std::array<std::atomic<unsigned>,128> heldMask{};std::array<std::array<unsigned short,128>,16> held{};
  std::array<Event,128> uiEvents{};std::atomic<unsigned> rd{},wr{};std::atomic<bool> overflow{};
- explicit Impl(InstrumentProcessor& o):owner(o),saveNotification(o) {
+ explicit Impl(InstrumentProcessor& o):owner(o),stateNotification(o) {
    saveGate->target=this;
    auto defaults=pack(Settings{});for(size_t i=0;i<params.size();++i){auto s=paramSpecs[i];auto p=std::make_unique<juce::AudioParameterFloat>(
         juce::ParameterID{s.id,1},s.name,juce::NormalisableRange<float>(s.lo,s.hi,s.step),defaults[i]);params[i]=p.get();o.addParameter(p.release());}
    active.id=juce::Uuid{}.toString();active.name="Init";saved.metadata=active;saved.values=config();
    ui.status="Load a source to begin."; worker=std::thread([this]{run();});
  }
- ~Impl(){stopping=true;cv.notify_one();offlineReady.notify_all();if(worker.joinable())worker.join();cancelPendingUpdate();saveNotification.cancelPendingUpdate();}
+ ~Impl(){stopping=true;cv.notify_one();offlineReady.notify_all();if(worker.joinable())worker.join();cancelPendingUpdate();stateNotification.cancelPendingUpdate();}
  void handleAsyncUpdate() override {
     // JUCE's VST3 controller owns its UI/host-side normalized value cache.
     // Notify only on the message thread, never holding the transaction lock.
@@ -109,8 +112,26 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
      if(singleEdit)touch(i,false);
    }cv.notify_one();
  }
- void requestSource(int i,const juce::File& f,bool replacing=false){if(!validSlot(i))return;{std::lock_guard lock(guard);cancelLoadLocked();stopBrowserLocked();bool relink=replacing&&req.files[i]!=juce::File{}&&(failedSlots[i]||req.files[i]==f);req.files[i]=f;if(!relink){req.edits[i]={};ui.sourceEdits[i]={};}failedSlots[i]=false;ui.sourceProfiles[i]={};++req.revision[i];++gen;
-     ui.ready=false;ui.busy=true;ui.previewDirty=true;ui.sources[i]={};ui.result={};ui.names[i]=f.getFileName();ui.detectedRoot[i]=-1;ui.confidence[i]=0;ui.warnings[i]={};ui.status="Preparing source models…";}stopAudition();cv.notify_one();}
+ enum class Origin { user, recall };
+ void requestSource(int i,const juce::File& f,Origin origin,bool replacing=false){if(!validSlot(i))return;bool changed=false;
+   {std::lock_guard lock(guard);const auto& current=hostSources[i];
+    changed=f!=juce::File{}||req.files[i]!=juce::File{}||req.edits[i]!=SourceEdit{}||
+      (current.revision==req.revision[i]&&(current.slot.audio||current.failed||current.slot.name.isNotEmpty()));
+    cancelLoadLocked();stopBrowserLocked();bool relink=replacing&&req.files[i]!=juce::File{}&&(failedSlots[i]||req.files[i]==f);req.files[i]=f;if(!relink){req.edits[i]={};ui.sourceEdits[i]={};}failedSlots[i]=false;ui.sourceProfiles[i]={};++req.revision[i];++gen;
+     ui.ready=false;ui.busy=true;ui.previewDirty=true;ui.sources[i]={};ui.result={};ui.names[i]=f.getFileName();ui.detectedRoot[i]=-1;ui.confidence[i]=0;ui.warnings[i]={};ui.status="Preparing source models…";}stopAudition();cv.notify_one();
+   if(origin==Origin::user&&changed)stateNotification.triggerAsyncUpdate();
+ }
+ void changeSourceEdit(int i,const SourceEdit& edit,Origin origin){if(!validSlot(i))return;auto e=sanitizeEdit(edit);
+   {std::lock_guard lock(guard);if(req.edits[i]==e)return;cancelLoadLocked();req.edits[i]=e;ui.sourceEdits[i]=e;++gen;ui.previewDirty=true;ui.busy=true;ui.ready=false;ui.result={};ui.status="Updating source model…";}
+   stopAudition();cv.notify_one();
+   if(origin==Origin::user)stateNotification.triggerAsyncUpdate();
+ }
+ void changeExportSettings(int n,float v,float gate,Origin origin){
+   {std::lock_guard lock(guard);Phrase next={std::clamp(n,0,127),std::clamp(std::isfinite(v)?v:.8f,.001f,1.f),std::clamp(std::isfinite(gate)?gate:1.f,.001f,90.f)};
+    if(next==req.phrase)return;cancelLoadLocked();req.phrase=next;++phraseRevision;ui.previewDirty=ui.ready;}
+   cv.notify_one();
+   if(origin==Origin::user)stateNotification.triggerAsyncUpdate();
+ }
  void stopAudition(){auto n=auditionToken.load();auditionToken.store(((n>>4)+1)<<4);}
  // Called only while guard is held. Active sources are immutable and may be
  // shared with a preset snapshot while the worker prepares a replacement.
@@ -364,15 +385,12 @@ void InstrumentProcessor::parameterTouch(std::string_view id,bool begin){
  for(size_t i=0;i<std::size(paramSpecs);++i)if(id==paramSpecs[i].id){p->touch(i,begin);return;}
  jassertfalse;
 }
-void InstrumentProcessor::editSource(int i,const SourceEdit& edit){if(!validSlot(i))return;auto e=sanitizeEdit(edit);
- {std::lock_guard lock(p->guard);if(p->req.edits[i]==e)return;p->cancelLoadLocked();p->req.edits[i]=e;p->ui.sourceEdits[i]=e;++p->gen;p->ui.previewDirty=true;p->ui.busy=true;p->ui.ready=false;p->ui.result={};p->ui.status="Updating source model…";}p->stopAudition();p->cv.notify_one();}
-void InstrumentProcessor::openSource(int s,const juce::File& f){if(f!=juce::File{})p->requestSource(s,f,true);}
-void InstrumentProcessor::removeSource(int s){p->requestSource(s,{});}
+void InstrumentProcessor::editSource(int i,const SourceEdit& edit){p->changeSourceEdit(i,edit,Impl::Origin::user);}
+void InstrumentProcessor::openSource(int s,const juce::File& f){if(f!=juce::File{})p->requestSource(s,f,Impl::Origin::user,true);}
+void InstrumentProcessor::removeSource(int s){p->requestSource(s,{},Impl::Origin::user);}
 void InstrumentProcessor::audition(Audition a){auto n=p->auditionToken.load();p->auditionToken.store((((n>>4)+1)<<4)|unsigned(a));}
 void InstrumentProcessor::keyboard(int k,bool on,float v){p->pushKey(k,on,v);}
-void InstrumentProcessor::exportSettings(int n,float v,float gate){
- std::lock_guard lock(p->guard);Phrase next={std::clamp(n,0,127),std::clamp(std::isfinite(v)?v:.8f,.001f,1.f),std::clamp(std::isfinite(gate)?gate:1.f,.001f,90.f)};
- if(next==p->req.phrase)return;p->cancelLoadLocked();p->req.phrase=next;++p->phraseRevision;p->ui.previewDirty=p->ui.ready;p->cv.notify_one();}
+void InstrumentProcessor::exportSettings(int n,float v,float gate){p->changeExportSettings(n,v,gate,Impl::Origin::user);}
 void InstrumentProcessor::exportWav(const juce::File& f){std::lock_guard lock(p->guard);if(!p->ui.ready||f==juce::File{})return;
  if(std::any_of(p->req.files.begin(),p->req.files.end(),[&](const auto& source){return source!=juce::File{}&&source==f;})){
     p->ui.status="Choose a new file. Export will not overwrite a source.";return;}
@@ -413,12 +431,12 @@ EditorHost::PresetWriteReceipt InstrumentProcessor::presetWriteReceipt(){
      }
      impl->saved.metadata=metadata;impl->active=metadata;
    }
-   impl->saveNotification.triggerAsyncUpdate();return true;
+   impl->stateNotification.triggerAsyncUpdate();return true;
  };
 }
 void InstrumentProcessor::setEmbedProjectAudio(bool enabled){
  {std::lock_guard lock(p->guard);if(enabled==p->embedAudio)return;p->embedAudio=enabled;}
- updateHostDisplay(ChangeDetails{}.withNonParameterStateChanged(true));
+ p->stateNotification.triggerAsyncUpdate();
 }
 void InstrumentProcessor::getStateInformation(juce::MemoryBlock& result){
  preset::Document snapshot;bool embed=true,dirty=false;
@@ -465,9 +483,9 @@ void InstrumentProcessor::setStateInformation(const void* bytes,int n){
  {std::lock_guard lock(p->guard);p->cancelLoadLocked();p->stopBrowserLocked();++p->captureContext;
   p->active={};p->active.id=juce::Uuid{}.toString();p->active.name="Init";p->saved={};p->saved.metadata=p->active;p->forceDirty=false;}
  auto v=pack(Settings{});for(size_t i=0;i<v.size();++i)v[i]=float(doc->getDoubleAttribute(paramSpecs[i].id,v[i]));p->setParams(v);
- exportSettings(doc->getIntAttribute("previewNote",60),float(doc->getDoubleAttribute("velocity",.8)),float(doc->getDoubleAttribute("gate",1)));
- for(int i=0;i<2;++i){auto path=doc->getStringAttribute(i==0?"fileA":"fileB");p->requestSource(i,path.isNotEmpty()&&juce::File::isAbsolutePath(path)?juce::File(path):juce::File{});
- if(auto* node=doc->getChildByName(i==0?"editA":"editB")){SourceEdit e;e.attackDb=float(node->getDoubleAttribute("attackDb"));e.fadeInMs=float(node->getDoubleAttribute("fadeInMs"));for(int k=0;k<5;++k){auto suffix=juce::String(k);e.pitch.time[k]=node->getDoubleAttribute("pt"+suffix,e.pitch.time[k]);e.pitch.value[k]=node->getDoubleAttribute("pv"+suffix);e.dynamics.time[k]=node->getDoubleAttribute("dt"+suffix,e.dynamics.time[k]);e.dynamics.value[k]=node->getDoubleAttribute("dv"+suffix);}editSource(i,e);}}
+ p->changeExportSettings(doc->getIntAttribute("previewNote",60),float(doc->getDoubleAttribute("velocity",.8)),float(doc->getDoubleAttribute("gate",1)),Impl::Origin::recall);
+ for(int i=0;i<2;++i){auto path=doc->getStringAttribute(i==0?"fileA":"fileB");p->requestSource(i,path.isNotEmpty()&&juce::File::isAbsolutePath(path)?juce::File(path):juce::File{},Impl::Origin::recall);
+ if(auto* node=doc->getChildByName(i==0?"editA":"editB")){SourceEdit e;e.attackDb=float(node->getDoubleAttribute("attackDb"));e.fadeInMs=float(node->getDoubleAttribute("fadeInMs"));for(int k=0;k<5;++k){auto suffix=juce::String(k);e.pitch.time[k]=node->getDoubleAttribute("pt"+suffix,e.pitch.time[k]);e.pitch.value[k]=node->getDoubleAttribute("pv"+suffix);e.dynamics.time[k]=node->getDoubleAttribute("dt"+suffix,e.dynamics.time[k]);e.dynamics.value[k]=node->getDoubleAttribute("dv"+suffix);}p->changeSourceEdit(i,e,Impl::Origin::recall);}}
 }
 }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter(){return new morph::instrument::InstrumentProcessor();}

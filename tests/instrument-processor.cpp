@@ -5,6 +5,9 @@
 #include <iostream>
 #include <thread>
 #include <stdexcept>
+#if JUCE_MAC
+#include <CoreFoundation/CoreFoundation.h>
+#endif
 using namespace morph::instrument;
 namespace {
 void require(bool v,const char* s){if(!v)throw std::runtime_error(s);}
@@ -73,6 +76,7 @@ std::vector<float> phrase(InstrumentProcessor& p){
  return out;
 }
 #include "pending-source-state-checks.h"
+#include "nonparameter-state-checks.h"
 void presetTransactions(const juce::File& dir){
  InstrumentProcessor p;auto a=dir.getChildFile("portable-a.wav"),b=dir.getChildFile("portable-b.wav");
  morph::writeWav(a.getFullPathName().toStdString(),tone(441,8000));morph::writeWav(b.getFullPathName().toStdString(),tone(709,9000));
@@ -197,5 +201,6 @@ int main(){try{
  for(int k=0;k<8;++k){restored.openSource(0,a);restored.removeSource(0);}restored.keyboard(60,true,.8f);block.setSize(2,32);midi.clear();restored.processBlock(block,midi);require(block.getMagnitude(0,32)==0,"stale model after clear");
  std::cout<<"Portable preset and compact/embedded host transactions: byte-exact MIDI output, rollback, migration, independent A/B/C audition, dirty state and corrupted cache repair passed.\n";
  std::cout<<"Instrument processor: gate/export parity peak="<<peak<<" maxErr="<<maxErr<<"; recall, missing file, latest generation verified\n";
+ nonParameterStateNotifications(scratch.dir);
  return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
