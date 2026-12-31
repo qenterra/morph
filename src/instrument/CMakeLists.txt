@@ -12,6 +12,12 @@ juce_add_binary_data(MorphInstrumentSkinData HEADER_NAME MorphSkinData.h NAMESPA
 # On Windows JUCE generates its native icon resource from the same artwork.
 set(morphIconArgs)
 set(morphIconPlist "")
+# Steinberg's Linux module loader strips a filename extension from the
+# bundle stem again. Do not put an additional dot in the ELF bundle basename.
+set(morphBundleName "Morph 1.1")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(morphBundleName "Morph 1-1")
+endif()
 if(APPLE)
     set(morphIconPlist "<key>CFBundleIconFile</key><string>morph.icns</string>")
 elseif(WIN32)
@@ -22,7 +28,7 @@ target_include_directories(MorphInstrumentDSP PUBLIC "${CMAKE_CURRENT_SOURCE_DIR
 juce_add_plugin(MorphInstrument VERSION 1.1.0 COMPANY_NAME QenTerra BUNDLE_ID com.qenterra.morph.instrument
     PLUGIN_MANUFACTURER_CODE Qent PLUGIN_CODE QmI1
     # The bundle basename is deliberately distinct from the original Morph 1.0.
-    PRODUCT_NAME "Morph 1.1" PLUGIN_NAME "Morph"
+    PRODUCT_NAME "${morphBundleName}" PLUGIN_NAME "Morph"
     AU_EXPORT_PREFIX Morph_InstrumentAU
     ${morphIconArgs}
     PLIST_TO_MERGE "<plist><dict><key>CFBundleName</key><string>Morph</string><key>CFBundleDisplayName</key><string>Morph</string>${morphIconPlist}</dict></plist>"
