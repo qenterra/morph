@@ -9,7 +9,7 @@ To work on **Morph 1.1.0**, build the current source, not a 1.0.0 archive. Follo
 | `MorphInstrument_VST3` | VST3 instrument |
 | `MorphInstrument_AU` (macOS) | AU MusicDevice instrument |
 
-The instrument artifacts are written under `src/instrument/MorphInstrument_artefacts/` in the build directory. Its bundle filenames, `Morph 1.1.vst3` and `Morph 1.1.component`, allow coexistence with the original effect; both display as Morph in the host. Building does not install a plug-in or change any saved session. The original effect has separate targets and identifiers.
+The instrument artifacts are written under `src/instrument/MorphInstrument_artefacts/` in the build directory. Its bundle filenames, `Morph 1.1.vst3` (macOS and Windows), `Morph 1-1.vst3` (Linux) and `Morph 1.1.component` (macOS), allow coexistence with the original effect; both display as Morph in the host. Building does not install a plug-in or change any saved session. The original effect has separate targets and identifiers.
 
 **Linux:** VST3 is a planned 1.1.0 release target. The source supports the VST3 build target; see [Linux development build instructions](https://github.com/QenTerra/morph/blob/main/docs/development.md#linux-110-development-target) for requirements and a manual test installation. Linux AU is not a target and no Linux binary is included in the 1.0.0 release.
 
