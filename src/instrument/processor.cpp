@@ -22,7 +22,7 @@ struct LoadJob {std::uint64_t ticket; preset::Document doc; std::shared_ptr<cons
 struct BrowserJob {std::uint64_t ticket; int target; preset::Document doc;};
 struct BrowserAudio {std::uint64_t ticket;int target;float gain;std::shared_ptr<const Audio> pcm;};
 juce::String portableLabel(const juce::String& name) {
- juce::String label;for(auto c:name){label+=juce::String::charToString(c<32||c==127||c=='/'||c=='\\'?'_':c);}return label;
+ juce::String label;for(auto c:name){label+=juce::String::charToString(c<32||(c>=0x7f&&c<=0x9f)||c=='/'||c=='\\'?'_':c);}return label;
 }
 bool validSlot(int s){return s==0||s==1;}
 bool convertMidi(const juce::MidiMessageMetadata& m,Event& e) noexcept {
@@ -118,7 +118,7 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
     changed=f!=juce::File{}||req.files[i]!=juce::File{}||req.edits[i]!=SourceEdit{}||
       (current.revision==req.revision[i]&&(current.slot.audio||current.failed||current.slot.name.isNotEmpty()));
     cancelLoadLocked();stopBrowserLocked();bool relink=replacing&&req.files[i]!=juce::File{}&&(failedSlots[i]||req.files[i]==f);req.files[i]=f;if(!relink){req.edits[i]={};ui.sourceEdits[i]={};}failedSlots[i]=false;ui.sourceProfiles[i]={};++req.revision[i];++gen;
-     ui.ready=false;ui.busy=true;ui.previewDirty=true;ui.sources[i]={};ui.result={};ui.names[i]=f.getFileName();ui.detectedRoot[i]=-1;ui.confidence[i]=0;ui.warnings[i]={};ui.status="Preparing source models…";}stopAudition();cv.notify_one();
+     ui.ready=false;ui.busy=true;ui.previewDirty=true;ui.sources[i]={};ui.result={};ui.names[i]=portableLabel(f.getFileName());ui.detectedRoot[i]=-1;ui.confidence[i]=0;ui.warnings[i]={};ui.status="Preparing source models…";}stopAudition();cv.notify_one();
    if(origin==Origin::user&&changed)stateNotification.triggerAsyncUpdate();
  }
  void changeSourceEdit(int i,const SourceEdit& edit,Origin origin){if(!validSlot(i))return;auto e=sanitizeEdit(edit);
@@ -268,7 +268,7 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
            if(slots[i].edited){graph->solo[i]=i==0?makePair(slots[i].edited,{},stop):makePair({},slots[i].edited,stop);}}
          if(stop())continue;pub.store(std::move(graph));prepared=g;preparedGeneration.store(g);offlineReady.notify_all();validPreview=false;
          {std::lock_guard lock(guard);if(stop())continue;ui.ready=bool(pair.inputs[0]||pair.inputs[1]);ui.busy=false;ui.previewDirty=ui.ready;
-           bool error=false;for(int i=0;i<2;++i){auto& c=slots[i];actual[i]={c.source.audio?portableLabel(ui.names[i]):juce::String{},c.source.audio};
+           bool error=false;for(int i=0;i<2;++i){auto& c=slots[i];actual[i]={c.source.audio?ui.names[i]:juce::String{},c.source.audio};
              hostSources[i]={r.revision[i],actual[i],c.error.isNotEmpty()};ui.sourceProfiles[i]=c.profile;ui.sources[i]=c.wave;ui.warnings[i]=c.error.isNotEmpty()?c.error:juce::String(c.source.warning);
              ui.detectedRoot[i]=c.model?c.model->detectedRoot:-1;ui.confidence[i]=c.model?c.model->rootConfidence:0;error|=c.error.isNotEmpty();failedSlots[i]=c.error.isNotEmpty();}
            ui.status=error?"Could not load a source. Choose a file to relink it.":ui.ready?"Ready to play.":"Load a source to begin.";}
