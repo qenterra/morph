@@ -41,6 +41,10 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
  std::atomic<bool> stopping{};std::atomic<std::uint64_t> phraseRevision{};std::atomic<float> peakHold{};std::atomic<std::int64_t> overloadUntil{},meterTick{};std::atomic<std::uint64_t> gen{1},auditionToken{};std::atomic<int> audible{};
  preset::Metadata active; preset::Document saved; std::uint64_t captureContext=1;
  std::array<preset::Slot,2> actual{};
+ // A host can save while spectral analysis is running. Keep decoded source
+ // identity independent of the graph currently feeding the audio thread.
+ struct HostSource {std::uint64_t revision{};preset::Slot slot;bool failed=false;};
+ std::array<HostSource,2> hostSources{};
  bool forceDirty=false,embedAudio=true;juce::String presetError;
  std::shared_ptr<const juce::MemoryBlock> pendingHost;
  std::optional<LoadJob> loadJob;std::optional<BrowserJob> browserJob;
@@ -91,7 +95,12 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
  }
  bool dirtyLocked()const {
     if(forceDirty||req.edits!=saved.edits||req.phrase!=saved.phrase||config()!=saved.values)return true;
-    for(int i=0;i<2;++i)if(actual[i].audio!=saved.slots[i].audio||actual[i].name!=saved.slots[i].name)return true;
+    for(int i=0;i<2;++i){
+        const auto& ready=hostSources[i];
+        if(ready.revision!=req.revision[i]){
+            if(req.files[i]!=juce::File{}||saved.slots[i].audio)return true;
+        }else if(ready.failed||ready.slot.audio!=saved.slots[i].audio||ready.slot.name!=saved.slots[i].name)return true;
+    }
     return false;
  }
  void cancelLoadLocked(){
@@ -140,8 +149,14 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
     auto stop=[&]{return stopping.load()||requestTicket.load()!=j.ticket;};
     try {
       auto& doc=j.doc;bool embed=true,dirty=false;
-      auto valid=j.hostState?projectState.read(*j.hostState,doc,embed,dirty):preset::validate(doc);
+      preset::ProjectState::References refs{};std::array<juce::String,2> loadErrors{};
+      auto valid=j.hostState?projectState.read(*j.hostState,doc,embed,dirty,refs):preset::validate(doc);
       if(!valid)throw std::runtime_error(valid.getErrorMessage().toStdString());
+      for(int i=0;i<2;++i)if(refs[i]!=juce::File{}){
+          doc.slots[i].name=portableLabel(refs[i].getFileName());
+          try{doc.slots[i].audio=decode(refs[i].getFullPathName().toStdString(),stop).audio;}
+          catch(const std::exception& e){if(stop())return;loadErrors[i]=juce::String::fromUTF8(e.what());}
+      }
       auto next=prepare(doc,stop);auto graph=graphFor(next,stop);if(stop())return;
       {std::lock_guard lock(guard);if(stop())return;
       // Prepare every allocation-heavy copy first. A seqlock shields realtime
@@ -151,6 +166,8 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
       nextUI.ready=bool(graph->pair.inputs[0]||graph->pair.inputs[1]);nextUI.previewDirty=nextUI.ready;
       nextUI.status=nextUI.ready?"Ready to play.":"Load a source to begin.";
       for(int i=0;i<2;++i){nextUI.names[i]=doc.slots[i].name;nextUI.sources[i]=next[i].wave;
+        next[i].error=loadErrors[i];nextUI.warnings[i]=loadErrors[i];
+        if(loadErrors[i].isNotEmpty())nextUI.status="Could not load a source. Choose a file to relink it.";
         nextUI.sourceProfiles[i]=next[i].profile;nextUI.detectedRoot[i]=next[i].model?next[i].model->detectedRoot:-1;
         nextUI.confidence[i]=next[i].model?next[i].model->rootConfidence:0;}
       auto g=gen.load()+1;graph->gen=g;
@@ -163,11 +180,12 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
           static_cast<juce::AudioProcessorParameter*>(params[i])->setValue(params[i]->convertTo0to1(doc.values[i]));
       }
       pair=graph->pair;pub.publishPrepared(std::move(graph));
-      for(int i=0;i<2;++i){next[i].revision=++req.revision[i];req.files[i]=juce::File{};}
+      for(int i=0;i<2;++i){next[i].revision=++req.revision[i];req.files[i]=refs[i];
+        failedSlots[i]=loadErrors[i].isNotEmpty();hostSources[i]={req.revision[i],sourceSlots[i],failedSlots[i]};}
       req.edits=doc.edits;req.phrase=doc.phrase;++phraseRevision;
       ++captureContext;actual=std::move(sourceSlots);active=std::move(meta);saved=std::move(baseline);saved.values=config();
       forceDirty=dirty;if(j.hostState)embedAudio=embed;
-      std::swap(slots,next);failedSlots={};ui=std::move(nextUI);
+      std::swap(slots,next);ui=std::move(nextUI);
       stopAudition();validPreview=false;gen.store(g);prepared=g;preparedGeneration.store(g);
       pendingHost.reset();userProgramChange=!j.hostState;completedTicket=j.ticket;loading=false;presetError={};++epoch;
       offlineReady.notify_all();}pub.collect();triggerAsyncUpdate();
@@ -192,7 +210,9 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
        if(prepared!=g){
          for(int i=0;i<2;++i){if(slots[i].revision==r.revision[i])continue;
            SlotCache c;c.revision=r.revision[i];if(r.files[i]!=juce::File{}){
-             try{c.source=decode(r.files[i].getFullPathName().toStdString(),stop);c.wave=makeWave(*c.source.audio);c.model=analyze(*c.source.audio,stop);if(c.model)c.profile=sourceProfile(*c.model);}
+             try{c.source=decode(r.files[i].getFullPathName().toStdString(),stop);
+                 {std::lock_guard lock(guard);if(!stop())hostSources[i]={r.revision[i],{portableLabel(r.files[i].getFileName()),c.source.audio},false};}
+                 c.wave=makeWave(*c.source.audio);c.model=analyze(*c.source.audio,stop);if(c.model)c.profile=sourceProfile(*c.model);}
              catch(const std::exception& e){if(stop())throw;c.error=juce::String::fromUTF8(e.what());c.source={};c.wave={};}
            }if(stop())break;slots[i]=std::move(c);
          }if(stop())continue;
@@ -203,7 +223,8 @@ struct InstrumentProcessor::Impl : private juce::AsyncUpdater {
            if(slots[i].edited){graph->solo[i]=i==0?makePair(slots[i].edited,{},stop):makePair({},slots[i].edited,stop);}}
          if(stop())continue;pub.store(std::move(graph));prepared=g;preparedGeneration.store(g);offlineReady.notify_all();validPreview=false;
          {std::lock_guard lock(guard);if(stop())continue;ui.ready=bool(pair.inputs[0]||pair.inputs[1]);ui.busy=false;ui.previewDirty=ui.ready;
-           bool error=false;for(int i=0;i<2;++i){auto& c=slots[i];actual[i]={c.source.audio?portableLabel(ui.names[i]):juce::String{},c.source.audio};ui.sourceProfiles[i]=c.profile;ui.sources[i]=c.wave;ui.warnings[i]=c.error.isNotEmpty()?c.error:juce::String(c.source.warning);
+           bool error=false;for(int i=0;i<2;++i){auto& c=slots[i];actual[i]={c.source.audio?portableLabel(ui.names[i]):juce::String{},c.source.audio};
+             hostSources[i]={r.revision[i],actual[i],c.error.isNotEmpty()};ui.sourceProfiles[i]=c.profile;ui.sources[i]=c.wave;ui.warnings[i]=c.error.isNotEmpty()?c.error:juce::String(c.source.warning);
              ui.detectedRoot[i]=c.model?c.model->detectedRoot:-1;ui.confidence[i]=c.model?c.model->rootConfidence:0;error|=c.error.isNotEmpty();failedSlots[i]=c.error.isNotEmpty();}
            ui.status=error?"Could not load a source. Choose a file to relink it.":ui.ready?"Ready to play.":"Load a source to begin.";}
        }
@@ -353,22 +374,28 @@ void InstrumentProcessor::setEmbedProjectAudio(bool enabled){
  updateHostDisplay(ChangeDetails{}.withNonParameterStateChanged(true));
 }
 void InstrumentProcessor::getStateInformation(juce::MemoryBlock& result){
- preset::Document snapshot;bool embed=true,dirty=false,legacy=false;
+ preset::Document snapshot;bool embed=true,dirty=false;
+ preset::ProjectState::References requested{},missing{};
+ std::array<bool,2> pending{};
  {std::lock_guard lock(p->guard);
   if(p->pendingHost){result=*p->pendingHost;return;}
-  // Old sessions may contain not-yet-loaded/missing references. Preserve the
-  // relink data rather than silently converting a missing file into silence.
-  legacy=(p->ui.busy||p->failedSlots[0]||p->failedSlots[1])&&(p->req.files[0]!=juce::File{}||p->req.files[1]!=juce::File{});
-  if(legacy)for(int i=0;i<2;++i)if(p->actual[i].audio&&p->req.files[i]==juce::File{})legacy=false;
-  snapshot=p->snapshotLocked();embed=p->embedAudio;dirty=p->dirtyLocked();}
- if(!legacy){auto r=p->projectState.write(snapshot,embed,dirty,result);
-  if(!r){std::lock_guard lock(p->guard);p->presetError=r.getErrorMessage();}return;}
- juce::XmlElement doc("MORPH_INSTRUMENT");doc.setAttribute("schema",1);auto values=p->config();for(size_t i=0;i<values.size();++i)doc.setAttribute(paramSpecs[i].id,double(values[i]));
- {std::lock_guard lock(p->guard);doc.setAttribute("fileA",p->req.files[0].getFullPathName());doc.setAttribute("fileB",p->req.files[1].getFullPathName());
- for(int i=0;i<2;++i){auto& e=p->req.edits[i];auto* node=doc.createNewChildElement(i==0?"editA":"editB");node->setAttribute("attackDb",double(e.attackDb));node->setAttribute("fadeInMs",double(e.fadeInMs));
- for(int k=0;k<5;++k){auto suffix=juce::String(k);node->setAttribute("pt"+suffix,double(e.pitch.time[k]));node->setAttribute("pv"+suffix,double(e.pitch.value[k]));node->setAttribute("dt"+suffix,double(e.dynamics.time[k]));node->setAttribute("dv"+suffix,double(e.dynamics.value[k]));}}
- doc.setAttribute("previewNote",p->req.phrase.note);doc.setAttribute("velocity",double(p->req.phrase.velocity));doc.setAttribute("gate",double(p->req.phrase.gate));}
- copyXmlToBinary(doc,result);}
+  snapshot=p->snapshotLocked();embed=p->embedAudio;dirty=p->dirtyLocked();requested=p->req.files;
+  for(int i=0;i<2;++i){
+      const auto& ready=p->hostSources[i];pending[i]=ready.revision!=p->req.revision[i];
+      snapshot.slots[i]=pending[i]?preset::Slot{}:ready.slot;
+      if(!pending[i]&&ready.failed){snapshot.slots[i]={};missing[i]=requested[i];}
+  }
+ }
+ // Capture the command already accepted by the user, not the last audible
+ // graph. Only an as-yet undecoded replacement needs file I/O here. Neither
+ // analysis nor the audio callback waits on this project-save operation.
+ for(int i=0;i<2;++i)if(pending[i]&&requested[i]!=juce::File{}){
+    try{snapshot.slots[i]={portableLabel(requested[i].getFileName()),decode(requested[i].getFullPathName().toStdString()).audio};}
+    catch(const std::exception&){missing[i]=requested[i];}
+ }
+ const auto r=p->projectState.write(snapshot,embed,dirty,result,missing);
+ if(!r){std::lock_guard lock(p->guard);p->presetError=r.getErrorMessage();}
+}
 void InstrumentProcessor::setStateInformation(const void* bytes,int n){
  if(!bytes||n<=0)return;
  if(preset::ProjectState::matches(bytes,size_t(n))){

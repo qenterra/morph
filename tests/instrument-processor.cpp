@@ -46,6 +46,7 @@ std::vector<float> phrase(InstrumentProcessor& p){
     for(int f=0;f<64;++f)for(int c=0;c<2;++c)out.push_back(block.getSample(c,f));}
  return out;
 }
+#include "pending-source-state-checks.h"
 void presetTransactions(const juce::File& dir){
  InstrumentProcessor p;auto a=dir.getChildFile("portable-a.wav"),b=dir.getChildFile("portable-b.wav");
  morph::writeWav(a.getFullPathName().toStdString(),tone(441,8000));morph::writeWav(b.getFullPathName().toStdString(),tone(709,9000));
@@ -125,7 +126,7 @@ int main(){try{
  #else
  setenv("MORPH_PROJECT_CACHE_DIR",scratch.dir.getChildFile("Project Cache").getFullPathName().toRawUTF8(),1);
  #endif
- presetTransactions(scratch.dir);auto a=scratch.dir.getChildFile("a.wav"),b=scratch.dir.getChildFile("b.wav"),dst=scratch.dir.getChildFile("out.wav");
+ presetTransactions(scratch.dir);pendingSourceState(scratch.dir);auto a=scratch.dir.getChildFile("a.wav"),b=scratch.dir.getChildFile("b.wav"),dst=scratch.dir.getChildFile("out.wav");
  auto complex=tone(220,28800);for(int i=0;i<complex.frames();++i){auto t=i/48000.;float x=.17f*std::sin(2*juce::MathConstants<double>::pi*330*t)*float(.5+.5*std::cos(2*juce::MathConstants<double>::pi*7*t))+.09f*std::sin(2*juce::MathConstants<double>::pi*880*t)*float(i>7000&&i<21300);complex.ch[0][i]+=x;complex.ch[1][i]-=.6f*x;}
  morph::writeWav(a.getFullPathName().toStdString(),complex);morph::writeWav(b.getFullPathName().toStdString(),tone(490,38400));
  InstrumentProcessor p;p.prepareToPlay(48000,128);require(p.acceptsMidi()&&p.getTotalNumInputChannels()==0&&p.getTotalNumOutputChannels()==2,"instrument topology");

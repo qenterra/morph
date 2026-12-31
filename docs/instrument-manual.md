@@ -51,6 +51,8 @@ Portable **.morphpreset** files include both available sources, exact decoded st
 
 ## Project recall and portability
 
+A project saved immediately after replacing or clearing a source captures that change, even while the instrument is still analyzing the new sound. If a replacement cannot be read, the project keeps its local relink path and the other source. Reopen after restoring the file, or choose another file to relink. Portable presets do not contain these paths.
+
 The actions menu option **Embed source audio in DAW project** defaults to on. With this enabled, saved host state includes the current loaded audio and unsaved sound edits. It can be restored without the original source files or the library preset, even on another machine with a compatible instrument version. Turning it off uses an immutable local project audio cache plus the current settings; this is smaller but cannot be moved on its own. If the cache is missing or damaged, compact recalls cannot reconstruct that audio. For portable sessions or archives, leave the option enabled; exporting a portable preset or audio render is another useful backup. Existing sessions using the older file-path state remain readable, but still need their referenced files when relinking.
 
 Changing, renaming or deleting a library preset does not silently change the sound already loaded in an instrument or saved in a project. Analysis and note-preview rendering use a background worker; a validated preset publishes as a complete replacement, not one source at a time. An offline bounce following host recall waits for source analysis. No model is trained and neither source leaves the computer.
