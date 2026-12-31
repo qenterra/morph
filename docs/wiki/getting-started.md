@@ -1,5 +1,7 @@
 # Getting started
 
+This page installs **Morph 1.0.0**, the released plug-in with two directional renders. To play a hybrid patch with MIDI, see [Morph Instrument quick start](instrument-quick-start.md); that instrument is not included in the installers below.
+
 ## Install on macOS
 
 Morph 1.0.0 needs an Apple silicon Mac, macOS 12 or later and a host that loads VST3 plug-ins or Audio Unit generators. Intel Mac builds are not provided.
@@ -27,4 +29,4 @@ In FL Studio, open **Options → Manage plugins**, enable **Verify plugins**, th
 3. Turn **Morph** up to about **70%** and let both results update. Listen again. The first keeps A’s length but borrows tone from B; the second keeps B’s length and borrows tone from A. If the files have very different lengths, switch to **Loop**.
 4. Drag the lower waveform you want into your session when it says **Drag waveform**, or press **Save WAV** on that result. The two directions are separate files. Export both if you want both.
 
-Next: [Inputs and timing](inputs-and-timing.md) · [Controls and export](controls-and-export.md).
+Next: [Inputs and timing](inputs-and-timing.md) | [Controls and export](controls-and-export.md).

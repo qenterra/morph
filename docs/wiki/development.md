@@ -1,9 +1,19 @@
 # Development
 
-Start with the [1.0.0 release](https://github.com/QenTerra/morph/releases/tag/v1.0.0) and choose the full corresponding source archive for the specific format. The original [tagged source](https://github.com/QenTerra/morph/tree/v1.0.0) is preserved; supplemental AU and Windows source archives identify their exact build revisions and include pinned dependencies.
+To reproduce a **released 1.0.0 binary**, download its matching full corresponding-source archive from the [release](https://github.com/QenTerra/morph/releases/tag/v1.0.0). The tagged tree and the supplemental AU and Windows source bundles are not interchangeable build snapshots. Use the archive identified for the format you need, with its pinned dependencies.
 
-The [build guide](https://github.com/QenTerra/morph/blob/main/docs/development.md) lists the CMake and C++ toolchain requirements, the arm64 and Windows x64 targets and the offline-source options. A build does not install itself. See [testing](https://github.com/QenTerra/morph/blob/main/docs/testing.md) for codec, directional-render and export checks, and [dependency notices](https://github.com/QenTerra/morph/blob/main/THIRD_PARTY_NOTICES.md) before distributing a binary.
+To work on **Morph Instrument 1.1.0**, build the current source, not a 1.0.0 archive. Follow the [build guide](https://github.com/QenTerra/morph/blob/main/docs/development.md) to configure CMake, then select the instrument target:
 
-The [Blender artwork guide](https://github.com/QenTerra/morph/blob/main/artwork/readme.md) describes the assembled interface and the editable production rigs for the release assets.
+| Target | Output |
+| --- | --- |
+| `MorphInstrument_VST3` | VST3 instrument |
+| `MorphInstrument_AU` (macOS) | AU MusicDevice instrument |
 
-The product website lives in [website/](https://github.com/QenTerra/morph/tree/main/website); publishing a site update does not replace the native release.
+The instrument artifacts are written under `src/instrument/MorphInstrument_artefacts/` in the build directory. Building does not install a plug-in or change any saved session. The original effect has separate targets and identifiers.
+
+The [test guide](https://github.com/QenTerra/morph/blob/main/docs/testing.md) covers verification; the [instrument tests](https://github.com/QenTerra/morph/tree/main/tests) include analysis, hybrid rendering, MIDI voices, editor behavior and preset handling. A passing test run is not a host or platform compatibility guarantee.
+
+- [Editable artwork](https://github.com/QenTerra/morph/blob/main/artwork/readme.md)
+- [Dependency notices](https://github.com/QenTerra/morph/blob/main/THIRD_PARTY_NOTICES.md)
+- [Public website source](https://github.com/QenTerra/morph/tree/main/website)
+- [Release process](release-process.md)
