@@ -158,7 +158,7 @@ class Editor final:public AudioProcessorEditor,private Timer,public FileDragAndD
     template<class F> void change(F f){if(updating)return;const auto before=host.readUI().settings;auto s=before;f(s);host.editSettings(before,s);refresh();}
 public:
     Editor(AudioProcessor& processor,EditorHost& h):AudioProcessorEditor(processor),host(h),touches(h),presetBrowser(h,presetHeader),sourcePage(h),exportPage(h),performance(h,touches),tooltip(this,420){
-        setName("QenTerra Morph Instrument");setOpaque(true);addAndMakeVisible(surface);surface.setSize(mainWidth,mainHeight);
+        setName("QenTerra Morph");setOpaque(true);addAndMakeVisible(surface);surface.setSize(mainWidth,mainHeight);
         surface.setFocusContainerType(FocusContainerType::keyboardFocusContainer);
         surface.addAndMakeVisible(presetHeader);presetHeader.setBounds(227,15,452,34);
         surface.addChildComponent(presetBrowser);presetBrowser.setBounds(surface.getLocalBounds());

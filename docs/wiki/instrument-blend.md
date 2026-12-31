@@ -1,6 +1,6 @@
 # Blend controls
 
-On **Morph Instrument 1.1.0**, A and B make one playable result. Start with the seven chain icons closed: every trait follows the main **Morph** dial. Click a chain to set that trait independently. Turn an unlinked dial toward **A** or **B**; the other linked traits keep following Morph. Click the chain again to relink. Shift-drag for a fine change.
+On **Morph 1.1.0**, A and B make one playable result. Start with the seven chain icons closed: every trait follows the main **Morph** dial. Click a chain to set that trait independently. Turn an unlinked dial toward **A** or **B**; the other linked traits keep following Morph. Click the chain again to relink. Shift-drag for a fine change.
 
 | Dial | What to listen for |
 | --- | --- |

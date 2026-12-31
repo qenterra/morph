@@ -8,6 +8,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'packaging/windows/**'
+      - 'packaging/assets/**'
   workflow_dispatch:
 
 permissions:
@@ -58,7 +59,7 @@ jobs:
       - name: Validate the separate MIDI instrument
         shell: pwsh
         run: |
-          $instrument = (Resolve-Path 'build/src/instrument/MorphInstrument_artefacts/Release/VST3/Morph Instrument.vst3').Path
+          $instrument = (Resolve-Path 'build/src/instrument/MorphInstrument_artefacts/Release/VST3/Morph 1.1.vst3').Path
           $logs = Join-Path $env:RUNNER_TEMP instrument-validation
           New-Item -ItemType Directory -Force $logs | Out-Null
           $p = Start-Process -FilePath "$env:RUNNER_TEMP/validator/pluginval.exe" -ArgumentList @('--strictness-level','10','--output-dir',"`"$logs`"",'--validate',"`"$instrument`"") -PassThru -Wait -NoNewWindow
@@ -76,6 +77,29 @@ jobs:
           ./packaging/windows/build-installer.ps1 -OutDir "$env:RUNNER_TEMP/morph-preview"
           ./packaging/windows/test-installer.ps1 -OutDir "$env:RUNNER_TEMP/morph-preview"
           python packaging/windows/release-materials.py records "$env:RUNNER_TEMP" "$env:RUNNER_TEMP/morph-preview"
+
+      - name: Build and verify the separate Morph 1.1 preview installer
+        shell: pwsh
+        run: |
+          $instrument = 'build/src/instrument/MorphInstrument_artefacts/Release/VST3/Morph 1.1.vst3'
+          $out = "$env:RUNNER_TEMP/morph-instrument-preview"
+          python packaging/windows/instrument/test-build.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'Morph installer contract tests failed' }
+          python packaging/windows/instrument/build.py $instrument $out
+          if ($LASTEXITCODE -ne 0) { throw 'Morph 1.1 installer build failed' }
+          ./packaging/windows/instrument/test-installer.ps1 -Plugin $instrument -OutDir $out
+          python packaging/windows/release-materials.py instrument-source "$env:RUNNER_TEMP" $out
+          if ($LASTEXITCODE -ne 0) { throw 'Matching preview source archive failed' }
+
+      - name: Preserve the Morph 1.1 installer preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: morph-windows-1-1-preview
+          path: |
+            ${{ runner.temp }}/morph-instrument-preview/morph-1.1.0-windows-x64-setup.exe
+            ${{ runner.temp }}/morph-instrument-preview/morph-1.1.0-windows-x64-source.tar.gz
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Preserve original wizard captures for design review
         if: always()

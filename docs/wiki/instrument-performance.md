@@ -1,6 +1,6 @@
 # Performance and WAV export
 
-These controls belong to **Morph Instrument 1.1.0**. Play the lower keyboard for a quick check, or send MIDI notes and sustain pedal from an instrument track.
+These controls belong to **Morph 1.1.0**. Play the lower keyboard for a quick check, or send MIDI notes and sustain pedal from an instrument track.
 
 ## Shape the note
 

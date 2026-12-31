@@ -12,7 +12,7 @@ Morph is a file processor inside a compatible VST3 or AU host. Its AU format reg
 The project restores the selected files by path rather than embedding them. Moving a source requires relinking. Keep drag-exported WAVs if the host references them externally.
 
 
-## Morph Instrument 1.1.0: play one reconstructed sound
+## Morph 1.1.0: play one reconstructed sound
 
 The instrument loads files, not audio buses. MIDI note events reach its voice engine in real time; decoding a file, analyzing either source and preparing an export do not run as work inside the note renderer.
 

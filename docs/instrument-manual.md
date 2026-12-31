@@ -1,12 +1,12 @@
-# Morph Instrument
+# Morph 1.1.0
 
-Morph Instrument takes two local recordings and builds **one playable result**. It is a MIDI instrument. Load it in an instrument slot, not the mixer effect slot occupied by the original Morph. The existing effect uses a different plug-in identifier and retains its two directional outputs.
+Morph 1.1.0 takes two local recordings and builds **one playable result**. It is a MIDI instrument. Load it in an instrument slot, not a mixer effect slot. The 1.0.0 effect uses the same product name, but a different plug-in identifier and two directional outputs.
 
 **Version:** 1.1.0, in development. The [public 1.0.0 download](https://github.com/QenTerra/morph/releases/tag/v1.0.0) is the original processor. For a build of this instrument see [Development](development.md#build-the-current-source).
 
 ## First sound
 
-1. In your DAW, add **Morph Instrument** to an instrument track and route MIDI to it. Drop a sample on the upper-left display (A) and another on the upper-right (B). **Load** opens a file picker instead; **Replace** changes an occupied slot. You can play with only one input, too.
+1. In your DAW, add **Morph** (version 1.1.0) to an instrument track and route MIDI to it. Drop a sample on the upper-left display (A) and another on the upper-right (B). **Load** opens a file picker instead; **Replace** changes an occupied slot. You can play with only one input, too.
 2. Start with **Morph Mod → Manual**. With the seven chain icons linked, turn **Morph** to A, the midpoint, then B while repeating the same note on the keyboard. You hear reconstructed A at one end and reconstructed B at the other. The central result is not a mix of the two recordings playing in parallel.
 3. Try a pluck in A and a bass in B. Click the chain for **Attack** and turn it toward A; leave the other traits linked and move Morph toward B. Listen for the short attack against the bass body. Swap which trait you unlink to hear what each one contributes.
 4. Under the result, choose **Envelope**. Drag the attack point right to soften the start. In **Gate** playback, hold a note and let go to hear Release. Click **Save** and give the patch a name to keep the result and both sources.

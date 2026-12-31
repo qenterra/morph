@@ -8,6 +8,9 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'packaging/macos/formats/**'
+      - 'packaging/instrument/**'
+      - 'packaging/assets/**'
+      - 'docs/instrument-manual.md'
       - 'scripts/*macos-formats*'
 
 permissions:
@@ -51,8 +54,14 @@ jobs:
           "$b/au-host-test" "$b/Morph_artefacts/Release/AU/Morph.component"
           xcrun clang++ -std=c++20 -fobjc-arc -framework AppKit -framework AudioToolbox tests/instrument-native/au-host.mm -o "$b/instrument-au-host"
           instrument="$b/src/instrument/MorphInstrument_artefacts/Release"
-          "$b/instrument-au-host" "$instrument/AU/Morph Instrument.component"
-          codesign --verify --strict "$instrument/VST3/Morph Instrument.vst3"
+          "$b/instrument-au-host" "$instrument/AU/Morph 1.1.component"
+          codesign --verify --strict "$instrument/VST3/Morph 1.1.vst3"
+      - name: Build the separate Morph 1.1 preview package
+        run: |
+          set -euo pipefail
+          instrument="$RUNNER_TEMP/build/src/instrument/MorphInstrument_artefacts/Release"
+          node tests/instrument-native/installer-guard.cjs
+          python3 packaging/instrument/macos.py "$instrument/VST3/Morph 1.1.vst3" "$instrument/AU/Morph 1.1.component" "$RUNNER_TEMP/instrument-candidate"
       - name: Build exact installer to be validated
         run: |
           set -euo pipefail
@@ -85,6 +94,31 @@ jobs:
           shasum -a 256 -b "$(basename "$pkg")" > package-sha256.txt
           shasum -a 256 "$au/Contents/MacOS/Morph" | awk '{print $1}' > au-executable-sha256.txt
           sw_vers; xcodebuild -version; xcrun --show-sdk-version
+      - name: Verify the Morph 1.1 preview accepts legacy Morph but refuses the superseded development name
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true && test "$RUNNER_ENVIRONMENT" = github-hosted && test "$RUNNER_OS" = macOS
+          pkg="$RUNNER_TEMP/instrument-candidate/morph-1.1.0-macos-arm64.pkg"
+          old='/Library/Audio/Plug-Ins/VST3/Morph.vst3'
+          oldau='/Library/Audio/Plug-Ins/Components/Morph.component'
+          preview='/Library/Audio/Plug-Ins/VST3/Morph Instrument.vst3'
+          test -d "$old" && test -d "$oldau" && test ! -e "$preview"
+          # Read choices only. Never install the 1.1 preview in this check.
+          /usr/sbin/installer -showChoicesXML -target / -pkg "$pkg" > "$RUNNER_TEMP/instrument-choices.xml"
+          sudo mkdir -p "$preview/Contents"
+          trap 'sudo rm -f "$preview/Contents/Info.plist"; sudo rmdir "$preview/Contents" "$preview"' EXIT
+          sudo cp "$RUNNER_TEMP/build/src/instrument/MorphInstrument_artefacts/Release/VST3/Morph 1.1.vst3/Contents/Info.plist" "$preview/Contents/Info.plist"
+          if /usr/sbin/installer -showChoicesXML -target / -pkg "$pkg" > "$RUNNER_TEMP/instrument-conflict.txt" 2>&1; then
+            echo 'Previous development path incorrectly accepted'; exit 1
+          fi
+          grep -F 'A previous Morph 1.1 development bundle is present' "$RUNNER_TEMP/instrument-conflict.txt"
+          test -d "$old" && test -d "$oldau" && test -d "$preview"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: morph-macos-1-1-preview
+          path: ${{ runner.temp }}/instrument-candidate/*.pkg
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: morph-macos-verified-candidate

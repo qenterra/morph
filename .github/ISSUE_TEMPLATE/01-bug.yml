@@ -18,7 +18,7 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Name the plug-in (Morph or Morph Instrument), operating system, CPU architecture, DAW and plug-in format. For audio glitches include session sample rate and buffer size.
+      description: Name the Morph version (1.0 or 1.1), operating system, CPU architecture, DAW and plug-in format. For audio glitches include session sample rate and buffer size.
     validations:
       required: true
   - type: textarea

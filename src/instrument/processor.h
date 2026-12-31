@@ -16,7 +16,7 @@ public:
  void prepareToPlay(double,int) override; void releaseResources() override; void reset() override; void processBlock(juce::AudioBuffer<float>&,juce::MidiBuffer&) override;
  bool isBusesLayoutSupported(const BusesLayout&) const override;
  bool acceptsMidi()const override{return true;} bool producesMidi()const override{return false;} bool isMidiEffect()const override{return false;}
- const juce::String getName()const override{return "Morph Instrument";} bool hasEditor()const override{return true;}
+ const juce::String getName()const override{return "Morph";} bool hasEditor()const override{return true;}
  juce::AudioProcessorEditor* createEditor()override{return makeInstrumentEditor(*this,*this);}
  // Hosts may cache this before any source is loaded. One Shot ignores key-up:
  // its finite clock can run to the import limit, plus the 2 ms declick fade.

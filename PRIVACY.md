@@ -8,7 +8,7 @@
 
 For a privacy question, contact [Nikita Melnychenko (QenTerra)](mailto:contact@qenterra.com). See [Security](SECURITY.md) for the disclosure route.
 
-## Morph Instrument (development version)
+## Morph 1.1.0 (development version)
 
 The instrument analyzes and plays recordings on your computer. A portable preset or bank includes its decoded source audio and patch metadata, including any author, tags or notes you enter. Sharing a preset shares those recordings, not just the settings. Portable files do not include original source paths.
 

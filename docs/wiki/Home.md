@@ -4,10 +4,10 @@ Morph works with recordings on your computer. Which workflow you get depends on 
 
 | Plug-in | What you do with it | Availability |
 | --- | --- | --- |
-| **Morph Instrument 1.1.0** | Turn two samples into one playable patch. Choose how much each contributes to its pitch, attack, tone and other traits, then play the result with MIDI. | [Source on main](https://github.com/QenTerra/morph/tree/main/src/instrument). Not included in the 1.0.0 installers. |
+| **Morph 1.1.0** | Turn two samples into one playable patch. Choose how much each contributes to its pitch, attack, tone and other traits, then play the result with MIDI. | [Source on main](https://github.com/QenTerra/morph/tree/main/src/instrument). Not included in the 1.0.0 installers. Linux VST3 is planned for 1.1.0 alongside macOS and Windows. |
 | **Morph 1.0.0** | Borrow tone in two directions. Audition A → B or B → A and drag the result into your session as audio. | [Public downloads](https://github.com/QenTerra/morph/releases/tag/v1.0.0): macOS Apple silicon VST3/AU and Windows x64 VST3. |
 
-The two plug-ins have different IDs. Opening a session made with Morph 1.0.0 does not convert it to Morph Instrument.
+The two plug-ins have different IDs. Both are named Morph. Opening a session made with Morph 1.0.0 does not convert it to the 1.1.0 MIDI instrument. Keep the 1.0.0 effect available for those sessions.
 
 ## Start here
 
@@ -24,7 +24,7 @@ The two plug-ins have different IDs. Opening a session made with Morph 1.0.0 doe
 ## Project links
 
 - [Morph website](https://qenterra.com/morph/)
-- [Morph Instrument manual](https://github.com/QenTerra/morph/blob/main/docs/instrument-manual.md)
+- [Morph 1.1.0 manual](https://github.com/QenTerra/morph/blob/main/docs/instrument-manual.md)
 - [Morph 1.0.0 manual](https://github.com/QenTerra/morph/blob/main/docs/user-manual.md)
 - [Source repository](https://github.com/QenTerra/morph)
 - [Product support](https://github.com/QenTerra/morph/blob/main/SUPPORT.md)

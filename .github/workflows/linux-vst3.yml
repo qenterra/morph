@@ -1,0 +1,121 @@
+name: Linux VST3 instrument
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/linux-vst3.yml'
+      - 'CMakeLists.txt'
+      - 'src/**'
+      - 'tests/**'
+      - 'packaging/linux/**'
+      - 'docs/licenses/**'
+      - 'docs/images/morph-icon.png'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: morph-linux-vst3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: linux-vst3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      CC: clang-18
+      CXX: clang++-18
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Install native build and headless GUI dependencies
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y --no-install-recommends libasound2-dev libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev \
+            libxss1 libgl1-mesa-dev xauth xvfb
+          mkdir -p "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/verified-deps/juce" "$RUNNER_TEMP/verified-deps/wavpack"
+          "$CXX" --version
+          uname -m | grep -Fx x86_64
+
+      - name: Pin both source dependencies and the native Linux validator
+        working-directory: ${{ runner.temp }}/inputs
+        run: |
+          curl -fsSL --retry 3 https://codeload.github.com/juce-framework/JUCE/tar.gz/refs/tags/8.0.8 -o juce-8.0.8.tar.gz
+          curl -fsSL --retry 3 https://codeload.github.com/dbry/WavPack/tar.gz/refs/tags/5.8.1 -o wavpack-5.8.1.tar.gz
+          curl -fsSL --retry 3 https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip -o pluginval.zip
+          sha256sum --strict -c - <<'SUMS'
+          08abd711eb0345972974d589648f5c8829cb478bc513ddb34836664b0b36d152  juce-8.0.8.tar.gz
+          1228dda992cf70ddda278d0a7ead410cfa8ea7f29ba23da7c6fdcbefb74ca363  wavpack-5.8.1.tar.gz
+          c01c49d8063965c4c2dea8324468336768f5c9139e0b1caebde14c2400b55352  pluginval.zip
+          SUMS
+          tar -xf juce-8.0.8.tar.gz -C ../verified-deps/juce --strip-components=1
+          tar -xf wavpack-5.8.1.tar.gz -C ../verified-deps/wavpack --strip-components=1
+          unzip -qo pluginval.zip -d ../validator
+          chmod +x ../validator/pluginval
+
+      - name: Build the instrument and all registered native tests
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMORPH_BUILD_TESTS=ON \
+            -DFETCHCONTENT_FULLY_DISCONNECTED=ON "-DFETCHCONTENT_SOURCE_DIR_JUCE=$RUNNER_TEMP/verified-deps/juce" \
+            "-DFETCHCONTENT_SOURCE_DIR_WAVPACK=$RUNNER_TEMP/verified-deps/wavpack"
+          # Build test executables (including original-effect regressions), not the legacy VST3 bundle.
+          mapfile -t tests < <(ninja -C build -t targets all | sed -nE 's|^(([^: ]*/)?morph-[^/: ]+-tests?): CXX_EXECUTABLE_LINKER.*|\1|p')
+          (( ${#tests[@]} > 0 ))
+          xvfb-run -a cmake --build build --target MorphInstrument_VST3 "${tests[@]}"
+          xvfb-run -a ctest --test-dir build --output-on-failure --timeout 180 --no-tests=error
+
+      - name: Build the independent VST3 host
+        run: |
+          cmake -S packaging/linux/host -B host -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            "-DJUCE_SOURCE=$RUNNER_TEMP/verified-deps/juce"
+          cmake --build host --target morph-vst3-host
+
+      - name: Package the complete VST3 and validate the extracted archive
+        run: |
+          python3 packaging/linux/package.py 'build/src/instrument/MorphInstrument_artefacts/Release/VST3/Morph 1-1.vst3' \
+            "$RUNNER_TEMP/product" "$RUNNER_TEMP/installed-from-archive"
+          bundle="$RUNNER_TEMP/installed-from-archive/Morph 1-1.vst3"
+          xvfb-run -a host/morph-vst3-host_artefacts/Release/morph-vst3-host "$bundle"
+          mkdir "$RUNNER_TEMP/pluginval-logs"
+          xvfb-run -a "$RUNNER_TEMP/validator/pluginval" --strictness-level 10 --output-dir "$RUNNER_TEMP/pluginval-logs" --validate "$bundle"
+          grep -R -x 'SUCCESS' "$RUNNER_TEMP/pluginval-logs"
+
+      - name: Attach matching complete source and checksums
+        run: |
+          d="$RUNNER_TEMP/inputs"
+          git archive --format=tar.gz -o "$d/morph-src.tar.gz" HEAD -- \
+            CMakeLists.txt src tests docs/licenses docs/images/morph-icon.png packaging/linux \
+            .github/workflows/linux-vst3.yml LICENSE THIRD_PARTY_NOTICES.md
+          cp packaging/linux/build-source.md "$d/README.md"
+          git rev-parse HEAD > "$d/REVISION"
+          tar --sort=name --mtime=@0 --owner=0 --group=0 -cf "$RUNNER_TEMP/product/morph-1.1.0-linux-x86_64-source.tar" \
+            -C "$d" README.md REVISION morph-src.tar.gz juce-8.0.8.tar.gz wavpack-5.8.1.tar.gz
+          cd "$RUNNER_TEMP/product"
+          sha256sum *.tar *.tar.gz > sha256sums.txt
+          sha256sum --strict -c sha256sums.txt
+
+      - name: Preserve the tested instrument and matching source (no release)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: morph-1.1.0-linux-x86_64
+          path: ${{ runner.temp }}/product/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Preserve validation logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: morph-linux-validation
+          path: |
+            build/Testing/Temporary/LastTest.log
+            ${{ runner.temp }}/pluginval-logs/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,6 +1,10 @@
 # Morph artwork
 
-Open [morph-interface.blend](morph-interface.blend) in Blender 5.3.1 to edit the assembled instrument. Its two inputs and two outputs are the release layout. The green displays are deliberately empty: the native editor draws the waveforms and playheads from the loaded files.
+For **Morph 1.1**, open the [Precision Deck Blender source](instrument/readme.md). It contains two source screens, one playable result and the piano action.
+
+## Morph 1.0
+
+Open [morph-interface.blend](morph-interface.blend) in Blender 5.3.1 to edit the original two-input, two-output layout. The green displays are deliberately empty: the native editor draws the waveforms and playheads from the loaded files.
 
 The [front](../docs/assets/morph-front.png) and [detail](../docs/assets/morph-detail.png) views come from the **Product | front** and **Product | rail and glass** cameras. Their resolutions are 1440 × 1000 and 1440 × 640. Both use Cycles at 36 samples with denoising.
 

@@ -20,7 +20,7 @@
   "current_version": "1.0.0",
   "default_branch": "main",
   "dependabot_ecosystem": "none",
-  "description": "Hybrid sample resynthesis and sound morphing. Morph Instrument 1.1 is in development; Morph 1.0 is available.",
+  "description": "Hybrid sample resynthesis and sound morphing. Morph 1.1 is in development; Morph 1.0 is available.",
   "documentation_root": "docs",
   "ecosystem": "cpp-cmake",
   "exceptions": [
@@ -38,6 +38,14 @@
       "path_or_setting": "src/instrument/CMakeLists.txt",
       "reason": "CMake requires this exact filename at an add_subdirectory entry point.",
       "review_trigger": "Review when changing the build system.",
+      "rule": "path-naming"
+    },
+    {
+      "approval_source": "The independent native Linux VST3 host uses CMake.",
+      "owner": "@qenterra",
+      "path_or_setting": "packaging/linux/host/CMakeLists.txt",
+      "reason": "CMake requires this exact filename at the standalone host project entry point.",
+      "review_trigger": "Review when changing the independent host build system.",
       "rule": "path-naming"
     }
   ],
@@ -144,7 +152,8 @@
     "cpp",
     "juce",
     "resynthesis",
-    "midi-instrument"
+    "midi-instrument",
+    "linux"
   ],
   "verification_command": "python3 scripts/qenterra-repository-check.py audit --root .",
   "version_scheme": "semver",

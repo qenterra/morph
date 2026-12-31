@@ -2,12 +2,20 @@
 
 ## [Unreleased]
 
+Planned 1.1.0 formats: macOS VST3 and AU, Windows VST3, and Linux VST3.
+
 ### Added
 
-- **Morph Instrument** is a separate MIDI instrument: blend two recordings into one playable patch, with independent control of pitch, timbre, texture, timing, attack, dynamics and stereo blend. Existing sessions still load the original Morph.
+- Morph 1.1.0 is a MIDI instrument with a separate plug-in identity: blend two recordings into one playable patch, with independent control of pitch, timbre, texture, timing, attack, dynamics and stereo blend. Keep the 1.0.0 effect available to reopen its existing sessions.
 - Compare each source recording with its reconstruction, correct its root note or mark it unpitched, and edit attack, pitch and dynamics. Choose Stretch, Loop or Free to align the sources.
 - Shape each note with a five-stage AHDSR envelope. Play in mono with glide or with up to 16 voices, and drive the blend from note time, velocity or MIDI note number.
 - Audition presets without replacing the current sound. Save, import or drag out a single patch or a bank, including its source audio. Instrument projects embed the sources by default.
+- Build a development VST3 preview for Linux x86-64, with matching source and platform verification. Separate macOS and Windows 1.1 preview installers protect the original Morph 1.0 installation and refuse a detected obsolete instrument bundle.
+
+### Changed
+
+- Use Morph as the name in instrument hosts and upgrade paths while retaining distinct technical identities for 1.0 and 1.1.
+- Include the approved product icon and editable 1.1 cabinet scene.
 
 ### Fixed
 
