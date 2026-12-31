@@ -37,7 +37,7 @@ jobs:
       - name: Install native build and headless GUI dependencies
         run: |
           sudo apt-get -qq update
-          sudo apt-get -qq install --no-install-recommends libasound2-dev libfreetype-dev libfontconfig1-dev \
+          sudo apt-get -qq install -y --no-install-recommends libasound2-dev libfreetype-dev libfontconfig1-dev \
             libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev \
             libxss1 libgl1-mesa-dev xauth xvfb
           mkdir -p "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/verified-deps/juce" "$RUNNER_TEMP/verified-deps/wavpack"
@@ -68,7 +68,7 @@ jobs:
           # Build test executables (including original-effect regressions), not the legacy VST3 bundle.
           mapfile -t tests < <(ninja -C build -t targets all | sed -nE 's|^(([^: ]*/)?morph-[^/: ]+-tests?): CXX_EXECUTABLE_LINKER.*|\1|p')
           (( ${#tests[@]} > 0 ))
-          cmake --build build --target MorphInstrument_VST3 "${tests[@]}"
+          xvfb-run -a cmake --build build --target MorphInstrument_VST3 "${tests[@]}"
           xvfb-run -a ctest --test-dir build --output-on-failure --timeout 180 --no-tests=error
 
       - name: Build the independent VST3 host
