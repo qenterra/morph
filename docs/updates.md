@@ -39,7 +39,7 @@ An earlier private preview used `Morph Instrument.vst3` or `Morph Instrument.com
 
 The macOS preview installer checks the standard system-level paths on its target volume; the Windows preview installer also checks the standard current-user VST3 path. They refuse a detected obsolete bundle instead of deleting it. Check any other users' or custom scan locations yourself, then reopen the host and rescan. Future maintenance of the 1.1 class should update its existing bundle location rather than creating further duplicate paths.
 
-Linux VST3 is planned for 1.1.0; there is no Linux installer for 1.0.0. Follow the [Linux development build instructions](development.md#linux-110-development-target) only for local testing.
+There is no Linux download for 1.0.0. For the 1.1.0 Linux x86-64 target, follow the [development build instructions](development.md#linux-110-development-target) and install the complete `Morph 1-1.vst3` bundle in a host-scanned folder. The 1.1.0 public binaries are not available yet. Read the [illustrated User Guide](guides/readme.md) for the new instrument workflow.
 
 ## Protect existing projects
 

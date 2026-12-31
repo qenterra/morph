@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-Planned 1.1.0 formats: macOS VST3 and AU, Windows VST3, and Linux VST3.
+1.1.0 source targets: macOS VST3 and AU, Windows x64 VST3, and Linux x86-64 VST3. The current public binary release remains 1.0.0.
 
 ### Added
 
@@ -15,7 +15,7 @@ Planned 1.1.0 formats: macOS VST3 and AU, Windows VST3, and Linux VST3.
 ### Changed
 
 - Use Morph as the name in instrument hosts and upgrade paths while retaining distinct technical identities for 1.0 and 1.1.
-- Include the approved product icon and editable 1.1 cabinet scene.
+- Include the product icon, editable 1.1 cabinet scene and illustrated English and Russian User Guides.
 
 ### Fixed
 

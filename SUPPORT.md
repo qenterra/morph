@@ -9,7 +9,7 @@ These mailboxes are not vulnerability or conduct-reporting routes. Follow `SECUR
 
 ## Usage questions
 
-For the released effect use the [1.0.0 manual](docs/user-manual.md); for the MIDI development target use the [Morph 1.1.0 manual](docs/instrument-manual.md). Read the [documentation](https://github.com/QenTerra/morph/tree/main/docs) and existing issues first. Use [support@qenterra.com](mailto:support@qenterra.com) for direct product help or technical questions. Use https://github.com/QenTerra/morph/issues for reproducible public questions that contain no sensitive data.
+For the released effect use the [1.0.0 manual](docs/user-manual.md); for the MIDI instrument on main use the [Morph 1.1.0 User Guide](docs/guides/readme.md) or [online control reference](docs/instrument-manual.md). Read the [documentation](docs/readme.md) and existing issues first. Use [support@qenterra.com](mailto:support@qenterra.com) for direct product help or technical questions. Use https://github.com/QenTerra/morph/issues for reproducible public questions that contain no sensitive data.
 
 ## Proposals and commercial enquiries
 
@@ -21,7 +21,7 @@ Use the structured issue forms. Include the affected version, environment, exact
 
 ## Security
 
-Follow `SECURITY.md` and use https://github.com/QenTerra/morph/blob/main/SECURITY.md. Do not disclose vulnerabilities publicly before coordinated disclosure.
+Follow [SECURITY.md](SECURITY.md). Do not disclose vulnerabilities publicly before coordinated disclosure.
 
 ## Scope
 

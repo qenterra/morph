@@ -5,6 +5,8 @@
 
 ## Morph 1.1.0
 
+- [User Guide (English PDF)](https://github.com/QenTerra/morph/blob/main/docs/guides/morph-1-1-user-guide-en.pdf)
+- [Руководство (PDF)](https://github.com/QenTerra/morph/blob/main/docs/guides/morph-1-1-user-guide-ru.pdf)
 - [Quick start and root notes](instrument-quick-start.md)
 - [Blend controls](instrument-blend.md)
 - [Performance and WAV export](instrument-performance.md)

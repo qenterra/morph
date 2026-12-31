@@ -1,6 +1,6 @@
 # Release process
 
-The current public binary release is **1.0.0**. The **1.1.0 instrument** is documented from source; these installers and checksums are not instrument downloads. The 1.1.0 release is planned to include Linux VST3 in addition to macOS VST3/AU and Windows VST3.
+The current public binary release is **1.0.0**. The **1.1.0 instrument** is documented from source; these installers and checksums are not instrument downloads. The forthcoming 1.1.0 release targets macOS VST3/AU, Windows x64 VST3 and Linux x86-64 VST3. The [User Guide](https://github.com/QenTerra/morph/blob/main/docs/guides/readme.md) describes the new workflow, not an available 1.1.0 installer.
 
 Use the [1.0.0 release](https://github.com/QenTerra/morph/releases/tag/v1.0.0) to download the installer for your platform and matching source, checksum list, SBOM and provenance record. The original source license is not the complete license for the combined binary.
 

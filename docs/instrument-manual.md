@@ -4,6 +4,8 @@ Morph 1.1.0 takes two local recordings and builds **one playable result**. It is
 
 **Version:** 1.1.0, in development. The [public 1.0.0 download](https://github.com/QenTerra/morph/releases/tag/v1.0.0) is the original processor. For a build of this instrument see [Development](development.md#build-the-current-source).
 
+For the illustrated, printable guide, choose [English (PDF)](guides/morph-1-1-user-guide-en.pdf) or [Russian / Русский (PDF)](guides/morph-1-1-user-guide-ru.pdf). The interface labels stay in English in both editions.
+
 ## First sound
 
 1. In your DAW, add **Morph** (version 1.1.0) to an instrument track and route MIDI to it. Drop a sample on the upper-left display (A) and another on the upper-right (B). **Load** opens a file picker instead; **Replace** changes an occupied slot. You can play with only one input, too.
