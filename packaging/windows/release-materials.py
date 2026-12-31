@@ -43,27 +43,30 @@ def check(path, expected):
         raise ValueError(f"Unverified input: {path.name}")
 
 
-def put(archive, name, data):
+def put(archive, name, data, prefix=PREFIX):
     if PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts:
         raise ValueError("Unsafe member")
-    item = tarfile.TarInfo(PREFIX + name)
+    item = tarfile.TarInfo(prefix + name)
     item.size = len(data)
     item.mode = 0o644
     item.mtime = 0
     archive.addfile(item, io.BytesIO(data))
 
 
-def source(inputs, out, rev):
+def source(inputs, out, rev, instrument=False):
+    base = "morph-1.1.0-windows-x64" if instrument else BASE
+    prefix = "morph-1.1.0/" if instrument else PREFIX
     original = inputs / "source.tgz"
     check(original, UPSTREAM_SOURCE)
     paths = ["CMakeLists.txt", "LICENSE", "THIRD_PARTY_NOTICES.md", "src", "tests",
              "docs/licenses", "website/assets/qenterra-touch-icon.png",
+             "docs/images/morph-icon.png", "packaging/assets/morph.ico", "packaging/assets/morph.icns",
              "packaging/windows", ".github/workflows/windows-preview.yml"]
     snapshot = git("archive", "--format=tar", rev, "--", *paths)
     with tarfile.open(original, "r:gz") as dep, tarfile.open(fileobj=io.BytesIO(snapshot)) as project:
         fixtures = {m.name[len(PREFIX):]: hashlib.sha256(dep.extractfile(m).read()).hexdigest()
                     for m in dep if m.isfile() and m.name.startswith(PREFIX + "tests/fixtures/")}
-        with (out / (BASE + "-source.tar.gz")).open("wb") as file, gzip.GzipFile(
+        with (out / (base + "-source.tar.gz")).open("wb") as file, gzip.GzipFile(
                 fileobj=file, filename="", mode="wb", mtime=0) as gz, tarfile.open(fileobj=gz, mode="w|") as dst:
             for m in sorted(project.getmembers(), key=lambda x: x.name):
                 if m.isdir() or m.name.startswith("tests/browser/"):
@@ -75,19 +78,34 @@ def source(inputs, out, rev):
                     raise ValueError("Unexpected fixture " + m.name)
                 # This is the Windows-specific corresponding source, not a macOS package.
                 if m.name == "THIRD_PARTY_NOTICES.md":
-                    data = project.extractfile("packaging/windows/distribution-notices.md").read()
-                put(dst, m.name, data)
+                    if instrument:
+                        notice = project.extractfile("packaging/windows/instrument/notices.md").read().decode("utf-8")
+                        notice = notice.replace("(licenses/", "(docs/licenses/")
+                        notice += "\nThis archive is the matching complete corresponding source of the Morph 1.1.0 development preview. It is not a published 1.1.0 release.\n"
+                        data = notice.encode("utf-8")
+                    else:
+                        data = project.extractfile("packaging/windows/distribution-notices.md").read()
+                put(dst, m.name, data, prefix)
                 if m.name == "packaging/windows/nsis-license.txt":
-                    put(dst, "docs/licenses/nsis.txt", data)
+                    put(dst, "docs/licenses/nsis.txt", data, prefix)
             for m in dep:
                 if not m.name.startswith(PREFIX + "dependencies/") or m.isdir():
                     continue
                 if not m.isfile():
                     raise ValueError("Unexpected upstream member")
-                put(dst, m.name[len(PREFIX):], dep.extractfile(m).read())
-            put(dst, "offline-build-windows.txt", BUILD.encode())
-            put(dst, "source-origin.txt", ("Morph 1.0.0\nGit commit " + rev + "\n").encode())
-    print(digest(out / (BASE + "-source.tar.gz")), BASE + "-source.tar.gz")
+                put(dst, m.name[len(PREFIX):], dep.extractfile(m).read(), prefix)
+            instructions = BUILD
+            version = "Morph 1.0.0"
+            if instrument:
+                version = "Morph 1.1.0 development preview"
+                instructions = BUILD.replace("Morph 1.0.0 Windows x64", "Morph 1.1.0 Windows x64 development preview") + (
+                    "\nThe separate MIDI instrument target is MorphInstrument_VST3.\n"
+                    "The output bundle is Morph 1.1.vst3. For the installer, run Python\n"
+                    "packaging/windows/instrument/build.py with that complete bundle and a new output directory.\n"
+                    "The archived source also builds the original effect; preserve its original bundle.\n")
+            put(dst, "offline-build-windows.txt", instructions.encode(), prefix)
+            put(dst, "source-origin.txt", (version + "\nGit commit " + rev + "\n").encode(), prefix)
+    print(digest(out / (base + "-source.tar.gz")), base + "-source.tar.gz")
 
 
 def records(inputs, out, rev):
@@ -140,9 +158,13 @@ def records(inputs, out, rev):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("step", choices=["source","records"])
+    cli.add_argument("step", choices=["source","instrument-source","records"])
     cli.add_argument("inputs", type=Path)
     cli.add_argument("output", type=Path)
     args = cli.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    (source if args.step == "source" else records)(args.inputs, args.output, git("rev-parse","HEAD").decode().strip())
+    rev = git("rev-parse","HEAD").decode().strip()
+    if args.step == "records":
+        records(args.inputs, args.output, rev)
+    else:
+        source(args.inputs, args.output, rev, instrument=args.step == "instrument-source")

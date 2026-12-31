@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a local AU/VST3 installer with non-mutating conflict checks, never install it."""
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -45,6 +46,9 @@ def validate(bundle, kind):
                        "CFBundleName": NAME, "CFBundleDisplayName": NAME,
                        "CFBundleVersion": VERSION, "CFBundleShortVersionString": VERSION}.items():
         check(d.get(key) == value, f"Wrong {key}")
+    check(d.get("CFBundleIconFile") == "morph.icns" and
+          (bundle/"Contents/Resources/morph.icns").read_bytes() == (ROOT/"packaging/assets/morph.icns").read_bytes(),
+          "Missing or different approved native icon")
     exe = bundle/"Contents/MacOS"/BUNDLE_NAME
     check(os.access(exe, os.X_OK), "Not executable")
     run("/usr/bin/codesign", "--verify", "--strict", bundle)
@@ -74,6 +78,25 @@ def validate(bundle, kind):
         expected={"_GetPluginFactory","_bundleEntry","_bundleExit"}
     check(symbols==expected, f"{kind} leaked/missing entry points: {symbols ^ expected}")
     return files
+
+
+def welcome_resources(root):
+    root.mkdir()
+    icon = root / "welcome-icon.png"
+    run("/usr/bin/sips", "-z", "256", "256", ROOT / "docs/images/morph-icon.png", "--out", icon)
+    image = base64.b64encode(icon.read_bytes()).decode("ascii")
+    # Native Installer welcome document, with a self-contained inline image.
+    # No external assets/network and no unsupported flat-PKG Finder metadata.
+    content = ("<!doctype html><html><head><meta charset=\"utf-8\"></head>"
+               "<body style=\"font: 13px -apple-system, Helvetica, sans-serif;\">"
+               '<img src="data:image/png;base64,' + image + '" width="72" height="72" alt="Morph">'
+               "<h2 style=\"font-size: 19px; margin: 12px 0 8px;\">Morph 1.1.0</h2>"
+               "<p>Create one playable sound from two local recordings. Choose VST3, Audio Unit, or both.</p>"
+               "<p>Close your DAW before installing. The original Morph 1.0 and your presets stay in place.</p>"
+               "<p>If you used an earlier development build, move its bundle outside all plug-in scan folders before continuing.</p>"
+               "</body></html>")
+    (root / "welcome.html").write_text(content, encoding="ascii")
+    icon.unlink()
 
 
 def main():
@@ -111,10 +134,13 @@ def main():
         dist=tmp/"distribution.xml"
         dist.write_text((Path(__file__).parent/"distribution.xml").read_text())
         result=tmp/"product.pkg"
-        run("productbuild","--distribution",dist,"--package-path",tmp,result)
+        resources=tmp/"resources"
+        welcome_resources(resources)
+        run("productbuild","--distribution",dist,"--package-path",tmp,"--resources",resources,result)
         extracted=tmp/"extracted"
         run("pkgutil","--expand-full",result,extracted)
         check(len(list(extracted.rglob("PackageInfo")))==2,"Wrong number of receipts")
+        check((extracted/"Resources/welcome.html").read_bytes()==(resources/"welcome.html").read_bytes(), "Welcome artwork missing or altered")
         for kind,bundle in bundles.items():
             unit=extracted/f"{kind}.pkg"
             info=ET.parse(unit/"PackageInfo").getroot()

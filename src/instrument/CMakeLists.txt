@@ -8,6 +8,15 @@ list(FILTER instrumentArt EXCLUDE REGEX "/cap-[^/]+[.]png$")
 juce_add_binary_data(MorphInstrumentSkinData HEADER_NAME MorphSkinData.h NAMESPACE MorphSkinData
     SOURCES ${skinArt} ${instrumentSharedArt} ${instrumentArt})
 
+# The approved native icon is included as a real macOS bundle resource.
+# On Windows JUCE generates its native icon resource from the same artwork.
+set(morphIconArgs)
+set(morphIconPlist "")
+if(APPLE)
+    set(morphIconPlist "<key>CFBundleIconFile</key><string>morph.icns</string>")
+elseif(WIN32)
+    list(APPEND morphIconArgs ICON_BIG "${PROJECT_SOURCE_DIR}/docs/images/morph-icon.png")
+endif()
 add_library(MorphInstrumentDSP STATIC analysis.cpp hybrid.cpp voice-engine.cpp)
 target_include_directories(MorphInstrumentDSP PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/src")
 juce_add_plugin(MorphInstrument VERSION 1.1.0 COMPANY_NAME QenTerra BUNDLE_ID com.qenterra.morph.instrument
@@ -15,7 +24,8 @@ juce_add_plugin(MorphInstrument VERSION 1.1.0 COMPANY_NAME QenTerra BUNDLE_ID co
     # The bundle basename is deliberately distinct from the original Morph 1.0.
     PRODUCT_NAME "Morph 1.1" PLUGIN_NAME "Morph"
     AU_EXPORT_PREFIX Morph_InstrumentAU
-    PLIST_TO_MERGE "<plist><dict><key>CFBundleName</key><string>Morph</string><key>CFBundleDisplayName</key><string>Morph</string></dict></plist>"
+    ${morphIconArgs}
+    PLIST_TO_MERGE "<plist><dict><key>CFBundleName</key><string>Morph</string><key>CFBundleDisplayName</key><string>Morph</string>${morphIconPlist}</dict></plist>"
     DESCRIPTION "Playable one-result spectral morphing instrument"
     IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT FALSE IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
@@ -30,7 +40,13 @@ target_link_libraries(MorphInstrument PRIVATE juce::juce_audio_processors juce::
 if(APPLE)
     target_link_options(MorphInstrument_VST3 PRIVATE "LINKER:-exported_symbol,_GetPluginFactory" "LINKER:-exported_symbol,_bundleEntry" "LINKER:-exported_symbol,_bundleExit")
     target_link_options(MorphInstrument_AU PRIVATE "LINKER:-exported_symbol,_Morph_InstrumentAUFactory" "LINKER:-exported_symbol,_JuceAUFactory")
+    set(morphIcon "${PROJECT_SOURCE_DIR}/packaging/assets/morph.icns")
+    set_source_files_properties("${morphIcon}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     foreach(t MorphInstrument_VST3 MorphInstrument_AU)
+        target_sources(${t} PRIVATE "${morphIcon}")
+        # Relink and re-seal even on an icon/Info.plist-only incremental change.
+        get_target_property(morphInfoPlist ${t} MACOSX_BUNDLE_INFO_PLIST)
+        set_property(TARGET ${t} APPEND PROPERTY LINK_DEPENDS "${morphIcon}" "${morphInfoPlist}")
         add_custom_command(TARGET ${t} POST_BUILD COMMAND /usr/bin/codesign --force --sign - --timestamp=none "$<TARGET_BUNDLE_DIR:${t}>" VERBATIM)
     endforeach()
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
