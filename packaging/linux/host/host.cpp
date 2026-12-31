@@ -64,7 +64,7 @@ juce::MemoryBlock initialState(const juce::File& a, const juce::File& b) {
 
 int main(int argc, char** argv) {
     try {
-        check(argc == 2, "Pass exactly one extracted Morph 1.1.vst3 bundle");
+        check(argc == 2, "Pass exactly one extracted Morph 1-1.vst3 bundle");
         juce::ScopedJuceInitialiser_GUI gui;
         juce::VST3PluginFormat vst3;
         juce::OwnedArray<juce::PluginDescription> types;

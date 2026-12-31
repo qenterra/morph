@@ -79,9 +79,9 @@ jobs:
 
       - name: Package the complete VST3 and validate the extracted archive
         run: |
-          python3 packaging/linux/package.py 'build/src/instrument/MorphInstrument_artefacts/Release/VST3/Morph 1.1.vst3' \
+          python3 packaging/linux/package.py 'build/src/instrument/MorphInstrument_artefacts/Release/VST3/Morph 1-1.vst3' \
             "$RUNNER_TEMP/product" "$RUNNER_TEMP/installed-from-archive"
-          bundle="$RUNNER_TEMP/installed-from-archive/Morph 1.1.vst3"
+          bundle="$RUNNER_TEMP/installed-from-archive/Morph 1-1.vst3"
           xvfb-run -a host/morph-vst3-host_artefacts/Release/morph-vst3-host "$bundle"
           mkdir "$RUNNER_TEMP/pluginval-logs"
           xvfb-run -a "$RUNNER_TEMP/validator/pluginval" --strictness-level 10 --output-dir "$RUNNER_TEMP/pluginval-logs" --validate "$bundle"

@@ -4,11 +4,11 @@ Morph is a VST3 MIDI instrument by QenTerra. Load two sounds, blend their charac
 
 ## Install
 
-1. Close your DAW. Extract the archive and keep the **whole** `Morph 1.1.vst3` folder, not just its shared library.
+1. Close your DAW. Extract the archive and keep the **whole** `Morph 1-1.vst3` folder, not just its shared library.
 2. Place the bundle in `~/.vst3/` for the current user, or in your host's configured VST3 directory. If you already have this instrument, move the previous copy outside all scan directories first. Do the same for any earlier preview named `Morph Instrument.vst3`; it registers the same instrument ID. Keep the original `Morph.vst3` effect if you use it.
 3. Rescan VST3 plug-ins in the DAW. Add **Morph** as an instrument on a MIDI track. Import source A and source B, then play a note.
 
-To uninstall, remove only `Morph 1.1.vst3`. Your presets and DAW projects are separate. No installer process, system-wide package or root permissions are required for per-user installation.
+To uninstall, remove only `Morph 1-1.vst3`. Your presets and DAW projects are separate. No installer process, system-wide package or root permissions are required for per-user installation.
 
 ## Compatibility
 

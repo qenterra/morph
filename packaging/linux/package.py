@@ -13,8 +13,8 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[2]
 SLUG = "morph-1.1.0-linux-x86_64"
-BUNDLE = "Morph 1.1.vst3"
-BINARY = Path("Contents/x86_64-linux/Morph 1.1.so")
+BUNDLE = "Morph 1-1.vst3"
+BINARY = Path("Contents/x86_64-linux/Morph 1-1.so")
 MODULE = Path("Contents/Resources/moduleinfo.json")
 CIDS = {"Audio Module Class": "ABCDEF019182FAEB51656E74516D4931",
         "Component Controller Class": "ABCDEF011234ABCD51656E74516D4931",
@@ -45,7 +45,7 @@ def verify_bundle(bundle):
     raw = (bundle / MODULE).read_text(encoding="utf-8-sig")
     info = json.loads(re.sub(r",\s*(?=[}\]])", "", raw))
     classes = info["Classes"]
-    require(info["Name"] == "Morph 1.1" and info["Version"] == "1.1.0"
+    require(info["Name"] == "Morph 1-1" and info["Version"] == "1.1.0"
             and info["Factory Info"]["Vendor"] == "QenTerra", "Unexpected module info")
     require(len(classes) == 3 and {c["Category"]: c["CID"] for c in classes} == CIDS, "VST3 class ID mismatch")
     require(all(c["Name"] == "Morph" and c["Version"] == "1.1.0" and c["Vendor"] == "QenTerra"

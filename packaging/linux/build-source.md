@@ -12,7 +12,7 @@ tar -xzf wavpack-5.8.1.tar.gz --strip-components=1 -C wavpack
 CC=clang-18 CXX=clang++-18 cmake -S src -B build -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
   -DFETCHCONTENT_SOURCE_DIR_JUCE="$PWD/juce" -DFETCHCONTENT_SOURCE_DIR_WAVPACK="$PWD/wavpack"
-cmake --build build --parallel 2 --target MorphInstrument_VST3
+xvfb-run -a cmake --build build --parallel 2 --target MorphInstrument_VST3
 ```
 
-The VST3 bundle is in `build/src/instrument/MorphInstrument_artefacts/Release/VST3/`. The Linux workflow includes the complete validation and packaging steps.
+The Linux bundle `Morph 1-1.vst3` (shown as **Morph** in the DAW) is in `build/src/instrument/MorphInstrument_artefacts/Release/VST3/`. The Linux workflow includes the complete validation and packaging steps.
