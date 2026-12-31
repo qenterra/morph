@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Build a script-free, independently receipted local AU/VST3 installer, never install it."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import plistlib
+import re
+import shutil
+import subprocess as sp
+import tempfile
+from xml.etree import ElementTree as ET
+
+NAME = "Morph Instrument"
+ID = "com.qenterra.morph.instrument"
+VERSION = "1.1.0"
+ROOT = Path(__file__).resolve().parents[2]
+KINDS = {"vst3": ("VST3", ".vst3"), "au": ("Components", ".component")}
+
+
+def check(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def run(*args):
+    return sp.check_output(list(map(str, args)), text=True)
+
+
+def inventory(root):
+    paths = sorted(root.rglob("*"))
+    check(not any(p.is_symlink() for p in paths), "No symlinks are expected in payload")
+    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in paths if p.is_file()}
+
+
+def validate(bundle, kind):
+    check(not bundle.is_symlink() and bundle.is_dir() and bundle.name == NAME + KINDS[kind][1],
+          "Expected an instrument bundle, not the legacy effect: " + str(bundle))
+    files = inventory(bundle)
+    d = plistlib.loads((bundle/"Contents/Info.plist").read_bytes())
+    for key, value in {"CFBundleIdentifier": ID, "CFBundleExecutable": NAME,
+                       "CFBundleVersion": VERSION, "CFBundleShortVersionString": VERSION}.items():
+        check(d.get(key) == value, f"Wrong {key}")
+    exe = bundle/"Contents/MacOS"/NAME
+    check(os.access(exe, os.X_OK), "Not executable")
+    run("/usr/bin/codesign", "--verify", "--strict", bundle)
+    check(run("/usr/bin/lipo","-archs",exe).strip()=="arm64", "Not arm64")
+    deployment = re.search(r"^\s*minos\s+(\S+)", run("xcrun","vtool","-show-build",exe), re.M)
+    check(deployment and tuple(map(int,deployment[1].split(".")[:2])) == (12,0),
+          "Binary must be compiled for macOS 12.0, not merely labelled compatible")
+    symbols={line.split()[-1] for line in run("/usr/bin/nm","-gU",exe).splitlines() if line.strip()}
+    if kind == "au":
+        entries=d.get("AudioComponents",[])
+        check(len(entries)==1 and [entries[0].get(k) for k in ("type","subtype","manufacturer","factoryFunction","version")]
+              == ["aumu","QmI1","Qent","Morph_InstrumentAUFactory",65792], "Wrong Audio Unit identity")
+        expected={"_Morph_InstrumentAUFactory","_JuceAUFactory"}
+    else:
+        raw=(bundle/"Contents/Resources/moduleinfo.json").read_text()
+        meta=json.loads(re.sub(r",\s*(?=[}\]])", "", raw))
+        classes=[c for c in meta["Classes"] if c.get("Category")=="Audio Module Class"]
+        check(meta["Name"]==NAME and meta["Version"]==VERSION and len(classes)==1 and
+              classes[0]["CID"]=="ABCDEF019182FAEB51656E74516D4931" and
+              classes[0]["Sub Categories"]==["Instrument","Synth"], "Wrong VST3 class or categories")
+        expected={"_GetPluginFactory","_bundleEntry","_bundleExit"}
+    check(symbols==expected, f"{kind} leaked/missing entry points: {symbols ^ expected}")
+    return files
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    for name in ("vst3","au","destination"): parser.add_argument(name, type=Path)
+    args=parser.parse_args()
+    bundles={"vst3":args.vst3,"au":args.au}
+    for kind,bundle in bundles.items(): validate(bundle,kind)
+    args.destination.mkdir(parents=True, exist_ok=True)
+    target=args.destination/f"morph-instrument-{VERSION}-macos-arm64.pkg"
+    check(not target.exists(), f"Refusing overwrite: {target}")
+    with tempfile.TemporaryDirectory(dir=args.destination) as tmp:
+        tmp=Path(tmp).resolve()
+        expected={}
+        for kind,bundle in bundles.items():
+            dest=Path("Library/Audio/Plug-Ins")/KINDS[kind][0]/bundle.name
+            stage=tmp/kind
+            (stage/dest).parent.mkdir(parents=True)
+            run("ditto","--norsrc","--noextattr",bundle,stage/dest)
+            docs=stage/"Library/Documentation/QenTerra/Morph Instrument"/kind
+            docs.mkdir(parents=True)
+            for path in ["LICENSE","THIRD_PARTY_NOTICES.md","docs/instrument-manual.md"]:
+                shutil.copyfile(ROOT/path,docs/Path(path).name)
+            shutil.copytree(ROOT/"docs/licenses",docs/"docs/licenses")
+            expected[kind]=inventory(stage)
+            plist=tmp/f"{kind}.plist"
+            run("pkgbuild","--analyze","--root",stage,plist)
+            rows=plistlib.loads(plist.read_bytes())
+            check(len(rows)==1 and rows[0]["RootRelativeBundlePath"]==str(dest),"Unexpected component")
+            rows[0].update(BundleIsRelocatable=False,BundleHasStrictIdentifier=True,
+                           BundleIsVersionChecked=False,BundleOverwriteAction="upgrade")
+            plist.write_bytes(plistlib.dumps(rows))
+            run("pkgbuild","--root",stage,"--component-plist",plist,"--identifier",f"{ID}.{kind}",
+                "--version",VERSION,"--install-location","/","--ownership","recommended",tmp/f"{kind}.pkg")
+        dist=tmp/"distribution.xml"
+        dist.write_text((Path(__file__).parent/"distribution.xml").read_text())
+        result=tmp/"product.pkg"
+        run("productbuild","--distribution",dist,"--package-path",tmp,result)
+        extracted=tmp/"extracted"
+        run("pkgutil","--expand-full",result,extracted)
+        check(len(list(extracted.rglob("PackageInfo")))==2,"Wrong number of receipts")
+        for kind,bundle in bundles.items():
+            unit=extracted/f"{kind}.pkg"
+            info=ET.parse(unit/"PackageInfo").getroot()
+            check(info.get("identifier")==f"{ID}.{kind}" and info.get("version")==VERSION
+                  and info.get("install-location")=="/" and info.find("scripts") is None
+                  and not (unit/"Scripts").exists(),"Unexpected receipt or installer script")
+            check(info.find("relocate/bundle") is None and info.find("strict-identifier/bundle") is not None
+                  and info.find("upgrade-bundle/bundle") is not None, "Install could relocate")
+            check(inventory(unit/"Payload")==expected[kind],"Extracted files differ")
+            validate(unit/"Payload/Library/Audio/Plug-Ins"/KINDS[kind][0]/bundle.name,kind)
+        os.link(result,target)
+    print(hashlib.sha256(target.read_bytes()).hexdigest(),target,sep="  ")
+
+
+if __name__=="__main__":
+    main()

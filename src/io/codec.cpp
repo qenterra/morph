@@ -248,7 +248,7 @@ void wvRead(const juce::File& file,Source& src,const Cancel& stop) {
     validate(src.sourceRate,src.sourceChannels,frames,frames==-1);
     bool hybrid=mode&MODE_HYBRID, corrected=(mode&MODE_WVC) && (mode&MODE_LOSSLESS);
     if (hybrid && !corrected && correction.existsAsFile()) fail("WavPack correction file is unreadable or does not match.");
-    src.format=hybrid?(corrected?"WavPack · corrected":"WavPack · lossy core"):((mode&MODE_LOSSLESS)?"WavPack":"WavPack · lossy");
+    src.format=hybrid?(corrected?"WavPack (corrected)":"WavPack (lossy core)"):((mode&MODE_LOSSLESS)?"WavPack":"WavPack (lossy)");
     if (hybrid && !corrected) src.warning="Lossy WavPack core. Place its matching .wvc beside the .wv and reload.";
     if (!hybrid && !(mode&MODE_LOSSLESS)) src.warning="This WavPack stream is not lossless.";
     Resampler sink(src.sourceRate,src.sourceChannels,std::max<int64_t>(0,frames),stop);

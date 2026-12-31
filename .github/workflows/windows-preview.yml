@@ -49,10 +49,20 @@ jobs:
           $d = ("$env:RUNNER_TEMP/morph-1.0.0/dependencies" -replace '\\','/')
           cmake -S "$env:RUNNER_TEMP/morph-1.0.0" -B build -G "Visual Studio 17 2022" -A x64 -DMORPH_BUILD_TESTS=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON "-DFETCHCONTENT_SOURCE_DIR_JUCE=$d/juce" "-DFETCHCONTENT_SOURCE_DIR_WAVPACK=$d/wavpack" "-DCMAKE_CXX_FLAGS=/utf-8 /EHsc" "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded" -DCMAKE_CONFIGURATION_TYPES=Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cmake --build build --config Release --parallel 3 --target Morph_VST3 morph-codec-tests morph-signal-tests morph-interface-tests morph-export-tests
+          cmake --build build --config Release --parallel 3
 
       - name: Run codec, DSP, interface and file export tests
         run: ctest --test-dir build -C Release --output-on-failure --timeout 120 --no-tests=error
+
+      - name: Validate the separate MIDI instrument
+        shell: pwsh
+        run: |
+          $instrument = (Resolve-Path 'build/src/instrument/MorphInstrument_artefacts/Release/VST3/Morph Instrument.vst3').Path
+          $logs = Join-Path $env:RUNNER_TEMP instrument-validation
+          New-Item -ItemType Directory -Force $logs | Out-Null
+          $p = Start-Process -FilePath "$env:RUNNER_TEMP/validator/pluginval.exe" -ArgumentList @('--strictness-level','10','--output-dir',"`"$logs`"",'--validate',"`"$instrument`"") -PassThru -Wait -NoNewWindow
+          if ($p.ExitCode -ne 0) { Get-ChildItem $logs -File | Get-Content -Tail 30; throw "Instrument validation failed: $($p.ExitCode)" }
+          if (-not (Get-ChildItem $logs -File | Select-String -Pattern '^SUCCESS\s*$')) { throw 'No successful instrument validation log' }
 
       - name: Package preview and validate the unpacked VST3
         shell: pwsh

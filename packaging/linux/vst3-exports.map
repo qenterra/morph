@@ -1,0 +1,10 @@
+/* Only the VST3 module ABI is visible to an ELF host. Private JUCE,
+   WavPack, and Morph symbols remain local to the plug-in. */
+{
+    global:
+        GetPluginFactory;
+        ModuleEntry;
+        ModuleExit;
+    local:
+        *;
+};

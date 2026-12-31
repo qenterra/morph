@@ -21,7 +21,7 @@ Requirements: Windows x64, Visual Studio 2022 C++ tools and Windows SDK, CMake 3
 In PowerShell:
 $d=(Resolve-Path dependencies).Path.Replace('\\','/')
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DMORPH_BUILD_TESTS=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON "-DFETCHCONTENT_SOURCE_DIR_JUCE=$d/juce" "-DFETCHCONTENT_SOURCE_DIR_WAVPACK=$d/wavpack" "-DCMAKE_CXX_FLAGS=/utf-8 /EHsc" -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_CONFIGURATION_TYPES=Release
-cmake --build build --config Release --target Morph_VST3 morph-codec-tests morph-signal-tests morph-interface-tests morph-export-tests
+cmake --build build --config Release --parallel 3
 ctest --test-dir build -C Release --output-on-failure --timeout 120
 For package assembly, see .github/workflows/windows-preview.yml and packaging/windows/.
 Official NSIS 3.10 builder source: https://github.com/nsis-dev/nsis/tree/dcc3cbce29f380c1883cbae7b2fb78b78132ee3c
