@@ -113,13 +113,13 @@ jobs:
           fi
           grep -F 'A previous Morph 1.1 development bundle is present' "$RUNNER_TEMP/instrument-conflict.txt"
           test -d "$old" && test -d "$oldau" && test -d "$preview"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: morph-macos-1-1-preview
           path: ${{ runner.temp }}/instrument-candidate/*.pkg
           if-no-files-found: error
           retention-days: 7
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: morph-macos-verified-candidate
           path: ${{ runner.temp }}/candidate/
